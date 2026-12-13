@@ -572,6 +572,9 @@ def main() -> None:
     if not BOT_TOKEN:
         raise RuntimeError("BOT_TOKEN environment variable is required.")
 
+    async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
+        logger.warning("Exception while handling update: %s", context.error)
+
     init_db()
     app = Application.builder().token(BOT_TOKEN).build()
 
@@ -590,14 +593,14 @@ def main() -> None:
     app.add_handler(CommandHandler("report", report_cmd))
     app.add_handler(CallbackQueryHandler(callback_handler))
     app.add_handler(MessageHandler(filters.PHOTO, handle_photo_message))
+    app.add_error_handler(error_handler)
 
     jq = app.job_queue
     # Daily 06:00 briefing (also sends weekly overview on Mondays)
     jq.run_daily(job_morning_6am, time=datetime.time(hour=6, minute=0, tzinfo=TZ))
 
-    # End of week report on Sunday at 21:00
+    # End of week report on Sunday at 21:00 (0 = Sunday in JobQueue)
     jq.run_daily(job_end_of_week_report, time=datetime.time(hour=21, minute=0, tzinfo=TZ), days=(0,))
-    # Note: in python-telegram-bot JobQueue, days 0-6 correspond to Sunday-Saturday (0=Sunday).
 
     # End-of-month check daily at 21:30; fires only on the last calendar day of the month
     async def maybe_month_end(context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -608,7 +611,7 @@ def main() -> None:
 
     jq.run_daily(maybe_month_end, time=datetime.time(hour=21, minute=30, tzinfo=TZ))
 
-    # Escalating nudges every 3 hours between 08:00 and 23:00
+    # Escalating nudges every 3 hours
     jq.run_repeating(job_escalating_nudge, interval=10800, first=60)
 
     logger.info("Bot starting...")
