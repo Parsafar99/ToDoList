@@ -168,28 +168,7 @@
       "Health & Care",
       "Other"
     ],
-    "fixedCosts": [
-      {
-        "id": 1,
-        "title": "Rent",
-        "amount": 850
-      },
-      {
-        "id": 2,
-        "title": "Internet",
-        "amount": 45
-      },
-      {
-        "id": 3,
-        "title": "Subscriptions (AI / Cloud)",
-        "amount": 40
-      },
-      {
-        "id": 4,
-        "title": "Gym",
-        "amount": 45
-      }
-    ],
+    "fixedCosts": [],
     "transactions": [
       {
         "id": 1,
