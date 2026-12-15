@@ -5,11 +5,21 @@ import json
 import logging
 import os
 import sqlite3
+import urllib.error
+import urllib.request
+import base64
 from zoneinfo import ZoneInfo
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    HAS_MATPLOTLIB = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    HAS_MATPLOTLIB = False
+
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.error import NetworkError, RetryAfter, TimedOut
 from telegram.ext import (
@@ -32,6 +42,9 @@ ALLOWED_USER_ID = int(os.environ.get("ALLOWED_USER_ID", "0"))
 TIMEZONE_STR = os.environ.get("TIMEZONE", "Europe/Rome")
 DB_PATH = os.environ.get("DB_PATH", "focus_bot.db")
 BACKUP_PATH = os.environ.get("BACKUP_PATH", "parsa_farnia_backup.json")
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "")
+GITHUB_FILE_PATH = os.environ.get("GITHUB_FILE_PATH", "parsa_farnia_backup.json")
 
 TZ = ZoneInfo(TIMEZONE_STR)
 
@@ -228,44 +241,42 @@ def list_tasks() -> list[dict]:
         tasks = [dict(r) for r in rows]
     tasks.sort(key=lambda t: (-IMPORTANCE_LEVELS.get(t["importance"], ("", 0))[1], t["id"]))
     return tasks
+def push_backup_to_github(json_text: str) -> None:
+    if not GITHUB_TOKEN or not GITHUB_REPO:
+        return
+    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_FILE_PATH}"
+    headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "ParsaFarniaBot",
+    }
+    sha = None
+    try:
+        req = urllib.request.Request(api_url, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            existing = json.loads(resp.read().decode("utf-8"))
+            sha = existing.get("sha")
+    except Exception:
+        pass
 
+    body = {
+        "message": f"Auto-sync Parsa_Farnia backup ({datetime.datetime.now(TZ).strftime('%Y-%m-%d %H:%M')})",
+        "content": base64.b64encode(json_text.encode("utf-8")).decode("ascii"),
+    }
+    if sha:
+        body["sha"] = sha
 
-def get_focused_task() -> dict | None:
-    fid = get_state("focused_task_id")
-    if not fid:
-        return None
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
-        row = conn.execute("SELECT * FROM tasks WHERE id = ?", (int(fid),)).fetchone()
-        if not row:
-            set_state("focused_task_id", None)
-            return None
-        return dict(row)
-
-
-def step_task_progress(tid: int, amount: int = 1) -> dict | None:
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
-        row = conn.execute("SELECT * FROM tasks WHERE id = ?", (tid,)).fetchone()
-        if not row:
-            return None
-        conn.execute(
-            """
-            UPDATE tasks
-            SET done_today = done_today + ?,
-                done_week = done_week + ?,
-                done_month = done_month + ?,
-                done_total = done_total + ?
-            WHERE id = ?
-            """,
-            (amount, amount, amount, amount, tid),
+    try:
+        put_req = urllib.request.Request(
+            api_url,
+            data=json.dumps(body).encode("utf-8"),
+            headers={**headers, "Content-Type": "application/json"},
+            method="PUT",
         )
-        conn.commit()
-        updated = conn.execute("SELECT * FROM tasks WHERE id = ?", (tid,)).fetchone()
-    if get_state("focused_task_id") == str(tid) and updated["done_today"] >= updated["target_count"]:
-        set_state("focused_task_id", None)
-    export_backup_json()
-    return dict(updated)
+        with urllib.request.urlopen(put_req, timeout=12):
+            logger.info("Auto-pushed backup JSON to GitHub (%s).", GITHUB_REPO)
+    except Exception as exc:
+        logger.warning("GitHub auto-sync push skipped: %s", exc)
 
 
 def export_backup_json() -> str:
@@ -288,8 +299,10 @@ def export_backup_json() -> str:
         "waterToday": int(state_map.get("water_today") or 0),
         "state": state_map,
     }
+    serialized = json.dumps(payload, indent=2, ensure_ascii=False)
     with open(BACKUP_PATH, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2, ensure_ascii=False)
+        f.write(serialized)
+    push_backup_to_github(serialized)
     return BACKUP_PATH
 
 
