@@ -8,7 +8,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Parsa_Farnia" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,93 +17,91 @@
     body {
       font-family: 'Inter', sans-serif;
       background-color: #060b16;
-      color: #f8fafc;
+      color: #e2e8f0;
+      overflow-x: hidden;
     }
-    .panel-enter {
-      animation: panelFadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes panelFadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .ring-transition {
-      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    .panel-enter {
+      animation: panelFade 0.22s ease-out;
     }
-    .water-fill {
-      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    .ring-circle {
+      transition: stroke-dashoffset 0.45s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b1120; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
-  <!-- Top Command Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060b16]/95 backdrop-blur-md">
+<body class="min-h-screen bg-[#060b16] text-slate-200 antialiased">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#070d1b]/95 backdrop-blur">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
       <div class="flex items-center gap-3">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 via-indigo-500 to-purple-600 text-lg font-extrabold text-white shadow-lg shadow-sky-500/20">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 text-lg font-extrabold text-white shadow-lg shadow-sky-500/20">
           PF
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg">Parsa_Farnia</h1>
-            <span class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-              Life & Growth OS
-            </span>
+            <h1 class="text-base font-extrabold tracking-tight text-white">Parsa_Farnia</h1>
+            <span id="overall-score-pill" class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">0% Today</span>
           </div>
-          <p class="text-[11px] text-slate-400">Focus Lock • Hydration & Supplements • Money • Meals • Self-Care • Journal</p>
+          <p class="text-[11px] text-slate-400">Personal Growth, Quotas, Finances & Routines</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="exportBackupJSON()" class="rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-700 hover:text-white transition">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button onclick="exportBackupJSON()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-sky-500/50 hover:text-white">
           💾 Export JSON
         </button>
-        <label class="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-700 hover:text-white transition">
-          📥 Import JSON
+        <label class="cursor-pointer rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-purple-500/50 hover:text-white">
+          📂 Load JSON
           <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
         </label>
-        <button onclick="toggleHostingDrawer()" class="rounded-xl border border-purple-500/30 bg-purple-500/10 px-3 py-1.5 text-xs font-semibold text-purple-300 hover:bg-purple-500/20 transition">
-          🌐 Deploy / Domain
+        <button onclick="toggleHostingDrawer()" class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 font-semibold text-sky-300 hover:bg-sky-500/25">
+          ☁️ Auto-Sync Guide
         </button>
       </div>
     </div>
 
-    <!-- Live Bot Sync Strip -->
-    <div class="border-t border-slate-800/60 bg-[#091020]">
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-          <span class="font-semibold text-sky-400">🤖 Bot JSON Sync:</span>
-          <input id="sync-url-input" type="url" placeholder="https://your-railway-or-github-raw/parsa_farnia_backup.json"
-            class="flex-1 min-w-[180px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
-            onchange="configureLiveSync()" />
-          <select id="sync-interval-select" onchange="configureLiveSync()"
-            class="rounded-lg border border-slate-800 bg-[#060b16] px-2 py-1 text-xs text-slate-300 focus:border-sky-500 focus:outline-none">
+    <!-- Live Bot JSON Sync Bar -->
+    <div class="border-t border-slate-800/70 bg-[#050913]/90 px-4 py-2">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[260px]">
+          <span class="font-semibold text-sky-300">🤖 Bot Auto-Sync:</span>
+          <input id="sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/parsa_farnia_backup.json"
+            class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#0b1222] px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none" />
+          <select id="sync-interval-select" onchange="configureLiveSync()" class="rounded-lg border border-slate-800 bg-[#0b1222] px-2 py-1 text-xs text-slate-200">
             <option value="0">Manual</option>
             <option value="15000">Every 15s</option>
             <option value="60000">Every 1m</option>
           </select>
-          <button onclick="syncFromRemoteJSON()" class="rounded-lg bg-sky-600/25 border border-sky-500/40 px-2.5 py-1 font-semibold text-sky-300 hover:bg-sky-600/40 transition">
+          <button onclick="syncFromRemoteJSON()" class="rounded-lg bg-sky-500/20 border border-sky-500/40 px-2.5 py-1 font-semibold text-sky-300 hover:bg-sky-500/30">
             Sync Now
           </button>
         </div>
-        <span id="sync-status-badge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-400">
-          Local Storage Active
-        </span>
+        <span id="sync-status-badge" class="text-[11px] text-slate-400">Local mode</span>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
+    <!-- Auto-Sync Help Drawer -->
+    <div id="hosting-drawer" class="hidden border-t border-slate-800 bg-slate-950/95 px-4 py-3 text-xs text-slate-300">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+        <p>
+          Set <code class="text-sky-300">GITHUB_TOKEN</code> &amp; <code class="text-sky-300">GITHUB_REPO</code> in Railway Variables so <code class="text-sky-300">bot.py</code> pushes <code class="text-sky-300">parsa_farnia_backup.json</code> automatically, and paste its Raw GitHub URL above.
+        </p>
+        <button onclick="toggleHostingDrawer()" class="rounded-lg bg-slate-800 px-2.5 py-1 font-semibold text-white hover:bg-slate-700">Close</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs (Groceries & Meals removed; Groceries is an Overview category) -->
     <nav class="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2.5">
       <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
         📊 Overview
       </button>
       <button data-tab="calendar" onclick="switchTab('calendar')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
         📅 Calendar & Notes
-      </button>
-      <button data-tab="groceries" onclick="switchTab('groceries')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        🥗 Groceries & Meals
       </button>
       <button data-tab="selfcare" onclick="switchTab('selfcare')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
         🧴 Self-Care
@@ -125,7 +122,7 @@
         ⚡ Productivity
       </button>
       <button data-tab="fitness" onclick="switchTab('fitness')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        💪 Fitness & Steps
+        💪 Fitness
       </button>
       <button data-tab="books" onclick="switchTab('books')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
         📚 Books
@@ -136,419 +133,315 @@
     </nav>
   </header>
 
-  <!-- Hosting & Custom Domain Drawer -->
-  <div id="hosting-drawer" class="hidden border-b border-purple-500/30 bg-[#0c1326]">
-    <div class="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-300">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-white">🌐 Host Parsa_Farnia with a Custom Domain</h2>
-        <button onclick="toggleHostingDrawer()" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-400 hover:text-white">✕ Close</button>
-      </div>
-      <div class="mt-3 grid gap-3 sm:grid-cols-3">
-        <div class="rounded-xl border border-slate-800 bg-[#070d1b] p-3">
-          <div class="font-bold text-sky-300">1. GitHub Pages (Free)</div>
-          <p class="mt-1 text-slate-400">Rename <code>parsa_farnia.html</code> to <code>index.html</code>, push to GitHub, and enable Settings → Pages.</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-[#070d1b] p-3">
-          <div class="font-bold text-purple-300">2. Vercel / Netlify</div>
-          <p class="mt-1 text-slate-400">Connect your GitHub repo for instant HTTPS deploys every time you push updates.</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-[#070d1b] p-3">
-          <div class="font-bold text-emerald-300">3. Custom Domain</div>
-          <p class="mt-1 text-slate-400">Point your domain's CNAME record (e.g. <code>parsafarnia.com</code>) in DNS settings to your host.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Birthday & Important Date Alert Banner -->
-  <div id="birthday-alert-banner" class="hidden border-b border-amber-500/40 bg-gradient-to-r from-amber-950/70 via-rose-950/60 to-purple-950/70">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
-      <div id="birthday-alert-text" class="font-semibold text-amber-200"></div>
-      <button onclick="switchTab('calendar')" class="rounded-lg bg-amber-500/20 border border-amber-400/40 px-2.5 py-1 font-semibold text-amber-200 hover:bg-amber-500/30">
-        Open Calendar →
-      </button>
-    </div>
-  </div>
-
-  <!-- Main Workspace -->
   <main class="mx-auto max-w-7xl px-4 py-6 space-y-6">
+    <!-- Birthday / Important Date 1-Day Advance Alert Banner -->
+    <div id="birthday-alert-banner" class="hidden rounded-2xl border border-amber-400/50 bg-gradient-to-r from-amber-950/70 via-rose-950/40 to-slate-900 px-4 py-3 text-xs font-semibold text-amber-200 shadow-lg">
+      <span id="birthday-alert-text"></span>
+    </div>
+
     <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview" class="tab-panel panel-enter space-y-6">
-      <!-- Day Navigator Bar (< Today > + 7-Day Week Strip) -->
-      <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-4 shadow-xl space-y-4">
+      <!-- Day Navigator (< Today >) + 7-Day Strip -->
+      <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <button onclick="shiftOverviewDay(-1)" aria-label="Previous day" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-sm font-bold text-slate-200 hover:border-sky-500 hover:text-sky-300 transition">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 id="overview-day-title" class="text-2xl font-extrabold text-white">Tuesday</h2>
+              <span id="overview-day-badge" class="rounded-full bg-sky-500/20 border border-sky-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">Today</span>
+            </div>
+            <p id="overview-day-subtitle" class="text-xs text-slate-400 mt-0.5">Daily Execution & Hydration</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="shiftOverviewDay(-1)" aria-label="Previous Day" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-base font-bold text-white hover:border-sky-400 hover:text-sky-300 transition">
               &lt;
             </button>
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 id="overview-day-title" class="text-lg font-extrabold text-white">Monday</h2>
-                <span id="overview-day-badge" class="rounded-full bg-sky-500/20 border border-sky-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">Today</span>
-              </div>
-              <p id="overview-day-subtitle" class="text-xs text-slate-400">Dec 14, 2026 • Daily Execution & Hydration</p>
-            </div>
-            <button onclick="shiftOverviewDay(1)" aria-label="Next day" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-sm font-bold text-slate-200 hover:border-sky-500 hover:text-sky-300 transition">
+            <button onclick="resetOverviewToToday()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-200 hover:border-sky-400 hover:text-white transition">
+              Today
+            </button>
+            <button onclick="shiftOverviewDay(1)" aria-label="Next Day" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-base font-bold text-white hover:border-sky-400 hover:text-sky-300 transition">
               &gt;
             </button>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="resetOverviewToToday()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-sky-500 hover:text-white transition">
-              Jump to Today
-            </button>
-          </div>
         </div>
-
-        <!-- 7-Day Interactive Strip -->
         <div id="overview-week-strip" class="grid grid-cols-7 gap-2"></div>
       </div>
 
-      <!-- Interactive Water Glass + Supplements + Rings Row -->
-      <div class="grid gap-4 lg:grid-cols-12">
-        <!-- Interactive Water Glass Card -->
-        <div class="lg:col-span-4 rounded-2xl border border-sky-500/30 bg-gradient-to-b from-sky-950/35 to-[#0b1222] p-5 shadow-xl flex flex-col justify-between">
+      <!-- Hydration (Clickable Water Glass) + Supplements + 3 Progress Circles + Category Donut -->
+      <div class="grid gap-5 lg:grid-cols-12">
+        <!-- Water Glass & Supplements -->
+        <div class="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-extrabold text-white">💧 Hydration Tracker</h3>
-              <p id="water-liters-sub" class="text-xs text-sky-300/90">0.00 of 2.00 L (8 glasses)</p>
-            </div>
-            <span id="water-status-pill" class="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">0/8</span>
+            <h3 class="text-sm font-extrabold text-white">💧 Hydration & Daily Supplements</h3>
+            <span id="water-status-pill" class="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-xs font-extrabold text-sky-300">0/8</span>
           </div>
 
-          <div class="my-4 flex items-center justify-around gap-4">
-            <!-- Clickable Visual Glass -->
-            <button onclick="adjustWaterGlasses(1)" title="Tap glass to drink +1 glass (250ml)"
-              class="group relative flex h-36 w-24 flex-col justify-end overflow-hidden rounded-b-3xl rounded-t-lg border-2 border-sky-300/60 bg-slate-950/70 shadow-inner shadow-sky-500/20 transition hover:scale-105 focus:outline-none">
-              <div id="water-glass-fill" class="water-fill w-full bg-gradient-to-t from-sky-500 via-cyan-400 to-sky-300/90" style="height: 0%"></div>
-              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span id="water-glass-count" class="text-2xl font-extrabold text-white drop-shadow">0</span>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-sky-100/90">of 8</span>
+          <div class="flex flex-col sm:flex-row items-center gap-5 rounded-xl border border-slate-800/90 bg-[#070c18] p-4">
+            <button onclick="adjustWaterGlasses(1)" title="Tap glass to add +1 glass"
+              class="relative h-28 w-20 shrink-0 overflow-hidden rounded-b-2xl rounded-t-md border-2 border-sky-400/60 bg-slate-900/90 shadow-inner transition hover:scale-105">
+              <div id="water-glass-fill" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-sky-500 to-cyan-300/80 transition-all duration-300" style="height:38%"></div>
+              <div class="relative z-10 flex h-full flex-col items-center justify-center text-white drop-shadow">
+                <span id="water-glass-count" class="text-xl font-extrabold">3</span>
+                <span class="text-[10px] font-bold uppercase">Glasses</span>
               </div>
             </button>
 
-            <div class="flex-1 space-y-2">
-              <div id="water-segments" class="grid grid-cols-4 gap-1.5"></div>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <button onclick="adjustWaterGlasses(1)" class="flex-1 rounded-xl bg-sky-500 px-2.5 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400 transition">
-                  + Glass (250ml)
+            <div class="flex-1 w-full space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span id="water-liters-sub" class="text-xs font-semibold text-slate-300">0.75 of 2.00 L (8 glasses)</span>
+                <span class="text-[10px] text-sky-300">Tap glass or buttons</span>
+              </div>
+              <div id="water-segments" class="grid grid-cols-8 gap-1"></div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="adjustWaterGlasses(1)" class="rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400">
+                  + Glass (0.25L)
                 </button>
-                <button onclick="adjustWaterGlasses(2)" class="flex-1 rounded-xl border border-sky-500/40 bg-sky-500/15 px-2.5 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 transition">
+                <button onclick="adjustWaterGlasses(2)" class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/25">
                   + Bottle (0.5L)
                 </button>
+                <button onclick="adjustWaterGlasses(-1)" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700">
+                  ↺ Undo
+                </button>
               </div>
-              <button onclick="adjustWaterGlasses(-1)" class="w-full rounded-lg bg-slate-800/90 py-1 text-[11px] font-semibold text-slate-400 hover:text-white transition">
-                ↺ Undo (-1 glass)
+            </div>
+          </div>
+
+          <!-- Daily Supplements -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-300">💊 Daily Supplements</span>
+              <span id="supp-count-pill" class="text-xs font-bold text-emerald-300">0/4</span>
+            </div>
+            <div id="supplements-grid" class="grid grid-cols-2 gap-2"></div>
+            <form onsubmit="handleAddSupplement(event)" class="flex gap-1.5 pt-1">
+              <input id="new-supp-name" type="text" required placeholder="Supplement (e.g. Zinc)"
+                class="flex-1 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-1.5 text-xs text-white" />
+              <input id="new-supp-dose" type="text" placeholder="Dose (e.g. 15mg)"
+                class="w-24 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-1.5 text-xs text-white" />
+              <button type="submit" class="rounded-xl bg-purple-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-purple-400">
+                + Add
               </button>
-            </div>
+            </form>
           </div>
         </div>
 
-        <!-- Interactive Supplements Stack Card -->
-        <div class="lg:col-span-4 rounded-2xl border border-rose-500/30 bg-gradient-to-b from-rose-950/25 to-[#0b1222] p-5 shadow-xl flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-extrabold text-white">💊 Daily Supplements</h3>
-              <p class="text-xs text-slate-400">Tap each capsule pill when taken</p>
-            </div>
-            <span id="supp-count-pill" class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-300">0/0</span>
+        <!-- Colorful Day / Week / Month Ring Charts + Category Donut -->
+        <div class="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">🔵 Completion Rings (Day • Week • Month)</h3>
+            <p class="text-xs text-slate-400">Live progress across tasks, hydration, supplements & self-care</p>
           </div>
 
-          <div id="supplements-grid" class="my-3 grid grid-cols-2 gap-2"></div>
-
-          <form onsubmit="handleAddSupplement(event)" class="flex gap-1.5 pt-1">
-            <input id="new-supp-name" type="text" required placeholder="Add supplement (e.g. Zinc)"
-              class="flex-1 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-1.5 text-xs text-white placeholder-slate-500" />
-            <input id="new-supp-dose" type="text" placeholder="Dose"
-              class="w-20 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-1.5 text-xs text-white placeholder-slate-500" />
-            <button type="submit" class="rounded-xl bg-rose-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-400">
-              +
-            </button>
-          </form>
-        </div>
-
-        <!-- Execution Pulse Rings -->
-        <div class="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 shadow-xl flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-extrabold text-white">🎯 Execution Pulse</h3>
-              <p class="text-xs text-slate-400">Day, Week & Month completion</p>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-xl border border-slate-800 bg-[#070c18] p-3">
+              <svg class="mx-auto h-20 w-20" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1e293b" stroke-width="10" />
+                <circle id="ring-day" class="ring-circle" cx="50" cy="50" r="40" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                <text id="pct-day" x="50" y="54" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">0%</text>
+              </svg>
+              <div class="mt-1 text-xs font-bold text-sky-300">Today</div>
             </div>
-            <span id="overall-score-pill" class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-extrabold text-emerald-300">0%</span>
-          </div>
-          <div class="my-3 grid grid-cols-3 gap-2 text-center">
-            <div class="rounded-xl border border-slate-800/80 bg-[#070c18] p-2.5">
-              <div class="relative mx-auto h-20 w-20">
-                <svg class="h-20 w-20 -rotate-90" viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="40" fill="none" stroke="#1e293b" stroke-width="10" />
-                  <circle id="ring-day" class="ring-transition" cx="50" cy="50" r="40" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
-                </svg>
-                <div id="pct-day" class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-white">0%</div>
-              </div>
-              <div class="mt-1.5 text-[11px] font-bold text-sky-300">Day</div>
+            <div class="rounded-xl border border-slate-800 bg-[#070c18] p-3">
+              <svg class="mx-auto h-20 w-20" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1e293b" stroke-width="10" />
+                <circle id="ring-week" class="ring-circle" cx="50" cy="50" r="40" fill="none" stroke="#a855f7" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                <text id="pct-week" x="50" y="54" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">0%</text>
+              </svg>
+              <div class="mt-1 text-xs font-bold text-purple-300">This Week</div>
             </div>
-            <div class="rounded-xl border border-slate-800/80 bg-[#070c18] p-2.5">
-              <div class="relative mx-auto h-20 w-20">
-                <svg class="h-20 w-20 -rotate-90" viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="40" fill="none" stroke="#1e293b" stroke-width="10" />
-                  <circle id="ring-week" class="ring-transition" cx="50" cy="50" r="40" fill="none" stroke="#a855f7" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
-                </svg>
-                <div id="pct-week" class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-white">0%</div>
-              </div>
-              <div class="mt-1.5 text-[11px] font-bold text-purple-300">Week</div>
-            </div>
-            <div class="rounded-xl border border-slate-800/80 bg-[#070c18] p-2.5">
-              <div class="relative mx-auto h-20 w-20">
-                <svg class="h-20 w-20 -rotate-90" viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="40" fill="none" stroke="#1e293b" stroke-width="10" />
-                  <circle id="ring-month" class="ring-transition" cx="50" cy="50" r="40" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
-                </svg>
-                <div id="pct-month" class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-white">0%</div>
-              </div>
-              <div class="mt-1.5 text-[11px] font-bold text-emerald-300">Month</div>
+            <div class="rounded-xl border border-slate-800 bg-[#070c18] p-3">
+              <svg class="mx-auto h-20 w-20" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1e293b" stroke-width="10" />
+                <circle id="ring-month" class="ring-circle" cx="50" cy="50" r="40" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                <text id="pct-month" x="50" y="54" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">0%</text>
+              </svg>
+              <div class="mt-1 text-xs font-bold text-emerald-300">This Month</div>
             </div>
           </div>
+
+          <div class="grid grid-cols-12 items-center gap-3 rounded-xl border border-slate-800/90 bg-[#070c18] p-3">
+            <div class="col-span-5">
+              <svg id="category-donut" class="mx-auto h-24 w-24" viewBox="0 0 100 100"></svg>
+            </div>
+            <div id="donut-legend" class="col-span-7 space-y-1"></div>
+          </div>
+
           <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
             <button onclick="switchTab('money')" class="rounded-lg bg-slate-800/90 py-1.5 font-semibold text-emerald-300 hover:bg-slate-800">💰 Money →</button>
-            <button onclick="switchTab('groceries')" class="rounded-lg bg-slate-800/90 py-1.5 font-semibold text-amber-300 hover:bg-slate-800">🥗 Meals →</button>
+            <button onclick="switchTab('calendar')" class="rounded-lg bg-slate-800/90 py-1.5 font-semibold text-amber-300 hover:bg-slate-800">📅 Dates →</button>
             <button onclick="switchTab('selfcare')" class="rounded-lg bg-slate-800/90 py-1.5 font-semibold text-purple-300 hover:bg-slate-800">🧴 Care →</button>
           </div>
         </div>
       </div>
 
-      <!-- Focus Lock Banner -->
-      <div id="focus-banner" class="hidden rounded-2xl border-2 border-sky-400/70 bg-gradient-to-r from-sky-950/80 via-indigo-950/70 to-slate-900 p-4 shadow-lg">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="rounded-full bg-sky-400/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
-              🎯 Single-Task Focus Lock Active — Distractions Hidden
-            </span>
-            <h3 id="focus-banner-title" class="mt-1 text-base font-extrabold text-white"></h3>
-            <p id="focus-banner-meta" class="text-xs text-sky-200/80"></p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="stepTask(state.focusedTaskId)" class="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition">
-              +1 Complete Step
-            </button>
-            <button onclick="toggleFocus(state.focusedTaskId)" class="rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700 transition">
-              🔓 Release Focus
-            </button>
-          </div>
+      <!-- Multi-Focus Priority Strip (Never hides other tasks) -->
+      <div id="focus-banner" class="hidden rounded-2xl border border-sky-400/50 bg-gradient-to-r from-sky-950/60 via-indigo-950/50 to-slate-900 p-4 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="rounded-full bg-sky-400/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+            🎯 Priority Focus Targets (Extra Reminders Enabled • All Tasks Remain Visible)
+          </span>
+          <button onclick="clearAllFocus()" class="text-[11px] font-semibold text-slate-400 hover:text-white">Clear Focus Stars</button>
         </div>
+        <div id="focus-banner-list" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Quick Add Task + Task Queue + Photo Wall -->
+      <!-- Task & Quota Queue + Add Custom Categories + Add Task + Completed Today + Photo Proof -->
       <div class="grid gap-6 lg:grid-cols-12">
         <div class="lg:col-span-8 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">📌 Task & Quota Queue</h2>
-            <div class="flex flex-wrap gap-1.5 text-xs">
-              <button onclick="filterTasksBySection('ALL')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700">All</button>
-              <button onclick="filterTasksBySection('University')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-rose-300 hover:bg-slate-700">🎓 Uni</button>
-              <button onclick="filterTasksBySection('Productivity')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-sky-300 hover:bg-slate-700">⚡ Prod</button>
-              <button onclick="filterTasksBySection('Fitness')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-emerald-300 hover:bg-slate-700">💪 Fit</button>
-              <button onclick="filterTasksBySection('Books')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-purple-300 hover:bg-slate-700">📚 Books</button>
-              <button onclick="filterTasksBySection('Movies')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-amber-300 hover:bg-slate-700">🎬 Movies</button>
-            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs" id="overview-category-pills"></div>
           </div>
 
-          <form onsubmit="handleAddTask(event)" class="grid gap-2 rounded-2xl border border-slate-800 bg-[#0b1222] p-3.5 sm:grid-cols-12">
-            <input id="new-task-title" type="text" required placeholder="Type any task to add..."
-              class="sm:col-span-5 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none" />
-            <select id="new-task-section" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-slate-200">
-              <option value="University">🎓 University</option>
-              <option value="Productivity" selected>⚡ Productivity</option>
-              <option value="Fitness">💪 Fitness</option>
-              <option value="Books">📚 Books</option>
-              <option value="Movies">🎬 Movies</option>
-            </select>
-            <select id="new-task-importance" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-slate-200">
-              <option value="CRITICAL">🔥 Critical</option>
-              <option value="HIGH" selected>⚡ High</option>
-              <option value="MEDIUM">🌿 Medium</option>
-              <option value="LOW">🌊 Chill</option>
-            </select>
-            <input id="new-task-target" type="number" min="1" value="1" title="Daily steps target"
-              class="sm:col-span-1 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-2 text-xs text-center text-white" />
-            <button type="submit" class="sm:col-span-2 rounded-xl bg-sky-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400 transition">
-              + Add Task
+          <!-- Add Custom Category Inline (For neat mind without extra tabs) -->
+          <form onsubmit="handleAddCustomCategory(event)" class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800/80 bg-[#080e1c] px-3 py-2 text-xs">
+            <span class="text-slate-400 font-semibold">Custom Category:</span>
+            <input id="new-custom-cat-input" type="text" required placeholder="e.g. Languages, Errands, Family..."
+              class="flex-1 min-w-[160px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white" />
+            <button type="submit" class="rounded-lg bg-slate-800 px-3 py-1 font-semibold text-sky-300 hover:bg-slate-700">
+              + Add Category
             </button>
           </form>
 
+          <!-- Add Task Form (Category, Frequency: Daily / 3x Week / Weekly / Monthly, Reminder Time, Steps) -->
+          <form onsubmit="handleAddTask(event)" class="grid gap-2 sm:grid-cols-12 rounded-2xl border border-slate-800 bg-[#0b1222] p-3.5">
+            <input id="new-task-title" type="text" required placeholder="Task title (e.g. Call Mom, Buy Groceries, Skincare...)"
+              class="sm:col-span-4 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+            <select id="new-task-section" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-slate-200"></select>
+            <select id="new-task-frequency" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-purple-300">
+              <option value="Daily">☀️ Daily</option>
+              <option value="3x / Week">🔁 3x / Week</option>
+              <option value="Weekly">📅 Weekly</option>
+              <option value="Monthly">🗓 Monthly</option>
+            </select>
+            <input id="new-task-remind" type="time" value="11:00" title="Reminder time"
+              class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-amber-300" />
+            <div class="sm:col-span-2 flex gap-1.5">
+              <input id="new-task-target" type="number" min="1" max="50" value="1" title="Steps per day"
+                class="w-14 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-2 text-center text-xs text-white" />
+              <button type="submit" class="flex-1 rounded-xl bg-sky-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">
+                + Add
+              </button>
+            </div>
+          </form>
+
+          <!-- Active Due Tasks List -->
           <div id="tasks-list" class="space-y-2.5"></div>
+
+          <!-- Completed Today (Strikethrough items moved below active due tasks until tomorrow) -->
+          <div id="completed-tasks-wrapper" class="hidden pt-3 border-t border-slate-800/80 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-emerald-300">✅ Completed Today (Resets Tomorrow)</span>
+              <span id="completed-today-count" class="text-slate-400">0 completed</span>
+            </div>
+            <div id="completed-tasks-list" class="space-y-2 opacity-80"></div>
+          </div>
         </div>
 
-        <div class="lg:col-span-4 space-y-4">
-          <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-4">
-            <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">📸 Visual Motivation Wall</h2>
-            <p class="text-xs text-slate-400 mb-3">Task & workout photo proofs</p>
-            <div id="photo-gallery-grid" class="grid grid-cols-2 gap-2.5"></div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-4">
-            <h2 class="text-sm font-extrabold uppercase tracking-wider text-white mb-2">📊 Weekly Domain Split</h2>
-            <div class="flex items-center gap-3">
-              <svg id="category-donut" class="h-24 w-24 shrink-0" viewBox="0 0 100 100"></svg>
-              <div id="donut-legend" class="flex-1 space-y-1"></div>
-            </div>
-          </div>
+        <!-- Visual Proof Gallery Sidebar -->
+        <div class="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3 self-start">
+          <h3 class="text-sm font-extrabold text-white">📸 Visual Proof Gallery</h3>
+          <p class="text-[11px] text-slate-400">Tap 📷 on any task to attach completion photos.</p>
+          <div id="photo-gallery-grid" class="grid gap-3 grid-cols-2"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: CALENDAR, IMPORTANT DATES & NOTES -->
+    <!-- TAB 2: CALENDAR & IMPORTANT NOTES -->
     <section id="tab-calendar" class="tab-panel hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0b1222] p-5">
-        <div>
-          <h2 class="text-base font-extrabold text-white">📅 Master Calendar, Important Dates & Birthdays</h2>
-          <p class="text-xs text-slate-400">Click any date to inspect notes • Automatic 1-day advance birthday & deadline alerts</p>
-        </div>
-        <div class="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#060b16] p-1">
-          <button onclick="setCalendarView('week')" id="cal-btn-week" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white">Week</button>
-          <button onclick="setCalendarView('month')" id="cal-btn-month" class="rounded-lg bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-300">Month</button>
-          <button onclick="setCalendarView('year')" id="cal-btn-year" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white">Year</button>
-        </div>
-      </div>
-
       <div class="grid gap-6 lg:grid-cols-12">
-        <div class="lg:col-span-8 rounded-2xl border border-slate-800 bg-[#0b1222] p-5">
-          <div class="mb-4 flex items-center justify-between">
-            <button onclick="shiftCalendar(-1)" class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:text-white">&lt; Prev</button>
-            <h3 id="calendar-heading" class="text-sm font-extrabold text-white"></h3>
-            <button onclick="shiftCalendar(1)" class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:text-white">Next &gt;</button>
+        <div class="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4 self-start">
+          <h3 class="text-sm font-extrabold text-white">🎂 Add Birthday or Important Date</h3>
+          <form onsubmit="handleAddCalendarEntry(event)" class="space-y-3">
+            <input id="cal-entry-title" type="text" required placeholder="Title (e.g. Sara's Birthday, Project Review)"
+              class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="cal-entry-date" type="date" required class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+              <select id="cal-entry-kind" class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-slate-200">
+                <option value="Birthday">🎂 Birthday (1-day alert)</option>
+                <option value="Important Date">📌 Important Date</option>
+                <option value="Exam / Deadline">🎓 Exam / Deadline</option>
+              </select>
+            </div>
+            <textarea id="cal-entry-note" rows="2" placeholder="Notes, gift ideas, or reminders..."
+              class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white"></textarea>
+            <button type="submit" class="w-full rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">
+              Save to Calendar
+            </button>
+          </form>
+          <div id="calendar-entries-list" class="space-y-2 pt-2 border-t border-slate-800"></div>
+        </div>
+
+        <div class="lg:col-span-8 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="calendar-heading" class="text-base font-extrabold text-white">Calendar</h3>
+            <div class="flex items-center gap-1.5">
+              <button onclick="shiftCalendar(-1)" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700">&lt;</button>
+              <button onclick="shiftCalendar(1)" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700">&gt;</button>
+              <div class="ml-2 flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+                <button id="cal-btn-week" onclick="setCalendarView('week')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white">Week</button>
+                <button id="cal-btn-month" onclick="setCalendarView('month')" class="rounded-lg bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-300">Month</button>
+                <button id="cal-btn-year" onclick="setCalendarView('year')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white">Year</button>
+              </div>
+            </div>
           </div>
           <div id="calendar-render-area"></div>
         </div>
-
-        <div class="lg:col-span-4 space-y-4">
-          <form onsubmit="handleAddCalendarEntry(event)" class="rounded-2xl border border-slate-800 bg-[#0b1222] p-4 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">➕ Add Important Date / Birthday</h3>
-            <input id="cal-entry-title" type="text" required placeholder="Title (e.g. Mom's Birthday, Exam Day, Visa)"
-              class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white placeholder-slate-500" />
-            <div class="grid grid-cols-2 gap-2">
-              <input id="cal-entry-date" type="date" required
-                class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-              <select id="cal-entry-kind" class="rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-slate-200">
-                <option value="Birthday">🎂 Birthday</option>
-                <option value="Important Date">📌 Important Date</option>
-                <option value="Exam / Deadline">🔥 Exam / Deadline</option>
-              </select>
-            </div>
-            <textarea id="cal-entry-note" rows="2" placeholder="Notes, gift idea, or preparation details..."
-              class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white placeholder-slate-500"></textarea>
-            <button type="submit" class="w-full rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition">
-              Save Date & Note
-            </button>
-          </form>
-
-          <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-4">
-            <h3 class="text-sm font-extrabold text-white mb-2.5">🗒 Saved Dates & Notes</h3>
-            <div id="calendar-entries-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- TAB 3: GROCERIES & WEEKLY MEAL PLAN -->
-    <section id="tab-groceries" class="tab-panel hidden space-y-6">
-      <div class="grid gap-6 lg:grid-cols-12">
-        <!-- Shopping List -->
-        <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-extrabold text-white">🛒 Grocery Shopping List</h2>
-              <p class="text-xs text-slate-400">Tap items as you pick them up</p>
-            </div>
-            <span id="grocery-count-pill" class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-300">0/0</span>
-          </div>
-
-          <form onsubmit="handleAddGrocery(event)" class="flex gap-2">
-            <input id="grocery-item-input" type="text" required placeholder="Add item (e.g. Oats, Eggs, Avocado)"
-              class="flex-1 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white placeholder-slate-500" />
-            <input id="grocery-qty-input" type="text" placeholder="Qty"
-              class="w-16 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-white placeholder-slate-500" />
-            <button type="submit" class="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
-              Add
-            </button>
-          </form>
-
-          <div id="grocery-list-items" class="space-y-2"></div>
-        </div>
-
-        <!-- Weekly Meal Planner (Mon - Sun) -->
-        <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-extrabold text-white">🍽 Meals This Week (Mon – Sun)</h2>
-              <p class="text-xs text-slate-400">Plan Breakfast, Lunch, Dinner & Snacks for the full week</p>
-            </div>
-            <button onclick="populateSampleMeals()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">
-              ✨ Auto-Fill High-Protein Week
-            </button>
-          </div>
-
-          <form onsubmit="handleSetMealSlot(event)" class="grid gap-2 sm:grid-cols-12 rounded-xl border border-slate-800 bg-[#070c18] p-3">
-            <select id="meal-day-select" class="sm:col-span-3 rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-white">
-              <option value="Mon">Monday</option>
-              <option value="Tue">Tuesday</option>
-              <option value="Wed">Wednesday</option>
-              <option value="Thu">Thursday</option>
-              <option value="Fri">Friday</option>
-              <option value="Sat">Saturday</option>
-              <option value="Sun">Sunday</option>
-            </select>
-            <select id="meal-slot-select" class="sm:col-span-3 rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-white">
-              <option value="Breakfast">Breakfast</option>
-              <option value="Lunch">Lunch</option>
-              <option value="Dinner">Dinner</option>
-              <option value="Snack">Snack</option>
-            </select>
-            <input id="meal-text-input" type="text" required placeholder="Meal (e.g. Overnight oats + whey)"
-              class="sm:col-span-4 rounded-lg border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-            <button type="submit" class="sm:col-span-2 rounded-lg bg-sky-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">
-              Save
-            </button>
-          </form>
-
-          <div id="weekly-meals-grid" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: SELF-CARE ROUTINE & PRODUCTS -->
+    <!-- TAB 3: SELF-CARE ROUTINE & MONTHLY REPORT -->
     <section id="tab-selfcare" class="tab-panel hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0b1222] p-5">
         <div>
-          <h2 class="text-base font-extrabold text-white">🧴 Daily Self-Care Routine & Product Shelf</h2>
-          <p class="text-xs text-slate-400">Morning Skin, Night Skin & Hair care steps • Track restock items</p>
+          <h2 class="text-base font-extrabold text-white">🧴 Self-Care Routine & Monthly Usage Report</h2>
+          <p class="text-xs text-slate-400">Daily, Weekly & Monthly skin/hair routines with full-month consistency tracking</p>
         </div>
-        <span id="selfcare-pct-badge" class="rounded-full bg-purple-500/20 border border-purple-500/40 px-3 py-1 text-xs font-extrabold text-purple-300">0% Done</span>
+        <span id="selfcare-pct-badge" class="rounded-full bg-purple-500/20 border border-purple-500/40 px-3 py-1 text-xs font-bold text-purple-300">0% Done</span>
       </div>
 
-      <div class="grid gap-4 md:grid-cols-3" id="selfcare-columns"></div>
-
+      <!-- Add Self-Care Step -->
       <form onsubmit="handleAddSelfCareStep(event)" class="grid gap-2 sm:grid-cols-12 rounded-2xl border border-slate-800 bg-[#0b1222] p-4">
-        <select id="sc-category" class="sm:col-span-3 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white">
+        <select id="sc-category" class="sm:col-span-3 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-slate-200">
           <option value="Morning Skin">☀️ Morning Skin</option>
           <option value="Night Skin">🌙 Night Skin</option>
           <option value="Hair">💇‍♂️ Hair Care</option>
         </select>
-        <input id="sc-product" type="text" required placeholder="Product / Step name (e.g. Niacinamide Serum)"
-          class="sm:col-span-4 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-        <input id="sc-note" type="text" placeholder="Usage note (e.g. Apply on damp skin)"
+        <select id="sc-frequency" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-purple-300">
+          <option value="Daily">Daily</option>
+          <option value="Weekly">Weekly</option>
+          <option value="Monthly">Monthly</option>
+        </select>
+        <input id="sc-product" type="text" required placeholder="Product / Routine step (e.g. Niacinamide Serum)"
           class="sm:col-span-3 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+        <input id="sc-note" type="text" placeholder="Usage note (e.g. Apply on damp skin)"
+          class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
         <button type="submit" class="sm:col-span-2 rounded-xl bg-purple-500 px-3 py-2 text-xs font-bold text-white hover:bg-purple-400">
-          + Add Step
+          + Add Routine
         </button>
       </form>
+
+      <!-- Morning Skin / Night Skin / Hair Columns -->
+      <div id="selfcare-columns" class="grid gap-5 md:grid-cols-3"></div>
+
+      <!-- Full Month Consistency Calendar + Product Usage Report -->
+      <div class="grid gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
+          <h3 id="sc-month-title" class="text-sm font-extrabold text-white">📆 Monthly Self-Care Consistency</h3>
+          <div id="sc-month-calendar" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+        <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">📊 Monthly Product & Routine Usage Report</h3>
+          <div id="sc-product-report" class="space-y-2"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- TAB 5: JOURNAL / NOTEBOOK -->
+    <!-- TAB 4: JOURNAL / NOTEBOOK -->
     <section id="tab-notebook" class="tab-panel hidden space-y-6">
       <div class="grid gap-6 lg:grid-cols-12">
-        <!-- Pages Sidebar -->
         <div class="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1222] p-4 space-y-3 self-start">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">📓 Notebook Pages</h2>
+            <h3 class="text-sm font-extrabold text-white">📓 Notebook Pages</h3>
             <button onclick="createNewNotePage()" class="rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400">
               + New Page
             </button>
@@ -556,54 +449,69 @@
           <div id="notebook-pages-list" class="space-y-2"></div>
         </div>
 
-        <!-- Active Note Editor -->
-        <div class="lg:col-span-8 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <input id="note-editor-title" type="text" oninput="updateCurrentNote()" placeholder="Page Title..."
-              class="flex-1 bg-transparent text-lg font-extrabold text-white focus:outline-none" />
-            <div class="flex items-center gap-1.5">
-              <select id="note-editor-tag" onchange="updateCurrentNote()" class="rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1.5 text-xs text-sky-300">
-                <option value="Daily Reflection">🧠 Daily Reflection</option>
-                <option value="Content Ideas">🎥 Content Ideas</option>
-                <option value="Exam & Study Notes">🎓 Exam & Study Notes</option>
-                <option value="Trading Journal">📈 Trading Journal</option>
-              </select>
-              <button onclick="deleteCurrentNotePage()" class="rounded-lg bg-rose-950/60 border border-rose-800/50 px-2.5 py-1.5 text-xs text-rose-300 hover:bg-rose-900/60">
-                Delete
-              </button>
-            </div>
+        <div class="lg:col-span-8 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <input id="note-editor-title" oninput="updateCurrentNote()" type="text" placeholder="Note title..."
+              class="flex-1 min-w-[200px] rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-sm font-bold text-white" />
+            <select id="note-editor-tag" onchange="updateCurrentNote()" class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-sky-300">
+              <option value="Daily Reflection">Daily Reflection</option>
+              <option value="Content Ideas">Content Ideas</option>
+              <option value="Study Notes">Study Notes</option>
+              <option value="Money & Strategy">Money & Strategy</option>
+            </select>
+            <button onclick="deleteCurrentNotePage()" class="rounded-xl border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/50">
+              Delete
+            </button>
           </div>
-
           <div class="flex flex-wrap gap-1.5 text-xs">
-            <button type="button" onclick="insertNoteSnippet('## Key Focus Today\n- ')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-300 hover:text-white">+ Heading</button>
-            <button type="button" onclick="insertNoteSnippet('\n[ ] ')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-300 hover:text-white">+ Checklist</button>
-            <button type="button" onclick="insertNoteSnippet('\n💡 Idea: ')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-300 hover:text-white">+ Idea</button>
-            <button type="button" onclick="insertNoteSnippet('\n🙏 Gratitude: ')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-300 hover:text-white">+ Gratitude</button>
+            <button onclick="insertNoteSnippet('\n- ')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700">• Bullet</button>
+            <button onclick="insertNoteSnippet('\n## ')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700">H2 Heading</button>
+            <button onclick="insertNoteSnippet('\n💡 ')" class="rounded-lg bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700">💡 Insight</button>
           </div>
-
-          <textarea id="note-editor-body" rows="13" oninput="updateCurrentNote()" placeholder="Start writing your thoughts, content scripts, or daily reflections..."
-            class="w-full rounded-xl border border-slate-800 bg-[#070c18] p-4 text-sm leading-relaxed text-slate-200 placeholder-slate-500 focus:border-sky-500 focus:outline-none"></textarea>
-          <div id="note-saved-indicator" class="text-[11px] text-slate-500">Auto-saved locally & included in JSON backup</div>
+          <textarea id="note-editor-body" oninput="updateCurrentNote()" rows="14" placeholder="Write your journal, ideas, or reflections..."
+            class="w-full rounded-xl border border-slate-800 bg-[#060b16] p-4 text-xs leading-relaxed text-slate-200 focus:border-sky-500 focus:outline-none"></textarea>
         </div>
       </div>
     </section>
 
-    <!-- TAB 6: MONEY & TELEGRAM MONEY BOT -->
+    <!-- TAB 5: MONEY & TELEGRAM MONEY BOT -->
     <section id="tab-money" class="tab-panel hidden space-y-6">
-      <!-- Top Budget Bar -->
+      <!-- Top Budget & Savings Vault Bar -->
       <div class="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-[#0b1222] to-slate-900 p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Monthly Cashflow & Money Bot Sync</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Remaining Money (After Fixed Costs, Expenses & Savings)</span>
             <div class="mt-1 flex items-baseline gap-3">
               <span id="money-left-val" class="text-3xl font-extrabold text-white">$0</span>
-              <span id="money-summary-sub" class="text-xs text-slate-400">Income $0 − Spent $0</span>
+              <span id="money-summary-sub" class="text-xs text-slate-400">Income $0 − Fixed $0 − Spent $0 − Saved $0</span>
             </div>
           </div>
-          <label class="cursor-pointer rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
-            🤖 Import Money Bot JSON
-            <input type="file" accept=".json" class="hidden" onchange="importMoneyBotJSON(event)" />
-          </label>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="rounded-2xl border border-sky-500/40 bg-sky-950/40 px-4 py-2.5 text-right">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">🏦 Total Savings Vault</div>
+              <div id="money-savings-val" class="text-xl font-extrabold text-white">$0</div>
+            </div>
+            <button onclick="resetMoneyToEmpty()" class="rounded-xl border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/40">
+              🧹 Clear Demo Data
+            </button>
+            <label class="cursor-pointer rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
+              🤖 Import Money Bot JSON
+              <input type="file" accept=".json" class="hidden" onchange="importMoneyBotJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Live Finance Bot Auto-Sync Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-[#070c18] px-3 py-2 text-xs">
+          <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
+            <span class="font-bold text-emerald-300">📡 Finance Bot Live URL:</span>
+            <input id="money-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/money_bot_backup.json"
+              class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
+            <button onclick="syncMoneyFromRemoteJSON()" class="rounded-lg bg-emerald-500 px-3 py-1 font-bold text-slate-950 hover:bg-emerald-400">
+              Save &amp; Sync
+            </button>
+          </div>
+          <span id="money-sync-status" class="text-[11px] text-slate-400">Auto-polls every 15s when URL is set</span>
         </div>
 
         <div class="h-3 w-full overflow-hidden rounded-full bg-slate-800 flex" id="money-stacked-bar"></div>
@@ -611,157 +519,129 @@
       </div>
 
       <div class="grid gap-6 lg:grid-cols-12">
-        <!-- Add Expense / Income -->
+        <!-- Fixed Costs Manager (Rent, Internet, Subscriptions, Gym + Add) -->
+        <div class="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3 self-start">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">🏛 Fixed Monthly Costs</h3>
+            <span id="fixed-costs-total" class="text-xs font-bold text-purple-300">$0/mo</span>
+          </div>
+          <div id="money-fixed-list" class="space-y-2"></div>
+          <form onsubmit="handleAddFixedCost(event)" class="grid grid-cols-12 gap-1.5 pt-2 border-t border-slate-800">
+            <input id="fixed-title-input" type="text" required placeholder="Fixed cost (e.g. Phone)"
+              class="col-span-6 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-1.5 text-xs text-white" />
+            <input id="fixed-amount-input" type="number" step="0.01" min="0.01" required placeholder="$"
+              class="col-span-4 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-1.5 text-xs text-white" />
+            <button type="submit" class="col-span-2 rounded-xl bg-purple-500 py-1.5 text-xs font-bold text-white hover:bg-purple-400">
+              +
+            </button>
+          </form>
+        </div>
+
+        <!-- Log Income, Expense or Saving + Add/Delete Expense Categories -->
         <div class="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4 self-start">
-          <h3 class="text-sm font-extrabold text-white">💸 Log Expense or Income</h3>
+          <h3 class="text-sm font-extrabold text-white">💸 Log Income, Expense or Saving</h3>
           <form onsubmit="handleAddMoneyTx(event)" class="space-y-3">
             <div class="grid grid-cols-2 gap-2">
-              <select id="tx-type" class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white">
+              <select id="tx-type" onchange="syncTxCategoryOptions()" class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white">
                 <option value="expense">Expense (-)</option>
+                <option value="saving">🏦 Saving (Transfer)</option>
                 <option value="income">Income (+)</option>
               </select>
               <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="Amount ($)"
                 class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
             </div>
-            <input id="tx-title" type="text" required placeholder="What for (e.g. Groceries, Client Bot, Coffee)"
+            <input id="tx-title" type="text" required placeholder="Description (e.g. ETF Deposit, Groceries, Salary)"
               class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
             <div class="grid grid-cols-2 gap-2">
-              <select id="tx-category" class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-slate-200">
-                <option value="Groceries">🥗 Groceries</option>
-                <option value="Bills & Subs">🧾 Bills & Subs</option>
-                <option value="Transport & Gas">⛽ Transport & Gas</option>
-                <option value="Learning & Tools">💻 Learning & Tools</option>
-                <option value="Income">💰 Paycheck / Income</option>
-                <option value="Other">✨ Other</option>
-              </select>
+              <select id="tx-category" class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-slate-200"></select>
               <input id="tx-date" type="date" class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
             </div>
             <button type="submit" class="w-full rounded-xl bg-emerald-500 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
-              Add Transaction
+              Record Entry
             </button>
           </form>
+
+          <!-- Manage Expense Categories -->
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <div class="text-xs font-bold text-slate-300">🏷 Expense Categories (Add / Delete)</div>
+            <form onsubmit="handleAddMoneyCategory(event)" class="flex gap-1.5">
+              <input id="new-money-cat-input" type="text" required placeholder="New category (e.g. Dining)"
+                class="flex-1 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-1.5 text-xs text-white" />
+              <button type="submit" class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-slate-700">
+                + Add
+              </button>
+            </form>
+            <div id="money-categories-chips" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
         </div>
 
-        <!-- Monthly Bills & Recent Transactions -->
-        <div class="lg:col-span-8 grid gap-4 sm:grid-cols-2">
-          <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">🧾 Monthly Bills Checklist</h3>
-            <div id="money-bills-list" class="space-y-2"></div>
-          </div>
-          <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">📊 Recent Ledger Entries</h3>
-            <div id="money-tx-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
-          </div>
+        <!-- Recent Transactions & Savings History -->
+        <div class="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3 self-start">
+          <h3 class="text-sm font-extrabold text-white">🧾 Ledger & Savings Transfers</h3>
+          <div id="money-tx-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 7: 30-DAY CHALLENGES -->
+    <!-- TAB 6: 30-DAY CHALLENGES -->
     <section id="tab-challenges" class="tab-panel hidden space-y-6">
-      <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5">
-        <h2 class="text-base font-extrabold text-white">🔥 30-Day Discipline & Habit Challenges</h2>
-        <p class="text-xs text-slate-400">Tick each day you stay undefeated • Cold showers, zero sugar, quit smoking/drinking & custom streaks</p>
-        <form onsubmit="handleAddChallenge(event)" class="mt-4 grid gap-2 sm:grid-cols-12">
-          <input id="chal-title" type="text" required placeholder="New Challenge (e.g. 30 Days Cold Showers)..."
-            class="sm:col-span-6 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-          <input id="chal-icon" type="text" maxlength="4" value="🧊"
-            class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-center text-xs text-white" />
-          <input id="chal-days" type="number" min="7" max="365" value="30"
-            class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-center text-xs text-white" />
-          <button type="submit" class="sm:col-span-2 rounded-xl bg-rose-500 px-3 py-2 text-xs font-bold text-white hover:bg-rose-400">
-            + Start
-          </button>
-        </form>
-      </div>
+      <form onsubmit="handleAddChallenge(event)" class="grid gap-2 sm:grid-cols-12 rounded-2xl border border-slate-800 bg-[#0b1222] p-4">
+        <input id="chal-icon" type="text" maxlength="4" value="🧊" class="sm:col-span-1 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-2 text-center text-sm text-white" />
+        <input id="chal-title" type="text" required placeholder="Challenge name (e.g. 30 Days Cold Shower, No Sugar, Quit Smoking)"
+          class="sm:col-span-7 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+        <input id="chal-days" type="number" min="7" max="365" value="30" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+        <button type="submit" class="sm:col-span-2 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+          + Start Challenge
+        </button>
+      </form>
       <div id="challenges-grid" class="grid gap-4 md:grid-cols-2"></div>
     </section>
 
-    <!-- TAB 8: UNIVERSITY -->
+    <!-- TAB 7: UNIVERSITY -->
     <section id="tab-university" class="tab-panel hidden space-y-6">
       <div class="grid gap-4 sm:grid-cols-2">
-        <div class="rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/50 to-[#0b1222] p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-rose-300">Term 1 Exam Sprint</span>
-            <span class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-rose-200">February Exams</span>
-          </div>
-          <div id="feb-exam-days" class="mt-2 text-3xl font-extrabold text-white">--d</div>
-          <p class="mt-1 text-xs text-slate-300">Priority lock enabled when weekly university quota lags behind.</p>
+        <div class="rounded-2xl border border-rose-500/30 bg-gradient-to-br from-rose-950/40 to-[#0b1222] p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-300">February Exams Countdown</div>
+          <div id="feb-exam-days" class="mt-1 text-3xl font-extrabold text-white">0d</div>
+          <p class="mt-1 text-xs text-slate-400">High-priority exam preparation & coursework focus</p>
         </div>
-        <div class="rounded-2xl border border-indigo-500/40 bg-gradient-to-br from-indigo-950/50 to-[#0b1222] p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Term 2 Exam Horizon</span>
-            <span class="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">June Exams</span>
-          </div>
-          <div id="jun-exam-days" class="mt-2 text-3xl font-extrabold text-white">--d</div>
-          <p class="mt-1 text-xs text-slate-300">Steady weekly lecture summaries & problem sets prevent June crunch.</p>
+        <div class="rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-950/40 to-[#0b1222] p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">June Term Exams Countdown</div>
+          <div id="jun-exam-days" class="mt-1 text-3xl font-extrabold text-white">0d</div>
+          <p class="mt-1 text-xs text-slate-400">Next term syllabus & long-horizon mastery</p>
         </div>
       </div>
-      <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
-        <h3 class="text-sm font-extrabold text-white">📚 University Courses & Study Blockers</h3>
+      <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
+        <h3 class="text-sm font-extrabold text-white">🎓 University Tasks</h3>
         <div id="uni-tasks-list" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- TAB 9: PRODUCTIVITY -->
+    <!-- TAB 8: PRODUCTIVITY -->
     <section id="tab-productivity" class="tab-panel hidden space-y-6">
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-white">⚡ Skill, AI & Wealth Roadmap</h2>
-            <p class="text-xs text-slate-400">Click any track below to filter active & completed work</p>
+            <h2 class="text-base font-extrabold text-white">⚡ Productivity & Skill Tracks</h2>
+            <p id="prod-filter-label" class="text-xs text-slate-400">Showing all Productivity tasks</p>
           </div>
-          <button onclick="openProductivitySubmodule('ALL')" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+          <button onclick="openProductivitySubmodule('ALL')" class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-slate-700">
             Show All Tracks
           </button>
         </div>
         <div id="prod-submodules" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"></div>
       </div>
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
-        <div id="prod-filter-label" class="text-xs font-bold uppercase tracking-wider text-sky-400">Showing all Productivity tasks</div>
+        <h3 class="text-sm font-extrabold text-white">📌 Productivity Tasks</h3>
         <div id="prod-tasks-list" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- TAB 10: FITNESS & STEPS -->
+    <!-- TAB 9: FITNESS (Steps counter removed per request) -->
     <section id="tab-fitness" class="tab-panel hidden space-y-6">
-      <div class="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-[#0b1222] to-sky-950/30 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-extrabold text-white">👟 Apple Health & Pacer Step Sync</h2>
-            <p class="mt-0.5 text-xs text-slate-400">Import exported Pacer / Apple Health CSV or JSON, or log steps directly</p>
-          </div>
-          <label class="cursor-pointer rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 transition">
-            📲 Import Pacer / Health File
-            <input type="file" accept=".csv,.json,.xml" class="hidden" onchange="importHealthStepsFile(event)" />
-          </label>
-        </div>
-        <div class="mt-4 grid gap-4 sm:grid-cols-12 items-center">
-          <div class="sm:col-span-7 space-y-2">
-            <div class="flex items-baseline justify-between">
-              <div>
-                <span id="steps-today-val" class="text-3xl font-extrabold text-white">0</span>
-                <span class="text-xs text-slate-400"> / <span id="steps-goal-val">10,000</span> steps today</span>
-              </div>
-              <span id="steps-pct-label" class="text-xs font-bold text-emerald-300">0%</span>
-            </div>
-            <div class="h-3 w-full overflow-hidden rounded-full bg-slate-800">
-              <div id="steps-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-500" style="width:0%"></div>
-            </div>
-            <div id="steps-source-note" class="text-[11px] text-slate-400"></div>
-          </div>
-          <form onsubmit="handleManualSteps(event)" class="sm:col-span-5 flex flex-wrap gap-2">
-            <input id="manual-steps-input" type="number" min="100" step="100" placeholder="Add steps (e.g. 2500)"
-              class="flex-1 min-w-[130px] rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-            <button type="submit" class="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
-              + Log Steps
-            </button>
-          </form>
-        </div>
-      </div>
-
       <div class="grid gap-6 lg:grid-cols-12">
         <form onsubmit="saveFitnessProfile(event)" class="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
-          <h3 class="text-sm font-extrabold text-white">📏 Body Composition & Outcomes</h3>
+          <h3 class="text-sm font-extrabold text-white">📏 Body Composition & Training Outcomes</h3>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label class="text-[11px] text-slate-400">Weight (kg)</label>
@@ -769,7 +649,7 @@
             </div>
             <div>
               <label class="text-[11px] text-slate-400">Height (cm)</label>
-              <input id="fit-height" type="number" class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+              <input id="fit-height" type="number" step="0.5" class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
             </div>
             <div>
               <label class="text-[11px] text-slate-400">Waist (cm)</label>
@@ -781,31 +661,34 @@
             </div>
           </div>
           <div>
-            <label class="text-[11px] text-slate-400">Workout Outcome / PR Notes</label>
+            <label class="text-[11px] text-slate-400">Latest Training Outcome / Note</label>
             <input id="fit-outcome" type="text" class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
           </div>
-          <button type="submit" class="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">
-            Save Metrics
-          </button>
-        </form>
-        <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-white">📸 Physique Check-in</h3>
-            <label class="cursor-pointer rounded-lg bg-slate-800 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700">
-              Upload Photo
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="submit" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+              Save Body Metrics
+            </button>
+            <label class="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+              📷 Upload Physique Photo
               <input type="file" accept="image/*" class="hidden" onchange="uploadFitnessPhoto(event)" />
             </label>
           </div>
-          <img id="fit-photo-preview" src="https://placehold.co/500x280/0f172a/10b981?text=Upload+Progress+Photo" alt="Fitness progress" class="h-44 w-full rounded-xl object-cover border border-slate-800" />
+        </form>
+
+        <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">🖼️ Progress Photo</h3>
+          <img id="fit-photo-preview" src="https://placehold.co/600x360/070c18/10b981?text=Upload+Fitness+Progress+Photo"
+            alt="Fitness progress" class="h-48 w-full rounded-xl object-cover border border-slate-800" />
         </div>
       </div>
+
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
-        <h3 class="text-sm font-extrabold text-white">🏋️ Fitness & Workout Tasks</h3>
+        <h3 class="text-sm font-extrabold text-white">💪 Fitness & Workout Tasks</h3>
         <div id="fitness-tasks-list" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- TAB 11: BOOKS -->
+    <!-- TAB 10: BOOKS (No Rating Column, Fixed Finished Filter) -->
     <section id="tab-books" class="tab-panel hidden space-y-6">
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -821,6 +704,18 @@
             </label>
           </div>
         </div>
+        <!-- Books & Movies Bot Live Auto-Sync Bar (Account #1) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-500/25 bg-[#070c18] px-3 py-2 text-xs">
+          <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
+            <span class="font-bold text-purple-300">📡 Books &amp; Movies Bot Live URL:</span>
+            <input id="media-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/ACCOUNT_1/REPO_1/main/books_movies_backup.json"
+              class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
+            <button onclick="syncMediaFromRemoteJSON()" class="rounded-lg bg-purple-500 px-3 py-1 font-bold text-white hover:bg-purple-400">
+              Save &amp; Sync
+            </button>
+          </div>
+          <span id="media-sync-status" class="text-[11px] text-slate-400">Syncs Books &amp; Movies automatically every 15s</span>
+        </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="books-search" oninput="renderBooks()" type="text" placeholder="Search title or author..."
             class="flex-1 min-w-[200px] rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
@@ -835,8 +730,7 @@
                 <th class="py-2 pr-3">Title</th>
                 <th class="py-2 pr-3">Author</th>
                 <th class="py-2 pr-3">Status</th>
-                <th class="py-2 pr-3">Progress</th>
-                <th class="py-2">Rating</th>
+                <th class="py-2">Progress</th>
               </tr>
             </thead>
             <tbody id="books-table-body"></tbody>
@@ -845,13 +739,13 @@
       </div>
     </section>
 
-    <!-- TAB 12: MOVIES & SERIES -->
+    <!-- TAB 11: MOVIES & SERIES (Exact Numeric Rating from Excel) -->
     <section id="tab-movies" class="tab-panel hidden space-y-6">
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-extrabold text-white">🎬 Cinema & Series Vault</h2>
-            <p class="text-xs text-slate-400">Upload your Movies & Series Excel (.xlsx) • Weekly leisure quota friendly</p>
+            <p class="text-xs text-slate-400">Upload your Movies & Series Excel (.xlsx) • Displays exact numeric Rating column</p>
           </div>
           <div class="flex items-center gap-2">
             <span id="movies-count-badge" class="rounded-full bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-300"></span>
@@ -883,51 +777,12 @@
         </div>
       </div>
     </section>
-
-    <!-- TAB 13: MUSIC BOT -->
-    <section id="tab-music" class="tab-panel hidden space-y-6">
-      <div class="grid gap-6 lg:grid-cols-12">
-        <div class="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-extrabold text-white">🎧 Telegram Music Bot Integration</h2>
-              <p class="text-xs text-slate-400">Pair tracks with Focus, Study, Gym & Reading moods</p>
-            </div>
-            <button onclick="toggleMusicHofFilter()" class="rounded-lg bg-amber-500/20 border border-amber-500/40 px-2.5 py-1.5 text-xs font-semibold text-amber-300">
-              🏆 Hall of Fame
-            </button>
-          </div>
-          <div id="music-now-playing" class="rounded-xl border border-sky-500/30 bg-[#070d1b] p-4"></div>
-          <div id="music-track-list" class="space-y-2"></div>
-        </div>
-        <form onsubmit="handleAddMusicTrack(event)" class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3 self-start">
-          <h3 class="text-sm font-extrabold text-white">➕ Add Track from Music Bot</h3>
-          <input id="music-title-input" type="text" required placeholder="Track title"
-            class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-          <input id="music-artist-input" type="text" placeholder="Artist / Channel"
-            class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-          <select id="music-channel-input" class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-slate-200">
-            <option value="Focus & Coding">Focus & Coding</option>
-            <option value="Late Night Study">Late Night Study</option>
-            <option value="Gym & Workouts">Gym & Workouts</option>
-            <option value="Chill & Reading">Chill & Reading</option>
-          </select>
-          <label class="flex items-center gap-2 text-xs text-slate-300">
-            <input id="music-hof-input" type="checkbox" class="rounded border-slate-700 bg-slate-900" />
-            Mark as 🏆 Hall of Fame favorite
-          </label>
-          <button type="submit" class="w-full rounded-xl bg-sky-500 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">
-            Save Track
-          </tbody>
-        </table>
-      </div>
-    </section>
   </main>
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl border border-sky-500/40 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl"></div>
 
   <script>
-    const STORAGE_KEY = 'parsa_farnia_os_v4';
+    const STORAGE_KEY = 'parsa_farnia_os_v6';
 
     function todayISO() {
       return new Date().toISOString().slice(0, 10);
@@ -945,11 +800,11 @@
 
     const DEFAULT_STATE = {
       selectedOverviewDate: todayISO(),
-      focusedTaskId: null,
+      focusedTaskIds: [1],
       filterSection: 'ALL',
+      customCategories: ['University', 'Productivity', 'Fitness', 'Self-Care', 'Groceries', 'Books', 'Movies'],
       syncUrl: '',
       syncIntervalMs: 0,
-      uniSubmoduleFilter: 'ALL',
       prodSubmoduleFilter: 'ALL',
       bookStatusFilter: 'ALL',
       movieTypeFilter: 'ALL',
@@ -968,29 +823,14 @@
         { id: 2, title: 'February University Exam Kickoff', date: '2027-02-01', kind: 'Exam / Deadline', note: 'Full mock exam revision week prior.' },
         { id: 3, title: 'Best Friend Ali Birthday', date: '2001-06-18', kind: 'Birthday', note: 'Book or tech gift.' }
       ],
-      groceries: [
-        { id: 1, name: 'Rolled Oats & Chia Seeds', qty: '2 packs', bought: false },
-        { id: 2, name: 'Free-Range Eggs', qty: '12', bought: true },
-        { id: 3, name: 'Chicken Breast & Salmon', qty: '1.5 kg', bought: false },
-        { id: 4, name: 'Avocados & Spinach', qty: '4', bought: false }
-      ],
-      weeklyMeals: {
-        Mon: { Breakfast: 'Overnight oats + whey', Lunch: 'Grilled chicken & quinoa bowl', Dinner: 'Salmon + roasted veggies', Snack: 'Greek yogurt & berries' },
-        Tue: { Breakfast: '4 eggs + sourdough toast', Lunch: 'Beef & brown rice bowl', Dinner: 'Tofu curry + salad', Snack: 'Almonds & dark chocolate' },
-        Wed: { Breakfast: 'Protein smoothie', Lunch: 'Overnight oats + protein bar', Dinner: 'Baked chicken + sweet potato', Snack: 'Apple + peanut butter' },
-        Thu: { Breakfast: 'Scrambled eggs + avocado', Lunch: 'Turkey wrap + greens', Dinner: 'Steak + asparagus', Snack: 'Cottage cheese' },
-        Fri: { Breakfast: 'Oatmeal + banana', Lunch: 'Tuna & chickpea salad', Dinner: 'Homemade high-protein pasta', Snack: 'Protein shake' },
-        Sat: { Breakfast: 'Omelette + feta & herbs', Lunch: 'Grilled kebabs + rice', Dinner: 'Light soup + salad', Snack: 'Mixed nuts' },
-        Sun: { Breakfast: 'Pancakes + Greek yogurt', Lunch: 'Meal prep bowl', Dinner: 'Herb salmon + greens', Snack: 'Dark chocolate' }
-      },
       selfCareSteps: [
-        { id: 1, category: 'Morning Skin', name: 'Gentle Cleanser', note: 'Lukewarm water rinse', doneDates: [todayISO()] },
-        { id: 2, category: 'Morning Skin', name: 'Vitamin C / Antioxidant Serum', note: '2-3 drops before moisturizer', doneDates: [todayISO()] },
-        { id: 3, category: 'Morning Skin', name: 'SPF 50+ Sunscreen', note: 'Every morning without fail', doneDates: [] },
-        { id: 4, category: 'Night Skin', name: 'Deep Cleansing Gel', note: 'Remove daily oil & dust', doneDates: [] },
-        { id: 5, category: 'Night Skin', name: 'Niacinamide / Barrier Cream', note: 'Overnight repair', doneDates: [] },
-        { id: 6, category: 'Hair', name: 'Rosemary Scalp Oil', note: 'Pre-wash scalp massage', doneDates: [todayISO()] },
-        { id: 7, category: 'Hair', name: 'Sulfate-Free Shampoo & Leave-In', note: 'Damp lengths only', doneDates: [] }
+        { id: 1, category: 'Morning Skin', frequency: 'Daily', name: 'Gentle Cleanser', note: 'Lukewarm water rinse', doneDates: [todayISO()] },
+        { id: 2, category: 'Morning Skin', frequency: 'Daily', name: 'Vitamin C / Antioxidant Serum', note: '2-3 drops before moisturizer', doneDates: [todayISO()] },
+        { id: 3, category: 'Morning Skin', frequency: 'Daily', name: 'SPF 50+ Sunscreen', note: 'Every morning without fail', doneDates: [] },
+        { id: 4, category: 'Night Skin', frequency: 'Daily', name: 'Deep Cleansing Gel', note: 'Remove daily oil & dust', doneDates: [] },
+        { id: 5, category: 'Night Skin', frequency: 'Weekly', name: 'Exfoliating Mask', note: 'Once per week', doneDates: [] },
+        { id: 6, category: 'Hair', frequency: 'Weekly', name: 'Rosemary Scalp Oil', note: 'Pre-wash scalp massage', doneDates: [todayISO()] },
+        { id: 7, category: 'Hair', frequency: 'Monthly', name: 'Clarifying Scalp Reset', note: 'Monthly deep clean', doneDates: [] }
       ],
       activeNoteId: 1,
       notes: [
@@ -998,21 +838,21 @@
         { id: 2, title: 'YouTube & Instagram Content Scripts', tag: 'Content Ideas', updatedAt: todayISO(), body: '1. How I built my own Telegram + Web Personal OS.\n2. Study & Python workflow ahead of university exams.' }
       ],
       money: {
+        syncUrl: '',
+        expenseCategories: ['Groceries', 'Transport & Gas', 'Learning & Tools', 'Dining & Coffee', 'Health & Care', 'Other'],
+        fixedCosts: [
+          { id: 1, title: 'Rent', amount: 850 },
+          { id: 2, title: 'Internet', amount: 45 },
+          { id: 3, title: 'Subscriptions (AI / Cloud)', amount: 40 },
+          { id: 4, title: 'Gym', amount: 45 }
+        ],
         transactions: [
           { id: 1, type: 'income', title: 'Monthly Freelance & Bot Dev', amount: 3200, category: 'Income', date: todayISO() },
-          { id: 2, type: 'income', title: 'Trading / Side Project Payout', amount: 950, category: 'Income', date: todayISO() },
+          { id: 2, type: 'saving', title: 'Index & Emergency Vault Transfer', amount: 600, category: 'Saving', date: todayISO() },
           { id: 3, type: 'expense', title: 'Weekly Groceries & Meal Prep', amount: 145, category: 'Groceries', date: todayISO() },
-          { id: 4, type: 'expense', title: 'Railway & Cloud Hosting', amount: 25, category: 'Learning & Tools', date: todayISO() },
-          { id: 5, type: 'expense', title: 'Fuel & Transit Pass', amount: 80, category: 'Transport & Gas', date: todayISO() }
-        ],
-        bills: [
-          { id: 1, title: 'Rent & Utilities', amount: 950, due: '1st of month', paid: true },
-          { id: 2, title: 'Fiber Internet & Mobile', amount: 55, due: '10th of month', paid: true },
-          { id: 3, title: 'Gym Membership', amount: 45, due: '15th of month', paid: false },
-          { id: 4, title: 'Cloud / AI API Credits', amount: 30, due: '20th of month', paid: false }
+          { id: 4, type: 'expense', title: 'Fuel & Transit Pass', amount: 80, category: 'Transport & Gas', date: todayISO() }
         ]
       },
-      steps: { today: 6840, goal: 10000, source: 'Apple Health / Pacer Ready', updatedAt: todayISO() },
       challenges: [
         { id: 1, title: '30 Days Cold Showers', icon: '🧊', targetDays: 30, checkedDates: [todayISO()] },
         { id: 2, title: '30 Days Zero Added Sugar', icon: '🥗', targetDays: 30, checkedDates: [] },
@@ -1020,34 +860,34 @@
         { id: 4, title: 'Zero Alcohol Clarity Streak', icon: '💧', targetDays: 30, checkedDates: [todayISO()] }
       ],
       tasks: [
-        { id: 1, title: 'University Courses & Exam Prep', section: 'University', subModule: 'Exam Sprint', importance: 'CRITICAL', target_count: 2, done_today: 1, done_week: 5, done_month: 18, remind_time: '08:30', photo_data: 'https://placehold.co/400x240/0f172a/38bdf8?text=Uni+Study+Notes' },
-        { id: 2, title: 'Python & Machine Learning Lab', section: 'Productivity', subModule: 'Python & ML', importance: 'HIGH', target_count: 1, done_today: 1, done_week: 4, done_month: 15, remind_time: '11:00', photo_data: 'https://placehold.co/400x240/0f172a/a855f7?text=Python+ML+Pipeline' },
-        { id: 3, title: 'AI Platforms & Telegram Bots', section: 'Productivity', subModule: 'AI Platforms & Bots', importance: 'HIGH', target_count: 1, done_today: 0, done_week: 5, done_month: 20, remind_time: '14:00', photo_data: 'https://placehold.co/400x240/0f172a/22d3ee?text=AI+Bot+Workflow' },
-        { id: 4, title: 'Trade & Forex Market Review', section: 'Productivity', subModule: 'Trade & Forex', importance: 'HIGH', target_count: 1, done_today: 1, done_week: 4, done_month: 16, remind_time: '16:30', photo_data: '' },
-        { id: 5, title: 'YouTube & Instagram Content', section: 'Productivity', subModule: 'Content & Apps', importance: 'HIGH', target_count: 1, done_today: 0, done_week: 2, done_month: 8, remind_time: '18:00', photo_data: '' },
-        { id: 6, title: 'Strength & Conditioning Workout', section: 'Fitness', subModule: 'Training', importance: 'HIGH', target_count: 1, done_today: 1, done_week: 3, done_month: 11, remind_time: '17:30', photo_data: 'https://placehold.co/400x240/0f172a/10b981?text=Gym+Session+Proof' },
-        { id: 7, title: 'Play Daily Chess & Tactics', section: 'Productivity', subModule: 'Chess & Podcasts', importance: 'MEDIUM', target_count: 1, done_today: 1, done_week: 6, done_month: 24, remind_time: '20:00', photo_data: '' },
-        { id: 8, title: 'Read Current Book Chapter', section: 'Books', subModule: 'Reading', importance: 'LOW', target_count: 1, done_today: 1, done_week: 2, done_month: 7, remind_time: '21:30', photo_data: 'https://placehold.co/400x240/0f172a/f59e0b?text=Reading+Session' },
-        { id: 9, title: 'Watch Curated Film / Series', section: 'Movies', subModule: 'Cinema', importance: 'LOW', target_count: 1, done_today: 0, done_week: 2, done_month: 6, remind_time: '22:15', photo_data: '' }
+        { id: 1, title: 'University Courses & Exam Prep', section: 'University', subModule: 'Exam Sprint', frequency: 'Daily', importance: 'CRITICAL', target_count: 2, done_today: 1, done_week: 5, done_month: 18, remind_time: '08:30', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/38bdf8?text=Uni+Study+Notes' },
+        { id: 2, title: 'Call Mom', section: 'Self-Care', subModule: 'Family', frequency: 'Daily', importance: 'HIGH', target_count: 1, done_today: 0, done_week: 4, done_month: 15, remind_time: '11:00', last_reminded_date: '', photo_data: '' },
+        { id: 3, title: 'Python & Machine Learning Lab', section: 'Productivity', subModule: 'Python & ML', frequency: 'Daily', importance: 'HIGH', target_count: 1, done_today: 1, done_week: 4, done_month: 15, remind_time: '11:30', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/a855f7?text=Python+ML+Pipeline' },
+        { id: 4, title: 'AI Platforms & Telegram Bots', section: 'Productivity', subModule: 'AI Platforms & Bots', frequency: 'Daily', importance: 'HIGH', target_count: 1, done_today: 0, done_week: 5, done_month: 20, remind_time: '14:00', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/22d3ee?text=AI+Bot+Workflow' },
+        { id: 5, title: 'Buy Oats, Eggs & Chicken Breast', section: 'Groceries', subModule: 'Shopping', frequency: 'Weekly', importance: 'MEDIUM', target_count: 1, done_today: 0, done_week: 0, done_month: 2, remind_time: '17:00', last_reminded_date: '', photo_data: '' },
+        { id: 6, title: 'Strength & Conditioning Workout', section: 'Fitness', subModule: 'Training', frequency: '3x / Week', importance: 'HIGH', target_count: 1, done_today: 1, done_week: 3, done_month: 11, remind_time: '17:30', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/10b981?text=Gym+Session+Proof' },
+        { id: 7, title: 'Read Current Book Chapter', section: 'Books', subModule: 'Reading', frequency: 'Daily', importance: 'LOW', target_count: 1, done_today: 0, done_week: 2, done_month: 7, remind_time: '21:30', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/f59e0b?text=Reading+Session' },
+        { id: 8, title: 'Watch Curated Film / Series', section: 'Movies', subModule: 'Cinema', frequency: '3x / Week', importance: 'LOW', target_count: 1, done_today: 0, done_week: 2, done_month: 6, remind_time: '22:15', last_reminded_date: '', photo_data: '' }
       ],
       books: [
-        { title: 'Atomic Habits', author: 'James Clear', status: 'Finished', progress: 100, rating: '5/5' },
-        { title: 'Deep Work', author: 'Cal Newport', status: 'Finished', progress: 100, rating: '5/5' },
-        { title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', status: 'Reading', progress: 64, rating: '5/5' },
-        { title: 'The Psychology of Money', author: 'Morgan Housel', status: 'Reading', progress: 42, rating: '4.5/5' }
+        { title: 'Atomic Habits', author: 'James Clear', status: 'Finished', progress: 100 },
+        { title: 'Deep Work', author: 'Cal Newport', status: 'Finished', progress: 100 },
+        { title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', status: 'Reading', progress: 64 },
+        { title: 'The Psychology of Money', author: 'Morgan Housel', status: 'Reading', progress: 42 }
       ],
+      mediaSyncUrl: '',
       movies: [
-        { title: 'Interstellar', type: 'Movie', status: 'Watched', rating: '9.5/10' },
-        { title: 'Oppenheimer', type: 'Movie', status: 'Watched', rating: '9.0/10' },
-        { title: 'Severance (S1–S2)', type: 'Series', status: 'Watching', rating: '9.2/10' },
-        { title: 'Dark', type: 'Series', status: 'Watched', rating: '9.4/10' }
+        { title: 'Interstellar', type: 'Movie', status: 'Watched', rating: 10 },
+        { title: 'Oppenheimer', type: 'Movie', status: 'Watched', rating: 9 },
+        { title: 'Severance (S1–S2)', type: 'Series', status: 'Watching', rating: 9 },
+        { title: 'Dark', type: 'Series', status: 'Watched', rating: 10 }
       ],
       fitness: {
         weight: 76.5,
         height: 180,
         waist: 80,
         chest: 102,
-        outcome: '3x weekly strength sessions + 10k steps + 8 glasses water daily.',
+        outcome: '3x weekly strength sessions + 8 glasses water daily.',
         photo: ''
       }
     };
@@ -1060,13 +900,22 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        return {
+        const merged = {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
           fitness: { ...DEFAULT_STATE.fitness, ...(parsed.fitness || {}) },
-          steps: { ...DEFAULT_STATE.steps, ...(parsed.steps || {}) },
-          money: { ...DEFAULT_STATE.money, ...(parsed.money || {}) }
+          money: {
+            ...DEFAULT_STATE.money,
+            ...(parsed.money || {}),
+            expenseCategories: parsed.money?.expenseCategories || structuredClone(DEFAULT_STATE.money.expenseCategories),
+            fixedCosts: parsed.money?.fixedCosts || structuredClone(DEFAULT_STATE.money.fixedCosts),
+            transactions: parsed.money?.transactions || structuredClone(DEFAULT_STATE.money.transactions)
+          }
         };
+        if (!Array.isArray(merged.focusedTaskIds)) {
+          merged.focusedTaskIds = parsed.focusedTaskId ? [parsed.focusedTaskId] : [];
+        }
+        return merged;
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
@@ -1086,7 +935,7 @@
       toast.textContent = msg;
       toast.classList.remove('hidden');
       clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 3200);
     }
 
     function escapeHtml(str) {
@@ -1119,6 +968,42 @@
 
     function toggleHostingDrawer() {
       document.getElementById('hosting-drawer')?.classList.toggle('hidden');
+    }
+
+    // --- CUSTOM CATEGORIES IN OVERVIEW ---
+    function handleAddCustomCategory(event) {
+      event.preventDefault();
+      const input = document.getElementById('new-custom-cat-input');
+      const val = input?.value.trim();
+      if (!val) return;
+      if (!state.customCategories.some(c => c.toLowerCase() === val.toLowerCase())) {
+        state.customCategories.push(val);
+        saveState();
+        renderOverviewCategories();
+        showToast(`Added category "${val}"`);
+      }
+      input.value = '';
+    }
+
+    function renderOverviewCategories() {
+      const pillsEl = document.getElementById('overview-category-pills');
+      const selectEl = document.getElementById('new-task-section');
+      const cats = state.customCategories || DEFAULT_STATE.customCategories;
+
+      if (pillsEl) {
+        const allBtn = `<button onclick="filterTasksBySection('ALL')" class="rounded-lg px-2.5 py-1 ${state.filterSection === 'ALL' ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">All</button>`;
+        const catBtns = cats.map(c => {
+          const active = state.filterSection === c;
+          return `<button onclick="filterTasksBySection('${escapeHtml(c)}')" class="rounded-lg px-2.5 py-1 ${active ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(c)}</button>`;
+        }).join('');
+        pillsEl.innerHTML = allBtn + catBtns;
+      }
+
+      if (selectEl) {
+        const prev = selectEl.value;
+        selectEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (prev && cats.includes(prev)) selectEl.value = prev;
+      }
     }
 
     // --- OVERVIEW DAY NAVIGATOR (< Today >) ---
@@ -1281,103 +1166,14 @@
       }
     }
 
-    // --- GROCERIES & WEEKLY MEAL PLAN ---
-    function handleAddGrocery(event) {
-      event.preventDefault();
-      const name = document.getElementById('grocery-item-input')?.value.trim();
-      const qty = document.getElementById('grocery-qty-input')?.value.trim() || '1';
-      if (!name) return;
-      const nextId = state.groceries.reduce((m, g) => Math.max(m, g.id), 0) + 1;
-      state.groceries.unshift({ id: nextId, name, qty, bought: false });
-      saveState();
-      event.target.reset();
-      renderGroceriesAndMeals();
-      showToast(`Added ${name} to grocery list.`);
-    }
-
-    function toggleGroceryItem(id) {
-      const item = state.groceries.find(g => g.id === id);
-      if (!item) return;
-      item.bought = !item.bought;
-      saveState();
-      renderGroceriesAndMeals();
-    }
-
-    function deleteGroceryItem(id) {
-      state.groceries = state.groceries.filter(g => g.id !== id);
-      saveState();
-      renderGroceriesAndMeals();
-    }
-
-    function handleSetMealSlot(event) {
-      event.preventDefault();
-      const day = document.getElementById('meal-day-select')?.value || 'Mon';
-      const slot = document.getElementById('meal-slot-select')?.value || 'Lunch';
-      const text = document.getElementById('meal-text-input')?.value.trim();
-      if (!text) return;
-      if (!state.weeklyMeals[day]) state.weeklyMeals[day] = {};
-      state.weeklyMeals[day][slot] = text;
-      saveState();
-      document.getElementById('meal-text-input').value = '';
-      renderGroceriesAndMeals();
-      showToast(`Updated ${day} ${slot}.`);
-    }
-
-    function populateSampleMeals() {
-      state.weeklyMeals = structuredClone(DEFAULT_STATE.weeklyMeals);
-      saveState();
-      renderGroceriesAndMeals();
-      showToast('Loaded 7-day high-protein meal plan.');
-    }
-
-    function renderGroceriesAndMeals() {
-      const listEl = document.getElementById('grocery-list-items');
-      const countPill = document.getElementById('grocery-count-pill');
-      if (listEl) {
-        const bought = state.groceries.filter(g => g.bought).length;
-        if (countPill) countPill.textContent = `${bought}/${state.groceries.length} got`;
-        listEl.innerHTML = state.groceries.map(g => `
-          <div class="flex items-center justify-between rounded-xl border ${g.bought ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-slate-800 bg-[#070c18]'} p-2.5 text-xs">
-            <button onclick="toggleGroceryItem(${g.id})" class="flex items-center gap-2.5 text-left flex-1">
-              <span class="flex h-5 w-5 items-center justify-center rounded-full border ${g.bought ? 'border-emerald-400 bg-emerald-500 text-slate-950 font-bold' : 'border-slate-600'}">
-                ${g.bought ? '✓' : ''}
-              </span>
-              <span class="${g.bought ? 'line-through text-slate-500' : 'font-semibold text-white'}">${escapeHtml(g.name)}</span>
-              <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">${escapeHtml(g.qty)}</span>
-            </button>
-            <button onclick="deleteGroceryItem(${g.id})" class="text-slate-500 hover:text-rose-300 px-1.5">✕</button>
-          </div>
-        `).join('');
-      }
-
-      const mealsGrid = document.getElementById('weekly-meals-grid');
-      if (mealsGrid) {
-        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        mealsGrid.innerHTML = days.map(day => {
-          const m = state.weeklyMeals[day] || {};
-          return `
-            <div class="rounded-xl border border-slate-800 bg-[#070c18] p-3 space-y-2">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">${day}</div>
-              <div class="space-y-1.5 text-[11px]">
-                <div class="rounded-lg bg-slate-900/90 p-1.5"><span class="text-slate-400">Breakfast:</span> <span class="text-slate-200 font-medium">${escapeHtml(m.Breakfast || 'Tap to plan')}</span></div>
-                <div class="rounded-lg bg-slate-900/90 p-1.5"><span class="text-slate-400">Lunch:</span> <span class="text-slate-200 font-medium">${escapeHtml(m.Lunch || 'Tap to plan')}</span></div>
-                <div class="rounded-lg bg-slate-900/90 p-1.5"><span class="text-slate-400">Dinner:</span> <span class="text-slate-200 font-medium">${escapeHtml(m.Dinner || 'Tap to plan')}</span></div>
-                <div class="rounded-lg bg-slate-900/90 p-1.5"><span class="text-slate-400">Snack:</span> <span class="text-slate-200 font-medium">${escapeHtml(m.Snack || '—')}</span></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    // --- SELF-CARE ROUTINE ---
+    // --- SELF-CARE ROUTINE & MONTHLY REPORT ---
     function toggleSelfCareStep(id) {
-      const today = state.selectedOverviewDate || todayISO();
+      const dateKey = state.selectedOverviewDate || todayISO();
       const step = state.selfCareSteps.find(s => s.id === id);
       if (!step) return;
-      const idx = step.doneDates.indexOf(today);
+      const idx = step.doneDates.indexOf(dateKey);
       if (idx >= 0) step.doneDates.splice(idx, 1);
-      else step.doneDates.push(today);
+      else step.doneDates.push(dateKey);
       saveState();
       renderSelfCare();
       renderRingsAndDonut();
@@ -1386,11 +1182,12 @@
     function handleAddSelfCareStep(event) {
       event.preventDefault();
       const category = document.getElementById('sc-category')?.value || 'Morning Skin';
+      const frequency = document.getElementById('sc-frequency')?.value || 'Daily';
       const name = document.getElementById('sc-product')?.value.trim();
       const note = document.getElementById('sc-note')?.value.trim() || '';
       if (!name) return;
       const nextId = state.selfCareSteps.reduce((m, s) => Math.max(m, s.id), 0) + 1;
-      state.selfCareSteps.push({ id: nextId, category, name, note, doneDates: [] });
+      state.selfCareSteps.push({ id: nextId, category, frequency, name, note, doneDates: [] });
       saveState();
       event.target.reset();
       renderSelfCare();
@@ -1428,7 +1225,10 @@
                   <button onclick="toggleSelfCareStep(${s.id})"
                     class="w-full flex items-center justify-between rounded-xl border ${isDone ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-slate-800 bg-[#070c18] hover:border-slate-600'} p-2.5 text-left transition">
                     <div>
-                      <div class="text-xs font-bold ${isDone ? 'text-emerald-200' : 'text-white'}">${escapeHtml(s.name)}</div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold ${isDone ? 'text-emerald-200' : 'text-white'}">${escapeHtml(s.name)}</span>
+                        <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] text-purple-300">${escapeHtml(s.frequency || 'Daily')}</span>
+                      </div>
                       <div class="text-[10px] text-slate-400">${escapeHtml(s.note)}</div>
                     </div>
                     <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${isDone ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">
@@ -1441,6 +1241,56 @@
           </div>
         `;
       }).join('');
+
+      // Monthly Self-Care Calendar & Product Report
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const firstDayOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+
+      const mTitle = document.getElementById('sc-month-title');
+      if (mTitle) mTitle.textContent = `📆 ${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} — Self-Care Consistency`;
+
+      const calEl = document.getElementById('sc-month-calendar');
+      if (calEl) {
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        let html = dayNames.map(d => `<div class="text-center text-[10px] font-bold text-slate-400 pb-1">${d}</div>`).join('');
+        for (let b = 0; b < firstDayOffset; b++) html += `<div class="h-10 rounded-lg bg-[#070c18]/40"></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+          const usedCount = state.selfCareSteps.filter(s => s.doneDates.includes(iso)).length;
+          const active = usedCount > 0;
+          html += `
+            <div class="h-10 rounded-lg border ${active ? 'border-purple-500/50 bg-purple-950/40' : 'border-slate-800 bg-[#070c18]'} p-1 text-center">
+              <div class="text-[10px] font-bold ${active ? 'text-white' : 'text-slate-400'}">${d}</div>
+              <div class="text-[9px] text-purple-300">${usedCount ? usedCount + '✓' : ''}</div>
+            </div>
+          `;
+        }
+        calEl.innerHTML = html;
+      }
+
+      const repEl = document.getElementById('sc-product-report');
+      if (repEl) {
+        repEl.innerHTML = state.selfCareSteps.map(s => {
+          const daysUsed = s.doneDates.filter(dt => dt.startsWith(monthPrefix)).length;
+          const targetDays = s.frequency === 'Monthly' ? 1 : s.frequency === 'Weekly' ? 4 : daysInMonth;
+          const pct = Math.min(100, Math.round((daysUsed / Math.max(1, targetDays)) * 100));
+          return `
+            <div class="rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white">${escapeHtml(s.name)} <span class="text-[10px] text-slate-400">(${escapeHtml(s.frequency || 'Daily')})</span></span>
+                <span class="font-bold text-purple-300">${daysUsed} days used</span>
+              </div>
+              <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div class="h-full rounded-full bg-purple-400" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     // --- JOURNAL / NOTEBOOK ---
@@ -1518,13 +1368,65 @@
       if (bEl) bEl.value = note.body;
     }
 
-    // --- MONEY & MONEY BOT ---
+    // --- MONEY: FIXED COSTS, CUSTOM EXPENSE CATEGORIES & SAVINGS VAULT ---
+    function handleAddFixedCost(event) {
+      event.preventDefault();
+      const title = document.getElementById('fixed-title-input')?.value.trim();
+      const amount = parseFloat(document.getElementById('fixed-amount-input')?.value) || 0;
+      if (!title || amount <= 0) return;
+      const nextId = state.money.fixedCosts.reduce((m, f) => Math.max(m, f.id), 0) + 1;
+      state.money.fixedCosts.push({ id: nextId, title, amount });
+      saveState();
+      event.target.reset();
+      renderMoney();
+      showToast(`Added fixed cost: ${title}`);
+    }
+
+    function deleteFixedCost(id) {
+      state.money.fixedCosts = state.money.fixedCosts.filter(f => f.id !== id);
+      saveState();
+      renderMoney();
+    }
+
+    function handleAddMoneyCategory(event) {
+      event.preventDefault();
+      const input = document.getElementById('new-money-cat-input');
+      const val = input?.value.trim();
+      if (!val) return;
+      if (!state.money.expenseCategories.some(c => c.toLowerCase() === val.toLowerCase())) {
+        state.money.expenseCategories.push(val);
+        saveState();
+        renderMoney();
+        showToast(`Added category: ${val}`);
+      }
+      input.value = '';
+    }
+
+    function deleteMoneyCategory(catName) {
+      state.money.expenseCategories = state.money.expenseCategories.filter(c => c !== catName);
+      saveState();
+      renderMoney();
+    }
+
+    function syncTxCategoryOptions() {
+      const type = document.getElementById('tx-type')?.value || 'expense';
+      const sel = document.getElementById('tx-category');
+      if (!sel) return;
+      if (type === 'saving') {
+        sel.innerHTML = `<option value="Saving">🏦 Saving Vault</option>`;
+      } else if (type === 'income') {
+        sel.innerHTML = `<option value="Income">💰 Income / Paycheck</option><option value="Freelance / Bot">🤖 Freelance / Bot</option>`;
+      } else {
+        sel.innerHTML = (state.money.expenseCategories || []).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+    }
+
     function handleAddMoneyTx(event) {
       event.preventDefault();
       const type = document.getElementById('tx-type')?.value || 'expense';
       const amount = parseFloat(document.getElementById('tx-amount')?.value) || 0;
       const title = document.getElementById('tx-title')?.value.trim();
-      const category = document.getElementById('tx-category')?.value || 'Other';
+      const category = type === 'saving' ? 'Saving' : (document.getElementById('tx-category')?.value || 'Other');
       const date = document.getElementById('tx-date')?.value || todayISO();
       if (!title || amount <= 0) return;
 
@@ -1532,16 +1434,60 @@
       state.money.transactions.unshift({ id: nextId, type, title, amount, category, date });
       saveState();
       event.target.reset();
+      syncTxCategoryOptions();
       renderMoney();
-      showToast(`Logged ${type === 'income' ? '+' : '-'}$${amount.toFixed(2)}`);
+      showToast(type === 'saving' ? `🏦 Moved $${amount.toFixed(2)} to Savings!` : `Logged $${amount.toFixed(2)}`);
     }
 
-    function toggleBillPaid(id) {
-      const bill = state.money.bills.find(b => b.id === id);
-      if (!bill) return;
-      bill.paid = !bill.paid;
+    function resetMoneyToEmpty() {
+      state.money.fixedCosts = [];
+      state.money.transactions = [];
       saveState();
       renderMoney();
+      showToast('Cleared demo bills & transactions ($0 balance).');
+    }
+
+    function applyImportedMoneyPayload(data) {
+      const root = data?.money && typeof data.money === 'object' ? data.money : data;
+      const rawTxs = Array.isArray(root?.transactions)
+        ? root.transactions
+        : Array.isArray(root?.records)
+          ? root.records
+          : Array.isArray(root?.entries)
+            ? root.entries
+            : null;
+
+      if (rawTxs) {
+        state.money.transactions = rawTxs.map((t, idx) => ({
+          id: t.id || idx + 1,
+          type: String(t.type || t.kind || (Number(t.amount) > 0 && String(t.category || '').toLowerCase() === 'income' ? 'income' : 'expense')).toLowerCase(),
+          title: String(t.title || t.description || t.note || t.name || 'Bot Entry'),
+          amount: Math.abs(Number(t.amount ?? t.value ?? 0)),
+          category: String(t.category || (String(t.type || '').toLowerCase() === 'saving' ? 'Saving' : 'Other')),
+          date: String(t.date || t.created_at || todayISO()).slice(0, 10)
+        }));
+      }
+
+      if (Array.isArray(root?.fixedCosts)) {
+        state.money.fixedCosts = root.fixedCosts.map((f, idx) => ({
+          id: f.id || idx + 1,
+          title: String(f.title || f.name || 'Fixed Cost'),
+          amount: Math.abs(Number(f.amount || 0))
+        }));
+      } else if (Array.isArray(root?.bills)) {
+        state.money.fixedCosts = root.bills.map((b, idx) => ({
+          id: b.id || idx + 1,
+          title: String(b.title || b.name || 'Bill'),
+          amount: Math.abs(Number(b.amount || 0))
+        }));
+      } else {
+        // Clear default demo fixed costs when importing a Finance Bot JSON that doesn't define fixedCosts/bills
+        state.money.fixedCosts = [];
+      }
+
+      if (Array.isArray(root?.expenseCategories) && root.expenseCategories.length) {
+        state.money.expenseCategories = root.expenseCategories;
+      }
     }
 
     function importMoneyBotJSON(event) {
@@ -1551,11 +1497,10 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(String(reader.result));
-          if (Array.isArray(data.transactions)) state.money.transactions = data.transactions;
-          if (Array.isArray(data.bills)) state.money.bills = data.bills;
+          applyImportedMoneyPayload(data);
           saveState();
           renderMoney();
-          showToast('Synced Money Bot data!');
+          showToast(`Synced Finance Bot (${state.money.transactions.length} transactions).`);
         } catch (err) {
           showToast('Invalid Money Bot JSON file.');
         }
@@ -1563,31 +1508,77 @@
       reader.readAsText(file);
     }
 
+    async function syncMoneyFromRemoteJSON(silent = false) {
+      const input = document.getElementById('money-sync-url-input');
+      const statusEl = document.getElementById('money-sync-status');
+      let url = (input?.value || state.money.syncUrl || '').trim();
+      if (!url) return;
+
+      if (url.includes('YOUR_USERNAME') || url.includes('YOUR_USER') || url.includes('YOUR_REPO')) {
+        if (statusEl) statusEl.textContent = 'Replace YOUR_USER & YOUR_REPO in URL';
+        if (!silent) showToast('Replace YOUR_USER and YOUR_REPO with your real GitHub repository!');
+        return;
+      }
+      if (url.includes('github.com/') && url.includes('/blob/')) {
+        url = url.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
+        if (input) input.value = url;
+      }
+
+      state.money.syncUrl = url;
+      saveState();
+
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) {
+          if (statusEl) statusEl.textContent = `HTTP ${res.status} — ensure repo is Public`;
+          if (!silent) showToast(`Money sync failed (HTTP ${res.status})`);
+          return;
+        }
+        const data = await res.json();
+        applyImportedMoneyPayload(data);
+        saveState();
+        renderMoney();
+        if (statusEl) statusEl.textContent = 'Live synced ' + new Date().toLocaleTimeString();
+        if (!silent) showToast('Finance Bot synced!');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Fetch blocked — check repo is Public';
+        if (!silent) showToast('Could not fetch Finance Bot JSON.');
+      }
+    }
+
     function renderMoney() {
+      syncTxCategoryOptions();
+      const moneyUrlInput = document.getElementById('money-sync-url-input');
+      if (moneyUrlInput && state.money.syncUrl && !moneyUrlInput.value) {
+        moneyUrlInput.value = state.money.syncUrl;
+      }
       const txs = state.money.transactions || [];
-      const bills = state.money.bills || [];
+      const fixed = state.money.fixedCosts || [];
+
       const income = txs.filter(t => t.type === 'income').reduce((a, t) => a + Number(t.amount || 0), 0);
-      const txSpent = txs.filter(t => t.type === 'expense').reduce((a, t) => a + Number(t.amount || 0), 0);
-      const billsSpent = bills.reduce((a, b) => a + Number(b.amount || 0), 0);
-      const totalSpent = txSpent + billsSpent;
-      const left = income - totalSpent;
+      const saved = txs.filter(t => t.type === 'saving' || t.category === 'Saving').reduce((a, t) => a + Number(t.amount || 0), 0);
+      const expenses = txs.filter(t => t.type === 'expense' && t.category !== 'Saving').reduce((a, t) => a + Number(t.amount || 0), 0);
+      const fixedTotal = fixed.reduce((a, f) => a + Number(f.amount || 0), 0);
+      const remaining = income - fixedTotal - expenses - saved;
 
       const leftEl = document.getElementById('money-left-val');
       const subEl = document.getElementById('money-summary-sub');
+      const savEl = document.getElementById('money-savings-val');
       const barEl = document.getElementById('money-stacked-bar');
       const legEl = document.getElementById('money-category-legend');
+      const fixTotEl = document.getElementById('fixed-costs-total');
 
-      if (leftEl) leftEl.textContent = (left < 0 ? '-$' : '$') + Math.abs(left).toLocaleString();
-      if (subEl) subEl.textContent = `Income $${income.toLocaleString()} − Spent & Bills $${totalSpent.toLocaleString()}`;
+      if (leftEl) leftEl.textContent = (remaining < 0 ? '-$' : '$') + Math.abs(remaining).toLocaleString();
+      if (savEl) savEl.textContent = '$' + saved.toLocaleString();
+      if (fixTotEl) fixTotEl.textContent = '$' + fixedTotal.toLocaleString() + '/mo';
+      if (subEl) subEl.textContent = `Income $${income.toLocaleString()} − Fixed $${fixedTotal.toLocaleString()} − Expenses $${expenses.toLocaleString()} − Saved $${saved.toLocaleString()}`;
 
-      const groc = txs.filter(t => t.type === 'expense' && t.category === 'Groceries').reduce((a, t) => a + Number(t.amount || 0), 0);
-      const otherExp = Math.max(0, txSpent - groc);
-      const denom = Math.max(1, income, totalSpent);
+      const denom = Math.max(1, income, fixedTotal + expenses + saved);
       const segs = [
-        { label: 'Bills', val: billsSpent, color: '#a855f7' },
-        { label: 'Groceries', val: groc, color: '#22c55e' },
-        { label: 'Other Spending', val: otherExp, color: '#f59e0b' },
-        { label: 'Remaining', val: Math.max(0, left), color: '#38bdf8' }
+        { label: 'Fixed Costs', val: fixedTotal, color: '#a855f7' },
+        { label: 'Expenses', val: expenses, color: '#f59e0b' },
+        { label: 'Savings Vault', val: saved, color: '#38bdf8' },
+        { label: 'Remaining', val: Math.max(0, remaining), color: '#22c55e' }
       ];
       if (barEl) {
         barEl.innerHTML = segs.map(s => `<div style="width:${(s.val / denom) * 100}%; background:${s.color}" class="h-full"></div>`).join('');
@@ -1596,38 +1587,46 @@
         legEl.innerHTML = segs.map(s => `<span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full" style="background:${s.color}"></span>${s.label}: <strong>$${s.val.toLocaleString()}</strong></span>`).join('');
       }
 
-      const billsEl = document.getElementById('money-bills-list');
-      if (billsEl) {
-        billsEl.innerHTML = bills.map(b => `
-          <button onclick="toggleBillPaid(${b.id})"
-            class="w-full flex items-center justify-between rounded-xl border ${b.paid ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-slate-800 bg-[#070c18]'} p-2.5 text-left text-xs">
-            <div>
-              <div class="font-bold ${b.paid ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(b.title)}</div>
-              <div class="text-[10px] text-slate-500">Due: ${escapeHtml(b.due)}</div>
-            </div>
+      const fixedEl = document.getElementById('money-fixed-list');
+      if (fixedEl) {
+        fixedEl.innerHTML = fixed.map(f => `
+          <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs">
+            <span class="font-bold text-white">${escapeHtml(f.title)}</span>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-slate-200">$${Number(b.amount).toLocaleString()}</span>
-              <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${b.paid ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                ${b.paid ? 'Paid' : 'Due'}
-              </span>
+              <span class="font-extrabold text-purple-300">$${Number(f.amount).toLocaleString()}</span>
+              <button onclick="deleteFixedCost(${f.id})" class="text-slate-500 hover:text-rose-300">✕</button>
             </div>
-          </button>
+          </div>
+        `).join('');
+      }
+
+      const chipsEl = document.getElementById('money-categories-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = (state.money.expenseCategories || []).map(c => `
+          <span class="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[11px] text-slate-200">
+            ${escapeHtml(c)}
+            <button onclick="deleteMoneyCategory('${escapeHtml(c)}')" class="text-slate-400 hover:text-rose-400 ml-0.5">✕</button>
+          </span>
         `).join('');
       }
 
       const txListEl = document.getElementById('money-tx-list');
       if (txListEl) {
-        txListEl.innerHTML = txs.map(t => `
-          <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs">
-            <div>
-              <div class="font-bold text-white">${escapeHtml(t.title)}</div>
-              <div class="text-[10px] text-slate-400">${escapeHtml(t.category)} • ${escapeHtml(t.date)}</div>
+        txListEl.innerHTML = txs.map(t => {
+          const isSaving = t.type === 'saving' || t.category === 'Saving';
+          const isIncome = t.type === 'income';
+          const colorCls = isSaving ? 'text-sky-400' : isIncome ? 'text-emerald-400' : 'text-rose-400';
+          const prefix = isSaving ? '🏦 +$' : isIncome ? '+$' : '-$';
+          return `
+            <div class="flex items-center justify-between rounded-xl border ${isSaving ? 'border-sky-500/30 bg-sky-950/20' : 'border-slate-800 bg-[#070c18]'} p-2.5 text-xs">
+              <div>
+                <div class="font-bold text-white">${escapeHtml(t.title)}</div>
+                <div class="text-[10px] text-slate-400">${escapeHtml(t.category)} • ${escapeHtml(t.date)}</div>
+              </div>
+              <span class="font-extrabold ${colorCls}">${prefix}${Number(t.amount).toLocaleString()}</span>
             </div>
-            <span class="font-extrabold ${t.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">
-              ${t.type === 'income' ? '+' : '-'}$${Number(t.amount).toLocaleString()}
-            </span>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
 
@@ -1884,7 +1883,7 @@
       }).join('');
     }
 
-    // --- RINGS, TASKS, FITNESS, BOOKS, MOVIES, MUSIC ---
+    // --- RINGS, TASKS (MULTI-FOCUS, REMINDERS, COMPLETED TODAY), FITNESS, BOOKS, MOVIES ---
     function computePercentages() {
       const dateKey = state.selectedOverviewDate || todayISO();
       const waterRatio = Math.min(1, (Number(state.waterByDate[dateKey]) || 0) / Math.max(1, state.waterGoal));
@@ -1957,33 +1956,32 @@
       legend.innerHTML = legendHtml;
     }
 
-    function buildTaskCardHTML(t) {
-      const badgeColors = {
-        CRITICAL: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-        HIGH: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-        MEDIUM: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-        LOW: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-      };
-      const cls = badgeColors[t.importance] || badgeColors.MEDIUM;
-      const isFocused = state.focusedTaskId === t.id;
+    function buildTaskCardHTML(t, isDoneToday = false) {
+      const isFocused = (state.focusedTaskIds || []).includes(t.id);
       const pct = Math.min(100, Math.round(((t.done_today || 0) / Math.max(1, t.target_count || 1)) * 100));
       return `
-        <div class="rounded-xl border ${isFocused ? 'border-sky-400 bg-sky-950/20' : 'border-slate-800 bg-[#070c18]'} p-3.5 transition">
+        <div class="rounded-xl border ${isDoneToday ? 'border-emerald-500/25 bg-[#060a14]' : isFocused ? 'border-sky-400/70 bg-sky-950/20' : 'border-slate-800 bg-[#070c18]'} p-3.5 transition">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-mono text-slate-500">#${t.id}</span>
-                <span class="text-sm font-bold text-white">${escapeHtml(t.title)}</span>
-                <span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold ${cls}">${escapeHtml(t.importance)}</span>
+                <span class="text-sm font-bold ${isDoneToday ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</span>
                 <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">${escapeHtml(t.section)}</span>
+                <span class="rounded-full bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-[10px] text-purple-300">${escapeHtml(t.frequency || 'Daily')}</span>
+                ${t.remind_time ? `<span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-300">⏰ ${escapeHtml(t.remind_time)}</span>` : ''}
+                ${isFocused ? `<span class="rounded-full bg-sky-500/25 px-2 py-0.5 text-[10px] font-bold text-sky-300">⭐ Focused</span>` : ''}
               </div>
               <div class="mt-1 text-xs text-slate-400">
                 Today: <strong class="text-white">${t.done_today}/${t.target_count}</strong> • Week: <strong class="text-slate-200">${t.done_week}</strong>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="stepTask(${t.id})" class="rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 px-2.5 py-1.5 text-xs font-semibold text-emerald-300">+1 Step</button>
-              <button onclick="toggleFocus(${t.id})" class="rounded-lg bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 px-2.5 py-1.5 text-xs font-semibold text-sky-300">${isFocused ? 'Release' : 'Focus'}</button>
+              ${isDoneToday
+                ? `<button onclick="undoStepTask(${t.id})" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300">↺ Undo</button>`
+                : `<button onclick="stepTask(${t.id})" class="rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 px-2.5 py-1.5 text-xs font-semibold text-emerald-300">+1 Done</button>`}
+              <button onclick="toggleFocus(${t.id})" class="rounded-lg ${isFocused ? 'bg-sky-500 text-slate-950 font-bold' : 'bg-sky-600/20 border border-sky-500/40 text-sky-300'} px-2.5 py-1.5 text-xs font-semibold">
+                ${isFocused ? '★ Focused' : '☆ Focus'}
+              </button>
               <label class="cursor-pointer rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs text-slate-300">
                 📷
                 <input type="file" accept="image/*" class="hidden" onchange="uploadTaskPhoto(${t.id}, event)" />
@@ -1992,39 +1990,59 @@
             </div>
           </div>
           <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-            <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-purple-500" style="width:${pct}%"></div>
+            <div class="h-full rounded-full ${isDoneToday ? 'bg-emerald-500' : 'bg-gradient-to-r from-sky-400 to-purple-500'}" style="width:${pct}%"></div>
           </div>
         </div>
       `;
     }
 
     function renderTasks() {
+      renderOverviewCategories();
       const container = document.getElementById('tasks-list');
+      const completedWrap = document.getElementById('completed-tasks-wrapper');
+      const completedList = document.getElementById('completed-tasks-list');
+      const completedCount = document.getElementById('completed-today-count');
       const focusBanner = document.getElementById('focus-banner');
-      const focusedTask = state.tasks.find(t => t.id === state.focusedTaskId);
+      const focusBannerList = document.getElementById('focus-banner-list');
 
-      if (focusBanner) {
-        if (focusedTask) {
+      const focusedTasks = state.tasks.filter(t => (state.focusedTaskIds || []).includes(t.id));
+      if (focusBanner && focusBannerList) {
+        if (focusedTasks.length) {
           focusBanner.classList.remove('hidden');
-          document.getElementById('focus-banner-title').textContent = `#${focusedTask.id} ${focusedTask.title}`;
-          document.getElementById('focus-banner-meta').textContent = `${focusedTask.section} • Progress: ${focusedTask.done_today}/${focusedTask.target_count} today`;
+          focusBannerList.innerHTML = focusedTasks.map(ft => `
+            <div class="flex items-center gap-2 rounded-xl border border-sky-500/40 bg-slate-950/70 px-3 py-1.5 text-xs">
+              <span class="font-bold text-white">${escapeHtml(ft.title)}</span>
+              <span class="text-sky-300">${ft.done_today}/${ft.target_count}</span>
+              <button onclick="stepTask(${ft.id})" class="rounded bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950">+1</button>
+            </div>
+          `).join('');
         } else {
           focusBanner.classList.add('hidden');
         }
       }
 
-      const visibleTasks = focusedTask
-        ? [focusedTask]
-        : state.tasks.filter(t => state.filterSection === 'ALL' || t.section === state.filterSection);
+      const filtered = state.tasks.filter(t => state.filterSection === 'ALL' || t.section === state.filterSection);
+      const dueTasks = filtered.filter(t => (Number(t.done_today) || 0) < Math.max(1, Number(t.target_count) || 1));
+      const doneTasks = filtered.filter(t => (Number(t.done_today) || 0) >= Math.max(1, Number(t.target_count) || 1));
 
       if (container) {
-        container.innerHTML = visibleTasks.length
-          ? visibleTasks.map(buildTaskCardHTML).join('')
-          : '<p class="rounded-xl border border-slate-800 bg-[#070c18] p-4 text-xs text-slate-400">No tasks in this filter.</p>';
+        container.innerHTML = dueTasks.length
+          ? dueTasks.map(t => buildTaskCardHTML(t, false)).join('')
+          : '<p class="rounded-xl border border-slate-800 bg-[#070c18] p-4 text-xs text-slate-400">All due tasks in this view are completed for today!</p>';
+      }
+
+      if (completedWrap && completedList) {
+        if (doneTasks.length) {
+          completedWrap.classList.remove('hidden');
+          if (completedCount) completedCount.textContent = `${doneTasks.length} completed`;
+          completedList.innerHTML = doneTasks.map(t => buildTaskCardHTML(t, true)).join('');
+        } else {
+          completedWrap.classList.add('hidden');
+        }
       }
 
       const fitList = document.getElementById('fitness-tasks-list');
-      if (fitList) fitList.innerHTML = state.tasks.filter(t => t.section === 'Fitness').map(buildTaskCardHTML).join('');
+      if (fitList) fitList.innerHTML = state.tasks.filter(t => t.section === 'Fitness').map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('');
 
       renderUniversitySection();
       renderProductivitySection();
@@ -2061,7 +2079,7 @@
       if (junEl) junEl.textContent = Math.max(0, Math.ceil((junDate - now) / 86400000)) + 'd';
 
       const list = document.getElementById('uni-tasks-list');
-      if (list) list.innerHTML = state.tasks.filter(t => t.section === 'University').map(buildTaskCardHTML).join('');
+      if (list) list.innerHTML = state.tasks.filter(t => t.section === 'University').map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('');
     }
 
     function openProductivitySubmodule(sub) {
@@ -2105,73 +2123,10 @@
       }
 
       const tasks = state.tasks.filter(t => t.section === 'Productivity' && (state.prodSubmoduleFilter === 'ALL' || t.subModule === state.prodSubmoduleFilter));
-      listEl.innerHTML = tasks.map(buildTaskCardHTML).join('');
-    }
-
-    function renderSteps() {
-      const todayVal = Number(state.steps.today) || 0;
-      const goalVal = Math.max(1000, Number(state.steps.goal) || 10000);
-      const pct = Math.min(100, Math.round((todayVal / goalVal) * 100));
-      const vEl = document.getElementById('steps-today-val');
-      const gEl = document.getElementById('steps-goal-val');
-      const pEl = document.getElementById('steps-pct-label');
-      const bEl = document.getElementById('steps-progress-bar');
-      const sEl = document.getElementById('steps-source-note');
-      if (vEl) vEl.textContent = todayVal.toLocaleString();
-      if (gEl) gEl.textContent = goalVal.toLocaleString();
-      if (pEl) pEl.textContent = pct + '%';
-      if (bEl) bEl.style.width = pct + '%';
-      if (sEl) sEl.textContent = `Source: ${state.steps.source} • Updated: ${state.steps.updatedAt}`;
-    }
-
-    function handleManualSteps(event) {
-      event.preventDefault();
-      const input = document.getElementById('manual-steps-input');
-      const add = Number(input?.value) || 0;
-      if (add <= 0) return;
-      state.steps.today = (Number(state.steps.today) || 0) + add;
-      state.steps.source = 'Manual Check-in';
-      state.steps.updatedAt = todayISO();
-      saveState();
-      renderSteps();
-      input.value = '';
-      showToast(`+${add.toLocaleString()} steps logged!`);
-    }
-
-    function importHealthStepsFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const text = String(reader.result).trim();
-          let importedSteps = 0;
-          if (file.name.endsWith('.json')) {
-            const data = JSON.parse(text);
-            importedSteps = Number(data.steps || data.todaySteps || (Array.isArray(data) ? data[data.length - 1]?.steps : 0)) || 0;
-          } else {
-            const lines = text.split(/\r?\n/).filter(Boolean);
-            const lastRow = lines[lines.length - 1].split(',');
-            const nums = lastRow.map(x => Number(x.replace(/[^0-9.]/g, ''))).filter(n => !isNaN(n) && n > 100);
-            importedSteps = nums.length ? Math.round(nums[nums.length - 1]) : 0;
-          }
-          if (importedSteps > 0) {
-            state.steps.today = importedSteps;
-            state.steps.source = `Imported from ${file.name}`;
-            state.steps.updatedAt = todayISO();
-            saveState();
-            renderSteps();
-            showToast(`Synced ${importedSteps.toLocaleString()} steps!`);
-          }
-        } catch (err) {
-          showToast('Could not read Health / Pacer export.');
-        }
-      };
-      reader.readAsText(file);
+      listEl.innerHTML = tasks.map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('');
     }
 
     function renderFitness() {
-      renderSteps();
       const f = state.fitness;
       if (document.getElementById('fit-weight')) document.getElementById('fit-weight').value = f.weight ?? '';
       if (document.getElementById('fit-height')) document.getElementById('fit-height').value = f.height ?? '';
@@ -2206,29 +2161,109 @@
       reader.readAsDataURL(file);
     }
 
+    // --- BOOKS (NO RATING, FIXED FINISHED FILTER) ---
+    function isBookFinished(book) {
+      const s = String(book.status || '').trim().toLowerCase();
+      return s === 'finished' || s === 'read' || s === 'completed' || s === 'done' || Number(book.progress) >= 100;
+    }
+
+    async function syncMediaFromRemoteJSON(silent = false) {
+      const input = document.getElementById('media-sync-url-input');
+      const statusEl = document.getElementById('media-sync-status');
+      let url = (input?.value || state.mediaSyncUrl || '').trim();
+      if (!url) return;
+
+      if (url.includes('ACCOUNT_1') || url.includes('YOUR_USER') || url.includes('YOUR_REPO')) {
+        if (statusEl) statusEl.textContent = 'Replace ACCOUNT_1 & REPO_1 in URL';
+        if (!silent) showToast('Replace ACCOUNT_1 and REPO_1 with your real GitHub details!');
+        return;
+      }
+      if (url.includes('github.com/') && url.includes('/blob/')) {
+        url = url.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
+        if (input) input.value = url;
+      }
+
+      state.mediaSyncUrl = url;
+      saveState();
+
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) {
+          if (statusEl) statusEl.textContent = `HTTP ${res.status} — ensure repo is Public`;
+          if (!silent) showToast(`Books/Movies sync failed (HTTP ${res.status})`);
+          return;
+        }
+        const data = await res.json();
+        if (Array.isArray(data.books)) {
+          state.books = data.books.map(b => {
+            const rawStatus = String(b.status || b.state || 'Finished').trim();
+            const finished = ['finished', 'read', 'completed', 'done'].includes(rawStatus.toLowerCase());
+            return {
+              title: String(b.title || b.name || 'Untitled'),
+              author: String(b.author || b.writer || 'Unknown'),
+              status: rawStatus,
+              progress: b.progress !== undefined ? Number(b.progress) : (finished ? 100 : 0)
+            };
+          });
+        }
+        if (Array.isArray(data.movies)) {
+          state.movies = data.movies.map(m => ({
+            title: String(m.title || m.name || 'Untitled'),
+            type: String(m.type || m.kind || 'Movie'),
+            status: String(m.status || m.state || 'Watched'),
+            rating: m.rating !== undefined && m.rating !== null ? m.rating : ''
+          }));
+        }
+        saveState();
+        renderBooks();
+        renderMovies();
+        if (statusEl) statusEl.textContent = 'Live synced ' + new Date().toLocaleTimeString();
+        if (!silent) showToast('Books & Movies Bot synced!');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Fetch blocked — check repo is Public';
+        if (!silent) showToast('Could not fetch Books & Movies JSON.');
+      }
+    }
+
     function setBookFilter(status) {
       state.bookStatusFilter = status;
       renderBooks();
     }
 
     function renderBooks() {
+      const mediaUrlInput = document.getElementById('media-sync-url-input');
+      if (mediaUrlInput && state.mediaSyncUrl && !mediaUrlInput.value) {
+        mediaUrlInput.value = state.mediaSyncUrl;
+      }
       const tbody = document.getElementById('books-table-body');
       const countEl = document.getElementById('books-count-badge');
       if (!tbody) return;
       const query = (document.getElementById('books-search')?.value || '').toLowerCase();
-      const filtered = state.books.filter(b => (state.bookStatusFilter === 'ALL' || b.status === state.bookStatusFilter) && (!query || b.title.toLowerCase().includes(query) || b.author.toLowerCase().includes(query)));
+      const filtered = state.books.filter(b => {
+        const finished = isBookFinished(b);
+        const matchesStatus =
+          state.bookStatusFilter === 'ALL' ||
+          (state.bookStatusFilter === 'Finished' && finished) ||
+          (state.bookStatusFilter === 'Reading' && !finished);
+        const matchesQuery = !query || String(b.title || '').toLowerCase().includes(query) || String(b.author || '').toLowerCase().includes(query);
+        return matchesStatus && matchesQuery;
+      });
       if (countEl) countEl.textContent = `${filtered.length} / ${state.books.length} books`;
-      tbody.innerHTML = filtered.map(b => `
-        <tr class="border-b border-slate-800/80 hover:bg-slate-900/50">
-          <td class="py-2.5 pr-3 font-semibold text-white">${escapeHtml(b.title)}</td>
-          <td class="py-2.5 pr-3 text-slate-400">${escapeHtml(b.author)}</td>
-          <td class="py-2.5 pr-3"><span class="rounded-full px-2 py-0.5 text-[11px] ${b.status === 'Finished' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-purple-500/20 text-purple-300'}">${escapeHtml(b.status)}</span></td>
-          <td class="py-2.5 pr-3 text-slate-300">${Number(b.progress) || 0}%</td>
-          <td class="py-2.5 text-amber-300">${escapeHtml(b.rating)}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = filtered.map(b => {
+        const finished = isBookFinished(b);
+        const prog = finished ? 100 : (Number(b.progress) || 0);
+        return `
+          <tr class="border-b border-slate-800/80 hover:bg-slate-900/50">
+            <td class="py-2.5 pr-3 font-semibold text-white">${escapeHtml(b.title)}</td>
+            <td class="py-2.5 pr-3 text-slate-400">${escapeHtml(b.author)}</td>
+            <td class="py-2.5 pr-3"><span class="rounded-full px-2 py-0.5 text-[11px] ${finished ? 'bg-emerald-500/20 text-emerald-300' : 'bg-purple-500/20 text-purple-300'}">${escapeHtml(b.status || (finished ? 'Finished' : 'Reading'))}</span></td>
+            <td class="py-2.5 text-slate-300">${prog}%</td>
+          </tr>
+        `;
+      }).join('');
     }
 
+    // --- MOVIES (EXACT NUMERIC RATING FROM EXCEL) ---
     function setMovieTypeFilter(type) {
       state.movieTypeFilter = type;
       renderMovies();
@@ -2239,31 +2274,47 @@
       const countEl = document.getElementById('movies-count-badge');
       if (!tbody) return;
       const query = (document.getElementById('movies-search')?.value || '').toLowerCase();
-      const filtered = state.movies.filter(m => (state.movieTypeFilter === 'ALL' || m.type === state.movieTypeFilter) && (!query || m.title.toLowerCase().includes(query)));
+      const filtered = state.movies.filter(m => (state.movieTypeFilter === 'ALL' || String(m.type || '').toLowerCase() === state.movieTypeFilter.toLowerCase()) && (!query || String(m.title || '').toLowerCase().includes(query)));
       if (countEl) countEl.textContent = `${filtered.length} / ${state.movies.length} titles`;
       tbody.innerHTML = filtered.map(m => `
         <tr class="border-b border-slate-800/80 hover:bg-slate-900/50">
           <td class="py-2.5 pr-3 font-semibold text-white">${escapeHtml(m.title)}</td>
           <td class="py-2.5 pr-3 text-slate-300">${escapeHtml(m.type)}</td>
           <td class="py-2.5 pr-3"><span class="rounded-full bg-sky-500/20 px-2 py-0.5 text-[11px] text-sky-300">${escapeHtml(m.status)}</span></td>
-          <td class="py-2.5 text-amber-300">${escapeHtml(m.rating)}</td>
+          <td class="py-2.5 font-extrabold text-amber-300">${m.rating !== '' && m.rating !== null && m.rating !== undefined ? escapeHtml(m.rating) : '—'}</td>
         </tr>
       `).join('');
     }
 
+    // --- ADD / STEP / FOCUS / REMINDER CHECKER ---
     function handleAddTask(event) {
       event.preventDefault();
       const title = document.getElementById('new-task-title')?.value.trim();
       const section = document.getElementById('new-task-section')?.value || 'Productivity';
-      const importance = document.getElementById('new-task-importance')?.value || 'HIGH';
+      const frequency = document.getElementById('new-task-frequency')?.value || 'Daily';
+      const remind_time = document.getElementById('new-task-remind')?.value || '11:00';
       const target = Math.max(1, Number(document.getElementById('new-task-target')?.value) || 1);
       if (!title) return;
       const nextId = state.tasks.reduce((m, t) => Math.max(m, t.id), 0) + 1;
-      state.tasks.unshift({ id: nextId, title, section, subModule: section === 'Productivity' ? 'AI Platforms & Bots' : section, importance, target_count: target, done_today: 0, done_week: 0, done_month: 0, remind_time: '09:00', photo_data: '' });
+      state.tasks.unshift({
+        id: nextId,
+        title,
+        section,
+        subModule: section === 'Productivity' ? 'AI Platforms & Bots' : section,
+        frequency,
+        importance: 'HIGH',
+        target_count: target,
+        done_today: 0,
+        done_week: 0,
+        done_month: 0,
+        remind_time,
+        last_reminded_date: '',
+        photo_data: ''
+      });
       saveState();
       renderAll();
-      event.target.reset();
-      showToast('Task added.');
+      document.getElementById('new-task-title').value = '';
+      showToast(`Added "${title}" (${frequency} • ⏰ ${remind_time})`);
     }
 
     function stepTask(id) {
@@ -2272,21 +2323,39 @@
       t.done_today = (Number(t.done_today) || 0) + 1;
       t.done_week = (Number(t.done_week) || 0) + 1;
       t.done_month = (Number(t.done_month) || 0) + 1;
-      if (state.focusedTaskId === id && t.done_today >= t.target_count) state.focusedTaskId = null;
       saveState();
       renderAll();
-      showToast(`+1 logged on "${t.title}"`);
+      showToast(`Completed step on "${t.title}"`);
+    }
+
+    function undoStepTask(id) {
+      const t = state.tasks.find(item => item.id === id);
+      if (!t) return;
+      t.done_today = Math.max(0, (Number(t.done_today) || 0) - 1);
+      t.done_week = Math.max(0, (Number(t.done_week) || 0) - 1);
+      t.done_month = Math.max(0, (Number(t.done_month) || 0) - 1);
+      saveState();
+      renderAll();
     }
 
     function toggleFocus(id) {
-      state.focusedTaskId = state.focusedTaskId === id ? null : id;
+      if (!Array.isArray(state.focusedTaskIds)) state.focusedTaskIds = [];
+      const idx = state.focusedTaskIds.indexOf(id);
+      if (idx >= 0) state.focusedTaskIds.splice(idx, 1);
+      else state.focusedTaskIds.push(id);
+      saveState();
+      renderAll();
+    }
+
+    function clearAllFocus() {
+      state.focusedTaskIds = [];
       saveState();
       renderAll();
     }
 
     function deleteTask(id) {
       state.tasks = state.tasks.filter(t => t.id !== id);
-      if (state.focusedTaskId === id) state.focusedTaskId = null;
+      state.focusedTaskIds = (state.focusedTaskIds || []).filter(fid => fid !== id);
       saveState();
       renderAll();
       showToast('Task deleted.');
@@ -2313,6 +2382,17 @@
       reader.readAsDataURL(file);
     }
 
+    function getColumnCI(row, candidates) {
+      const keys = Object.keys(row || {});
+      for (const cand of candidates) {
+        const match = keys.find(k => k.trim().toLowerCase() === cand.toLowerCase());
+        if (match !== undefined && row[match] !== undefined && row[match] !== null && String(row[match]).trim() !== '') {
+          return row[match];
+        }
+      }
+      return '';
+    }
+
     function handleExcelUpload(kind, event) {
       const file = event.target.files?.[0];
       if (!file || typeof XLSX === 'undefined') return;
@@ -2322,21 +2402,55 @@
           const wb = XLSX.read(e.target.result, { type: 'array' });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
           if (kind === 'books') {
-            state.books = rows.map(r => ({ title: r.Title || r.Book || r.Name || 'Untitled', author: r.Author || r.Writer || 'Unknown', status: r.Status || 'Finished', progress: Number(r.Progress ?? 100), rating: String(r.Rating || '5/5') }));
+            state.books = rows.map(r => {
+              const rawStatus = String(getColumnCI(r, ['Status', 'State', 'Read Status']) || 'Finished').trim();
+              const rawProg = getColumnCI(r, ['Progress', 'Percent', '%']);
+              const finished = ['finished', 'read', 'completed', 'done'].includes(rawStatus.toLowerCase());
+              return {
+                title: String(getColumnCI(r, ['Title', 'Book', 'Book Title', 'Name']) || 'Untitled'),
+                author: String(getColumnCI(r, ['Author', 'Writer', 'Authors']) || 'Unknown'),
+                status: rawStatus,
+                progress: rawProg !== '' ? Number(rawProg) : (finished ? 100 : 0)
+              };
+            });
             saveState();
             renderBooks();
             showToast(`Imported ${state.books.length} books.`);
           } else {
-            state.movies = rows.map(r => ({ title: r.Title || r.Movie || r.Series || r.Name || 'Untitled', type: r.Type || 'Movie', status: r.Status || 'Watched', rating: String(r.Rating || '8.5/10') }));
+            state.movies = rows.map(r => {
+              const rawRating = getColumnCI(r, ['Rating', 'Rate', 'Score', 'IMDB']);
+              return {
+                title: String(getColumnCI(r, ['Title', 'Movie', 'Series', 'Name']) || 'Untitled'),
+                type: String(getColumnCI(r, ['Type', 'Category', 'Kind']) || 'Movie'),
+                status: String(getColumnCI(r, ['Status', 'State']) || 'Watched'),
+                rating: rawRating !== '' ? rawRating : ''
+              };
+            });
             saveState();
             renderMovies();
-            showToast(`Imported ${state.movies.length} titles.`);
+            showToast(`Imported ${state.movies.length} movies & series.`);
           }
         } catch (err) {
           showToast('Could not parse Excel spreadsheet.');
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    function checkTaskReminders() {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const today = todayISO();
+      let changed = false;
+      state.tasks.forEach(t => {
+        const isDue = (Number(t.done_today) || 0) < Math.max(1, Number(t.target_count) || 1);
+        if (isDue && t.remind_time === hhmm && t.last_reminded_date !== today) {
+          t.last_reminded_date = today;
+          changed = true;
+          showToast(`⏰ Reminder (${hhmm}): ${t.title}`);
+        }
+      });
+      if (changed) saveState();
     }
 
     function exportBackupJSON() {
@@ -2381,25 +2495,79 @@
     }
 
     async function syncFromRemoteJSON() {
-      const url = (document.getElementById('sync-url-input')?.value || state.syncUrl || '').trim();
+      const urlInput = document.getElementById('sync-url-input');
+      let url = (urlInput?.value || state.syncUrl || '').trim();
       const statusBadge = document.getElementById('sync-status-badge');
+
+      // Auto-detect GitHub Pages URL if input is empty
+      if (!url && window.location.hostname.endsWith('.github.io')) {
+        const ghUser = window.location.hostname.split('.')[0];
+        const ghRepo = window.location.pathname.split('/').filter(Boolean)[0] || '';
+        if (ghUser && ghRepo) {
+          url = `https://raw.githubusercontent.com/${ghUser}/${ghRepo}/main/parsa_farnia_backup.json`;
+          if (urlInput) urlInput.value = url;
+        }
+      }
+
       if (!url) {
-        showToast('Paste your bot backup JSON URL first.');
+        showToast('Paste your Raw GitHub JSON URL first.');
         return;
       }
+
+      if (url.includes('YOUR_USERNAME') || url.includes('YOUR_REPO')) {
+        if (statusBadge) statusBadge.textContent = 'Replace YOUR_USERNAME & YOUR_REPO';
+        showToast('Replace YOUR_USERNAME and YOUR_REPO with your real GitHub details!');
+        return;
+      }
+
+      // Convert normal github.com/user/repo/blob/branch/file URL to raw.githubusercontent.com automatically
+      if (url.includes('github.com/') && url.includes('/blob/')) {
+        url = url.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
+        if (urlInput) urlInput.value = url;
+      }
+
       state.syncUrl = url;
+      saveState();
+
       try {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        let res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        // Fallback from /main/ to /master/ if 404
+        if (res.status === 404 && url.includes('/main/')) {
+          const masterUrl = url.replace('/main/', '/master/');
+          const retryRes = await fetch(masterUrl + '?t=' + Date.now(), { cache: 'no-store' });
+          if (retryRes.ok) {
+            res = retryRes;
+            state.syncUrl = masterUrl;
+            if (urlInput) urlInput.value = masterUrl;
+            saveState();
+          }
+        }
+
+        if (!res.ok) {
+          const reason = res.status === 404
+            ? '404 Not Found (make sure repo is Public & parsa_farnia_backup.json exists)'
+            : 'HTTP ' + res.status;
+          if (statusBadge) statusBadge.textContent = reason;
+          showToast(reason);
+          return;
+        }
+
         const data = await res.json();
         if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+        if (typeof data.waterToday === 'number') state.waterByDate[todayISO()] = data.waterToday;
+        if (Array.isArray(data.calendarEntries) && data.calendarEntries.length) state.calendarEntries = data.calendarEntries;
+        if (Array.isArray(data.notes) && data.notes.length) state.notes = data.notes;
+        if (data.money && typeof data.money === 'object') applyImportedMoneyPayload(data.money);
+        if (data.fitness && typeof data.fitness === 'object') {
+          state.fitness = { ...state.fitness, ...data.fitness };
+        }
         if (statusBadge) statusBadge.textContent = 'Synced ' + new Date().toLocaleTimeString();
         saveState();
         renderAll();
-        showToast('Live sync complete.');
+        showToast('Live sync complete!');
       } catch (err) {
-        if (statusBadge) statusBadge.textContent = 'Sync failed';
-        showToast('Could not fetch remote JSON.');
+        if (statusBadge) statusBadge.textContent = 'Network/CORS blocked';
+        showToast('Fetch blocked — open via GitHub Pages URL & ensure repo is Public.');
       }
     }
 
@@ -2410,7 +2578,6 @@
       renderRingsAndDonut();
       renderTasks();
       renderCalendarAndBirthdays();
-      renderGroceriesAndMeals();
       renderSelfCare();
       renderNotebook();
       renderMoney();
@@ -2430,11 +2597,7 @@
     window.adjustWaterGlasses = adjustWaterGlasses;
     window.toggleSupplement = toggleSupplement;
     window.handleAddSupplement = handleAddSupplement;
-    window.handleAddGrocery = handleAddGrocery;
-    window.toggleGroceryItem = toggleGroceryItem;
-    window.deleteGroceryItem = deleteGroceryItem;
-    window.handleSetMealSlot = handleSetMealSlot;
-    window.populateSampleMeals = populateSampleMeals;
+    window.handleAddCustomCategory = handleAddCustomCategory;
     window.toggleSelfCareStep = toggleSelfCareStep;
     window.handleAddSelfCareStep = handleAddSelfCareStep;
     window.createNewNotePage = createNewNotePage;
@@ -2442,9 +2605,15 @@
     window.updateCurrentNote = updateCurrentNote;
     window.insertNoteSnippet = insertNoteSnippet;
     window.deleteCurrentNotePage = deleteCurrentNotePage;
+    window.handleAddFixedCost = handleAddFixedCost;
+    window.deleteFixedCost = deleteFixedCost;
+    window.handleAddMoneyCategory = handleAddMoneyCategory;
+    window.deleteMoneyCategory = deleteMoneyCategory;
+    window.syncTxCategoryOptions = syncTxCategoryOptions;
     window.handleAddMoneyTx = handleAddMoneyTx;
-    window.toggleBillPaid = toggleBillPaid;
+    window.resetMoneyToEmpty = resetMoneyToEmpty;
     window.importMoneyBotJSON = importMoneyBotJSON;
+    window.syncMoneyFromRemoteJSON = syncMoneyFromRemoteJSON;
     window.setCalendarView = setCalendarView;
     window.shiftCalendar = shiftCalendar;
     window.handleAddCalendarEntry = handleAddCalendarEntry;
@@ -2453,9 +2622,8 @@
     window.toggleChallengeToday = toggleChallengeToday;
     window.toggleChallengeDaySlot = toggleChallengeDaySlot;
     window.deleteChallenge = deleteChallenge;
-    window.handleManualSteps = handleManualSteps;
-    window.importHealthStepsFile = importHealthStepsFile;
     window.openProductivitySubmodule = openProductivitySubmodule;
+    window.syncMediaFromRemoteJSON = syncMediaFromRemoteJSON;
     window.setBookFilter = setBookFilter;
     window.setMovieTypeFilter = setMovieTypeFilter;
     window.renderBooks = renderBooks;
@@ -2464,7 +2632,9 @@
     window.importBackupJSON = importBackupJSON;
     window.handleAddTask = handleAddTask;
     window.stepTask = stepTask;
+    window.undoStepTask = undoStepTask;
     window.toggleFocus = toggleFocus;
+    window.clearAllFocus = clearAllFocus;
     window.deleteTask = deleteTask;
     window.filterTasksBySection = filterTasksBySection;
     window.uploadTaskPhoto = uploadTaskPhoto;
@@ -2478,7 +2648,15 @@
       if (urlInput && state.syncUrl) urlInput.value = state.syncUrl;
       if (intervalSel && state.syncIntervalMs !== undefined) intervalSel.value = String(state.syncIntervalMs);
       configureLiveSync();
+      if (state.syncUrl) syncFromRemoteJSON();
+      if (state.money?.syncUrl) syncMoneyFromRemoteJSON(true);
+      if (state.mediaSyncUrl) syncMediaFromRemoteJSON(true);
+      setInterval(() => {
+        if (state.money?.syncUrl) syncMoneyFromRemoteJSON(true);
+        if (state.mediaSyncUrl) syncMediaFromRemoteJSON(true);
+      }, 15000);
       renderAll();
+      setInterval(checkTaskReminders, 20000);
     });
   </script>
 </body>
