@@ -41,9 +41,10 @@
   "syncUrl": "",
   "githubToken": "",
   "syncIntervalMs": 0,
-  "deletedTaskKeys": [
-    "asddasdasdas::university"
-  ],
+  "deletedTaskKeys": [],
+  "deletedFitnessDates": [],
+  "deletedCalendarIds": [],
+  "deletedNoteIds": [],
   "prodSubmoduleFilter": "ALL",
   "bookStatusFilter": "ALL",
   "movieTypeFilter": "ALL",
