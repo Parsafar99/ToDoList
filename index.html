@@ -866,6 +866,9 @@
       githubToken: '',
       syncIntervalMs: 0,
       deletedTaskKeys: [],
+      deletedFitnessDates: [],
+      deletedCalendarIds: [],
+      deletedNoteIds: [],
       prodSubmoduleFilter: 'ALL',
       bookStatusFilter: 'ALL',
       movieTypeFilter: 'ALL',
@@ -923,6 +926,10 @@
         const merged = {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
+          deletedTaskKeys: Array.isArray(parsed.deletedTaskKeys) ? parsed.deletedTaskKeys : [],
+          deletedFitnessDates: Array.isArray(parsed.deletedFitnessDates) ? parsed.deletedFitnessDates : [],
+          deletedCalendarIds: Array.isArray(parsed.deletedCalendarIds) ? parsed.deletedCalendarIds : [],
+          deletedNoteIds: Array.isArray(parsed.deletedNoteIds) ? parsed.deletedNoteIds : [],
           fitness: {
             ...DEFAULT_STATE.fitness,
             ...(parsed.fitness || {}),
@@ -945,11 +952,36 @@
       }
     }
 
+    function compressImageDataUrl(file, maxWidth = 720, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round((img.width || maxWidth) * scale);
+            canvas.height = Math.round((img.height || maxWidth) * scale);
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } else {
+              resolve(String(reader.result));
+            }
+          };
+          img.onerror = () => resolve(String(reader.result));
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function saveState(pushRemote = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('Storage quota warning.');
+        showToast('Browser storage full — try fewer/smaller photos or Export JSON.');
       }
       if (pushRemote && state.githubToken && state.syncUrl) {
         pushStateToGithubJSON(true);
@@ -988,8 +1020,13 @@
           exported_at: new Date().toISOString(),
           tasks: state.tasks,
           waterToday: Number(state.waterByDate[todayISO()] || 0),
+          supplements: state.supplements,
+          selfCareSteps: state.selfCareSteps,
+          challenges: state.challenges,
+          uniExams: state.uniExams,
           calendarEntries: state.calendarEntries,
           notes: state.notes,
+          money: state.money,
           fitness: state.fitness
         };
         const jsonStr = JSON.stringify(payload, null, 2);
@@ -1052,7 +1089,7 @@
       if (!val) return;
       if (!state.customCategories.some(c => c.toLowerCase() === val.toLowerCase())) {
         state.customCategories.push(val);
-        saveState();
+        saveState(true);
         renderOverviewCategories();
         showToast(`Added category "${val}"`);
       }
@@ -1180,7 +1217,7 @@
       const cur = Number(state.waterByDate[dateKey]) || 0;
       const next = Math.max(0, Math.min(16, cur + delta));
       state.waterByDate[dateKey] = next;
-      saveState();
+      saveState(true);
       renderHydrationAndSupplements();
       renderOverviewNavigator();
       renderRingsAndDonut();
@@ -1199,7 +1236,7 @@
         supp.takenDates.push(dateKey);
         showToast(`💊 Taken: ${supp.name}`);
       }
-      saveState();
+      saveState(true);
       renderHydrationAndSupplements();
       renderRingsAndDonut();
     }
@@ -1209,9 +1246,9 @@
       const name = document.getElementById('new-supp-name')?.value.trim();
       const dose = document.getElementById('new-supp-dose')?.value.trim() || 'Daily';
       if (!name) return;
-      const nextId = state.supplements.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+      const nextId = Date.now();
       state.supplements.push({ id: nextId, name, dose, takenDates: [] });
-      saveState();
+      saveState(true);
       event.target.reset();
       renderHydrationAndSupplements();
       showToast(`Added ${name} to daily supplements.`);
@@ -1274,7 +1311,7 @@
       const idx = step.doneDates.indexOf(dateKey);
       if (idx >= 0) step.doneDates.splice(idx, 1);
       else step.doneDates.push(dateKey);
-      saveState();
+      saveState(true);
       renderSelfCare();
       renderRingsAndDonut();
     }
@@ -1286,9 +1323,9 @@
       const name = document.getElementById('sc-product')?.value.trim();
       const note = document.getElementById('sc-note')?.value.trim() || '';
       if (!name) return;
-      const nextId = state.selfCareSteps.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+      const nextId = Date.now();
       state.selfCareSteps.push({ id: nextId, category, frequency, name, note, doneDates: [] });
-      saveState();
+      saveState(true);
       event.target.reset();
       renderSelfCare();
       showToast('Added self-care step.');
@@ -1395,10 +1432,10 @@
 
     // --- JOURNAL / NOTEBOOK ---
     function createNewNotePage() {
-      const nextId = state.notes.reduce((m, n) => Math.max(m, n.id), 0) + 1;
+      const nextId = Date.now();
       state.notes.unshift({ id: nextId, title: 'Untitled Page', tag: 'Daily Reflection', updatedAt: todayISO(), body: '' });
       state.activeNoteId = nextId;
-      saveState();
+      saveState(true);
       renderNotebook();
     }
 
@@ -1415,7 +1452,7 @@
       note.tag = document.getElementById('note-editor-tag')?.value || 'Daily Reflection';
       note.body = document.getElementById('note-editor-body')?.value || '';
       note.updatedAt = todayISO();
-      saveState();
+      saveState(true);
       renderNotebookSidebarOnly();
     }
 
@@ -1432,9 +1469,11 @@
         showToast('Keep at least one notebook page.');
         return;
       }
+      if (!Array.isArray(state.deletedNoteIds)) state.deletedNoteIds = [];
+      state.deletedNoteIds.push(state.activeNoteId);
       state.notes = state.notes.filter(n => n.id !== state.activeNoteId);
       state.activeNoteId = state.notes[0].id;
-      saveState();
+      saveState(true);
       renderNotebook();
       showToast('Page deleted.');
     }
@@ -1474,9 +1513,8 @@
       const title = document.getElementById('fixed-title-input')?.value.trim();
       const amount = parseFloat(document.getElementById('fixed-amount-input')?.value) || 0;
       if (!title || amount <= 0) return;
-      const nextId = state.money.fixedCosts.reduce((m, f) => Math.max(m, f.id), 0) + 1;
-      state.money.fixedCosts.push({ id: nextId, title, amount });
-      saveState();
+      state.money.fixedCosts.push({ id: Date.now(), title, amount });
+      saveState(true);
       event.target.reset();
       renderMoney();
       showToast(`Added fixed cost: ${title}`);
@@ -1484,7 +1522,27 @@
 
     function deleteFixedCost(id) {
       state.money.fixedCosts = state.money.fixedCosts.filter(f => f.id !== id);
-      saveState();
+      saveState(true);
+      renderMoney();
+    }
+
+    function handleAddMoneyCategory(event) {
+      event.preventDefault();
+      const input = document.getElementById('new-money-cat-input');
+      const val = input?.value.trim();
+      if (!val) return;
+      if (!state.money.expenseCategories.some(c => c.toLowerCase() === val.toLowerCase())) {
+        state.money.expenseCategories.push(val);
+        saveState(true);
+        renderMoney();
+        showToast(`Added category: ${val}`);
+      }
+      input.value = '';
+    }
+
+    function deleteMoneyCategory(catName) {
+      state.money.expenseCategories = state.money.expenseCategories.filter(c => c !== catName);
+      saveState(true);
       renderMoney();
     }
 
@@ -1530,9 +1588,8 @@
       const date = document.getElementById('tx-date')?.value || todayISO();
       if (!title || amount <= 0) return;
 
-      const nextId = state.money.transactions.reduce((m, t) => Math.max(m, t.id), 0) + 1;
-      state.money.transactions.unshift({ id: nextId, type, title, amount, category, date });
-      saveState();
+      state.money.transactions.unshift({ id: Date.now(), origin: 'web', type, title, amount, category, date });
+      saveState(true);
       event.target.reset();
       syncTxCategoryOptions();
       renderMoney();
@@ -1542,12 +1599,12 @@
     function resetMoneyToEmpty() {
       state.money.fixedCosts = [];
       state.money.transactions = [];
-      saveState();
+      saveState(true);
       renderMoney();
       showToast('Cleared demo bills & transactions ($0 balance).');
     }
 
-    function applyImportedMoneyPayload(data) {
+    function applyImportedMoneyPayload(data, mergeLocal = false) {
       const root = data?.money && typeof data.money === 'object' ? data.money : data;
       const rawTxs = Array.isArray(root?.transactions)
         ? root.transactions
@@ -1558,35 +1615,56 @@
             : null;
 
       if (rawTxs) {
-        state.money.transactions = rawTxs.map((t, idx) => ({
-          id: t.id || idx + 1,
+        const mappedRemote = rawTxs.map((t, idx) => ({
+          id: t.id || `bot_${idx + 1}`,
           type: String(t.type || t.kind || (Number(t.amount) > 0 && String(t.category || '').toLowerCase() === 'income' ? 'income' : 'expense')).toLowerCase(),
           title: String(t.title || t.description || t.note || t.name || 'Bot Entry'),
           amount: Math.abs(Number(t.amount ?? t.value ?? 0)),
           category: String(t.category || (String(t.type || '').toLowerCase() === 'saving' ? 'Saving' : 'Other')),
           date: String(t.date || t.created_at || todayISO()).slice(0, 10)
         }));
+        if (mergeLocal) {
+          const existingSig = new Set((state.money.transactions || []).map(x => `${x.title}::${x.amount}::${x.date}::${x.type}`));
+          const additions = mappedRemote.filter(x => !existingSig.has(`${x.title}::${x.amount}::${x.date}::${x.type}`));
+          state.money.transactions = [...additions, ...(state.money.transactions || [])];
+        } else {
+          state.money.transactions = mappedRemote;
+        }
       }
 
       if (Array.isArray(root?.fixedCosts)) {
-        state.money.fixedCosts = root.fixedCosts.map((f, idx) => ({
-          id: f.id || idx + 1,
+        const mappedFixed = root.fixedCosts.map((f, idx) => ({
+          id: f.id || `fc_${idx + 1}`,
           title: String(f.title || f.name || 'Fixed Cost'),
           amount: Math.abs(Number(f.amount || 0))
         }));
+        if (mergeLocal) {
+          const existingTitles = new Set((state.money.fixedCosts || []).map(f => f.title.toLowerCase()));
+          const additions = mappedFixed.filter(f => !existingTitles.has(f.title.toLowerCase()));
+          state.money.fixedCosts = [...(state.money.fixedCosts || []), ...additions];
+        } else {
+          state.money.fixedCosts = mappedFixed;
+        }
       } else if (Array.isArray(root?.bills)) {
-        state.money.fixedCosts = root.bills.map((b, idx) => ({
-          id: b.id || idx + 1,
+        const mappedBills = root.bills.map((b, idx) => ({
+          id: b.id || `bill_${idx + 1}`,
           title: String(b.title || b.name || 'Bill'),
           amount: Math.abs(Number(b.amount || 0))
         }));
-      } else {
-        // Clear default demo fixed costs when importing a Finance Bot JSON that doesn't define fixedCosts/bills
+        if (mergeLocal) {
+          const existingTitles = new Set((state.money.fixedCosts || []).map(f => f.title.toLowerCase()));
+          const additions = mappedBills.filter(b => !existingTitles.has(b.title.toLowerCase()));
+          state.money.fixedCosts = [...(state.money.fixedCosts || []), ...additions];
+        } else {
+          state.money.fixedCosts = mappedBills;
+        }
+      } else if (!mergeLocal) {
         state.money.fixedCosts = [];
       }
 
       if (Array.isArray(root?.expenseCategories) && root.expenseCategories.length) {
-        state.money.expenseCategories = root.expenseCategories;
+        const mergedCats = new Set([...(state.money.expenseCategories || []), ...root.expenseCategories]);
+        state.money.expenseCategories = Array.from(mergedCats);
       }
     }
 
@@ -1635,7 +1713,7 @@
           return;
         }
         const data = await res.json();
-        applyImportedMoneyPayload(data);
+        applyImportedMoneyPayload(data, true);
         saveState();
         renderMoney();
         if (statusEl) statusEl.textContent = 'Live synced ' + new Date().toLocaleTimeString();
@@ -1768,17 +1846,18 @@
       const note = document.getElementById('cal-entry-note')?.value.trim() || '';
       if (!title || !date) return;
 
-      const nextId = state.calendarEntries.reduce((m, e) => Math.max(m, e.id), 0) + 1;
-      state.calendarEntries.push({ id: nextId, title, date, kind, note });
-      saveState();
+      state.calendarEntries.push({ id: Date.now(), title, date, kind, note });
+      saveState(true);
       event.target.reset();
       renderCalendarAndBirthdays();
       showToast('Saved important date & note.');
     }
 
     function deleteCalendarEntry(id) {
+      if (!Array.isArray(state.deletedCalendarIds)) state.deletedCalendarIds = [];
+      state.deletedCalendarIds.push(id);
       state.calendarEntries = state.calendarEntries.filter(e => e.id !== id);
-      saveState();
+      saveState(true);
       renderCalendarAndBirthdays();
     }
 
@@ -1915,9 +1994,8 @@
       const icon = document.getElementById('chal-icon')?.value.trim() || '🔥';
       const targetDays = Math.max(7, Math.min(365, Number(document.getElementById('chal-days')?.value) || 30));
       if (!title) return;
-      const nextId = state.challenges.reduce((m, c) => Math.max(m, c.id), 0) + 1;
-      state.challenges.unshift({ id: nextId, title, icon, targetDays, checkedDates: [] });
-      saveState();
+      state.challenges.unshift({ id: Date.now(), title, icon, targetDays, checkedDates: [] });
+      saveState(true);
       event.target.reset();
       renderChallenges();
       showToast('Started new challenge routine!');
@@ -1930,7 +2008,24 @@
       const idx = ch.checkedDates.indexOf(today);
       if (idx >= 0) ch.checkedDates.splice(idx, 1);
       else ch.checkedDates.push(today);
-      saveState();
+      saveState(true);
+      renderChallenges();
+    }
+
+    function toggleChallengeDaySlot(id, dayIndex) {
+      const ch = state.challenges.find(c => c.id === id);
+      if (!ch) return;
+      const iso = addDaysISO(todayISO(), -(ch.targetDays - 1 - dayIndex));
+      const idx = ch.checkedDates.indexOf(iso);
+      if (idx >= 0) ch.checkedDates.splice(idx, 1);
+      else ch.checkedDates.push(iso);
+      saveState(true);
+      renderChallenges();
+    }
+
+    function deleteChallenge(id) {
+      state.challenges = state.challenges.filter(c => c.id !== id);
+      saveState(true);
       renderChallenges();
     }
 
@@ -2218,10 +2313,9 @@
       const note = document.getElementById('uni-exam-note')?.value.trim() || '';
       if (!title || !date) return;
       if (!Array.isArray(state.uniExams)) state.uniExams = [];
-      const nextId = state.uniExams.reduce((m, e) => Math.max(m, e.id), 0) + 1;
-      state.uniExams.push({ id: nextId, title, date, note });
+      state.uniExams.push({ id: Date.now(), title, date, note });
       state.uniExams.sort((a, b) => a.date.localeCompare(b.date));
-      saveState();
+      saveState(true);
       event.target.reset();
       renderUniversitySection();
       showToast(`Added exam countdown: ${title}`);
@@ -2229,7 +2323,7 @@
 
     function deleteUniExam(id) {
       state.uniExams = (state.uniExams || []).filter(e => e.id !== id);
-      saveState();
+      saveState(true);
       renderUniversitySection();
     }
 
@@ -2415,10 +2509,10 @@
       const bmiInfo = calculateBMIInfo(weight, height);
 
       if (!Array.isArray(state.fitness.logs)) state.fitness.logs = [];
+      state.deletedFitnessDates = (state.deletedFitnessDates || []).filter(d => d !== date);
       const existingIdx = state.fitness.logs.findIndex(l => l.date === date);
-      const nextId = state.fitness.logs.reduce((m, l) => Math.max(m, l.id || 0), 0) + 1;
       const logEntry = {
-        id: existingIdx >= 0 ? state.fitness.logs[existingIdx].id : nextId,
+        id: existingIdx >= 0 ? state.fitness.logs[existingIdx].id : Date.now(),
         date,
         weight,
         height,
@@ -2441,34 +2535,35 @@
         chest,
         outcome
       };
-      saveState();
+      saveState(true);
       renderFitness();
       showToast(`Logged ${date}: ${weight} kg • BMI ${bmiInfo.bmi ?? '—'}`);
     }
 
     function deleteFitnessLog(id) {
+      const victim = (state.fitness.logs || []).find(l => l.id === id);
+      if (victim?.date) {
+        if (!Array.isArray(state.deletedFitnessDates)) state.deletedFitnessDates = [];
+        state.deletedFitnessDates.push(victim.date);
+      }
       state.fitness.logs = (state.fitness.logs || []).filter(l => l.id !== id);
-      saveState();
+      saveState(true);
       renderFitness();
     }
 
-    function uploadFitnessPhoto(event) {
+    async function uploadFitnessPhoto(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result);
-        const date = document.getElementById('fit-date')?.value || todayISO();
-        state.fitness = { ...(state.fitness || {}), photo: dataUrl };
-        if (Array.isArray(state.fitness.logs)) {
-          const match = state.fitness.logs.find(l => l.date === date);
-          if (match) match.photo = dataUrl;
-        }
-        saveState();
-        renderFitness();
-        showToast('Progress photo attached.');
-      };
-      reader.readAsDataURL(file);
+      const dataUrl = await compressImageDataUrl(file, 720, 0.72);
+      const date = document.getElementById('fit-date')?.value || todayISO();
+      state.fitness = { ...(state.fitness || {}), photo: dataUrl };
+      if (Array.isArray(state.fitness.logs)) {
+        const match = state.fitness.logs.find(l => l.date === date);
+        if (match) match.photo = dataUrl;
+      }
+      saveState(true);
+      renderFitness();
+      showToast('Progress photo attached.');
     }
 
     // --- BOOKS (NO RATING, FIXED FINISHED FILTER & SEPARATE JSON SYNC) ---
@@ -2783,20 +2878,18 @@
       renderTasks();
     }
 
-    function uploadTaskPhoto(id, event) {
+    async function uploadTaskPhoto(id, event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const t = state.tasks.find(item => item.id === id);
-        if (t) {
-          t.photo_data = String(reader.result);
-          saveState();
-          renderAll();
-          showToast('Visual proof saved.');
-        }
-      };
-      reader.readAsDataURL(file);
+      const dataUrl = await compressImageDataUrl(file, 720, 0.72);
+      const t = state.tasks.find(item => item.id === id);
+      if (t) {
+        t.photo_data = dataUrl;
+        t.updatedAt = Date.now();
+        saveState(true);
+        renderAll();
+        showToast('Visual proof saved.');
+      }
     }
 
     function getColumnCI(row, candidates) {
@@ -3025,12 +3118,112 @@
         if (typeof data.waterToday === 'number') {
           state.waterByDate[todayISO()] = Math.max(Number(state.waterByDate[todayISO()] || 0), data.waterToday);
         }
-        if (Array.isArray(data.calendarEntries) && data.calendarEntries.length) state.calendarEntries = data.calendarEntries;
-        if (Array.isArray(data.notes) && data.notes.length) state.notes = data.notes;
-        if (data.money && typeof data.money === 'object') applyImportedMoneyPayload(data.money);
-        if (data.fitness && typeof data.fitness === 'object') {
-          state.fitness = { ...state.fitness, ...data.fitness };
+
+        // Non-destructive merge for Calendar Entries
+        if (Array.isArray(data.calendarEntries) && data.calendarEntries.length) {
+          const delCal = new Set(state.deletedCalendarIds || []);
+          const existingCalKeys = new Set(state.calendarEntries.map(e => `${String(e.title || '').toLowerCase()}::${e.date}`));
+          data.calendarEntries.forEach(re => {
+            const cKey = `${String(re.title || '').toLowerCase()}::${re.date}`;
+            if (!delCal.has(re.id) && !existingCalKeys.has(cKey)) {
+              state.calendarEntries.push(re);
+              existingCalKeys.add(cKey);
+            }
+          });
         }
+
+        // Non-destructive merge for Journal Notes
+        if (Array.isArray(data.notes) && data.notes.length) {
+          const delNotes = new Set(state.deletedNoteIds || []);
+          const existingNoteIds = new Set(state.notes.map(n => n.id));
+          data.notes.forEach(rn => {
+            if (!delNotes.has(rn.id) && !existingNoteIds.has(rn.id)) {
+              state.notes.push(rn);
+              existingNoteIds.add(rn.id);
+            }
+          });
+        }
+
+        // Non-destructive merge for Self-Care Steps
+        if (Array.isArray(data.selfCareSteps) && data.selfCareSteps.length) {
+          const existingScKeys = new Set(state.selfCareSteps.map(s => `${String(s.category || '').toLowerCase()}::${String(s.name || '').toLowerCase()}`));
+          data.selfCareSteps.forEach(rs => {
+            const scKey = `${String(rs.category || '').toLowerCase()}::${String(rs.name || '').toLowerCase()}`;
+            if (!existingScKeys.has(scKey)) {
+              state.selfCareSteps.push(rs);
+              existingScKeys.add(scKey);
+            }
+          });
+        }
+
+        // Non-destructive merge for Supplements
+        if (Array.isArray(data.supplements) && data.supplements.length) {
+          const existingSuppNames = new Set(state.supplements.map(s => String(s.name || '').toLowerCase()));
+          data.supplements.forEach(rs => {
+            const sName = String(rs.name || '').toLowerCase();
+            if (!existingSuppNames.has(sName)) {
+              state.supplements.push(rs);
+              existingSuppNames.add(sName);
+            }
+          });
+        }
+
+        // Non-destructive merge for Challenges
+        if (Array.isArray(data.challenges) && data.challenges.length) {
+          const existingChalTitles = new Set(state.challenges.map(c => String(c.title || '').toLowerCase()));
+          data.challenges.forEach(rc => {
+            const cTitle = String(rc.title || '').toLowerCase();
+            if (!existingChalTitles.has(cTitle)) {
+              state.challenges.push(rc);
+              existingChalTitles.add(cTitle);
+            }
+          });
+        }
+
+        // Non-destructive merge for University Exams
+        if (Array.isArray(data.uniExams) && data.uniExams.length) {
+          const existingExamKeys = new Set((state.uniExams || []).map(e => `${String(e.title || '').toLowerCase()}::${e.date}`));
+          data.uniExams.forEach(rx => {
+            const xKey = `${String(rx.title || '').toLowerCase()}::${rx.date}`;
+            if (!existingExamKeys.has(xKey)) {
+              if (!Array.isArray(state.uniExams)) state.uniExams = [];
+              state.uniExams.push(rx);
+              existingExamKeys.add(xKey);
+            }
+          });
+        }
+
+        // Non-destructive merge for Money
+        if (data.money && typeof data.money === 'object') {
+          applyImportedMoneyPayload(data.money, true);
+        }
+
+        // Non-destructive merge for Fitness Logs & Profile (never wipes local daily check-ins)
+        if (data.fitness && typeof data.fitness === 'object') {
+          const delFitDates = new Set(state.deletedFitnessDates || []);
+          const localLogs = Array.isArray(state.fitness?.logs) ? [...state.fitness.logs] : [];
+          const localDates = new Set(localLogs.map(l => l.date));
+          const remoteLogs = Array.isArray(data.fitness.logs) ? data.fitness.logs : [];
+          remoteLogs.forEach(rl => {
+            if (rl && rl.date && !localDates.has(rl.date) && !delFitDates.has(rl.date)) {
+              localLogs.push(rl);
+              localDates.add(rl.date);
+            }
+          });
+          localLogs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          state.fitness = {
+            ...data.fitness,
+            ...state.fitness,
+            weight: state.fitness?.weight || data.fitness.weight || '',
+            height: state.fitness?.height || data.fitness.height || '',
+            waist: state.fitness?.waist || data.fitness.waist || '',
+            chest: state.fitness?.chest || data.fitness.chest || '',
+            outcome: state.fitness?.outcome || data.fitness.outcome || '',
+            photo: state.fitness?.photo || data.fitness.photo || '',
+            logs: localLogs
+          };
+        }
+
         if (statusBadge) statusBadge.textContent = 'Synced ' + new Date().toLocaleTimeString();
         saveState();
         renderAll();
