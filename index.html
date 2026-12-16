@@ -604,17 +604,25 @@
 
     <!-- TAB 7: UNIVERSITY -->
     <section id="tab-university" class="tab-panel hidden space-y-6">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="rounded-2xl border border-rose-500/30 bg-gradient-to-br from-rose-950/40 to-[#0b1222] p-5">
-          <div class="text-xs font-bold uppercase tracking-wider text-rose-300">February Exams Countdown</div>
-          <div id="feb-exam-days" class="mt-1 text-3xl font-extrabold text-white">0d</div>
-          <p class="mt-1 text-xs text-slate-400">High-priority exam preparation & coursework focus</p>
+      <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">🎓 University Exam Countdowns</h2>
+            <p class="text-xs text-slate-400">Add your own exam or study dates to track exact days remaining</p>
+          </div>
         </div>
-        <div class="rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-950/40 to-[#0b1222] p-5">
-          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">June Term Exams Countdown</div>
-          <div id="jun-exam-days" class="mt-1 text-3xl font-extrabold text-white">0d</div>
-          <p class="mt-1 text-xs text-slate-400">Next term syllabus & long-horizon mastery</p>
-        </div>
+        <form onsubmit="handleAddUniExam(event)" class="grid gap-2 sm:grid-cols-12">
+          <input id="uni-exam-title" type="text" required placeholder="Exam or syllabus title (e.g. Algorithms Midterm)"
+            class="sm:col-span-5 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+          <input id="uni-exam-date" type="date" required
+            class="sm:col-span-3 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+          <input id="uni-exam-note" type="text" placeholder="Focus note (optional)"
+            class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-white" />
+          <button type="submit" class="sm:col-span-2 rounded-xl bg-sky-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">
+            + Add Exam
+          </button>
+        </form>
+        <div id="uni-exams-grid" class="grid gap-4 sm:grid-cols-2"></div>
       </div>
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
         <h3 class="text-sm font-extrabold text-white">🎓 University Tasks</h3>
@@ -799,7 +807,7 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl border border-sky-500/40 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl"></div>
 
   <script>
-    const STORAGE_KEY = 'parsa_farnia_os_v6';
+    const STORAGE_KEY = 'parsa_farnia_os_v7';
 
     function todayISO() {
       return new Date().toISOString().slice(0, 10);
@@ -817,7 +825,7 @@
 
     const DEFAULT_STATE = {
       selectedOverviewDate: todayISO(),
-      focusedTaskIds: [1],
+      focusedTaskIds: [],
       filterSection: 'ALL',
       customCategories: ['University', 'Productivity', 'Fitness', 'Self-Care', 'Groceries', 'Books', 'Movies'],
       syncUrl: '',
@@ -829,17 +837,9 @@
       calendarCursor: todayISO(),
       waterByDate: { [todayISO()]: 3 },
       waterGoal: 8,
-      supplements: [
-        { id: 1, name: 'Vitamin D3 + K2', dose: '5000 IU', takenDates: [todayISO()] },
-        { id: 2, name: 'Omega-3 Fish Oil', dose: '2000 mg', takenDates: [todayISO()] },
-        { id: 3, name: 'Magnesium Glycinate', dose: '400 mg', takenDates: [] },
-        { id: 4, name: 'Creatine Monohydrate', dose: '5 g', takenDates: [] }
-      ],
-      calendarEntries: [
-        { id: 1, title: "Mom's Birthday", date: '1975-' + tomorrowMonthDay(), kind: 'Birthday', note: 'Order flowers and plan dinner.' },
-        { id: 2, title: 'February University Exam Kickoff', date: '2027-02-01', kind: 'Exam / Deadline', note: 'Full mock exam revision week prior.' },
-        { id: 3, title: 'Best Friend Ali Birthday', date: '2001-06-18', kind: 'Birthday', note: 'Book or tech gift.' }
-      ],
+      supplements: [],
+      calendarEntries: [],
+      uniExams: [],
       selfCareSteps: [
         { id: 1, category: 'Morning Skin', frequency: 'Daily', name: 'Gentle Cleanser', note: 'Lukewarm water rinse', doneDates: [todayISO()] },
         { id: 2, category: 'Morning Skin', frequency: 'Daily', name: 'Vitamin C / Antioxidant Serum', note: '2-3 drops before moisturizer', doneDates: [todayISO()] },
@@ -851,8 +851,7 @@
       ],
       activeNoteId: 1,
       notes: [
-        { id: 1, title: 'Daily Growth & Focus Reflections', tag: 'Daily Reflection', updatedAt: todayISO(), body: '## Key Focus Today\n- Finish University lecture review before touching leisure tasks.\n- Hit 8 glasses of water and complete all supplements.\n\n💡 Idea: Sync Telegram Money Bot JSON weekly to track savings rate.' },
-        { id: 2, title: 'YouTube & Instagram Content Scripts', tag: 'Content Ideas', updatedAt: todayISO(), body: '1. How I built my own Telegram + Web Personal OS.\n2. Study & Python workflow ahead of university exams.' }
+        { id: 1, title: 'New Page', tag: 'Daily Reflection', updatedAt: todayISO(), body: '' }
       ],
       money: {
         syncUrl: '',
@@ -870,22 +869,8 @@
           { id: 4, type: 'expense', title: 'Fuel & Transit Pass', amount: 80, category: 'Transport & Gas', date: todayISO() }
         ]
       },
-      challenges: [
-        { id: 1, title: '30 Days Cold Showers', icon: '🧊', targetDays: 30, checkedDates: [todayISO()] },
-        { id: 2, title: '30 Days Zero Added Sugar', icon: '🥗', targetDays: 30, checkedDates: [] },
-        { id: 3, title: 'Smoke-Free & Clean Discipline', icon: '🚭', targetDays: 30, checkedDates: [todayISO()] },
-        { id: 4, title: 'Zero Alcohol Clarity Streak', icon: '💧', targetDays: 30, checkedDates: [todayISO()] }
-      ],
-      tasks: [
-        { id: 1, title: 'University Courses & Exam Prep', section: 'University', subModule: 'Exam Sprint', frequency: 'Daily', importance: 'CRITICAL', target_count: 2, done_today: 1, done_week: 5, done_month: 18, remind_time: '08:30', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/38bdf8?text=Uni+Study+Notes' },
-        { id: 2, title: 'Call Mom', section: 'Self-Care', subModule: 'Family', frequency: 'Daily', importance: 'HIGH', target_count: 1, done_today: 0, done_week: 4, done_month: 15, remind_time: '11:00', last_reminded_date: '', photo_data: '' },
-        { id: 3, title: 'Python & Machine Learning Lab', section: 'Productivity', subModule: 'Python & ML', frequency: 'Daily', importance: 'HIGH', target_count: 1, done_today: 1, done_week: 4, done_month: 15, remind_time: '11:30', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/a855f7?text=Python+ML+Pipeline' },
-        { id: 4, title: 'AI Platforms & Telegram Bots', section: 'Productivity', subModule: 'AI Platforms & Bots', frequency: 'Daily', importance: 'HIGH', target_count: 1, done_today: 0, done_week: 5, done_month: 20, remind_time: '14:00', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/22d3ee?text=AI+Bot+Workflow' },
-        { id: 5, title: 'Buy Oats, Eggs & Chicken Breast', section: 'Groceries', subModule: 'Shopping', frequency: 'Weekly', importance: 'MEDIUM', target_count: 1, done_today: 0, done_week: 0, done_month: 2, remind_time: '17:00', last_reminded_date: '', photo_data: '' },
-        { id: 6, title: 'Strength & Conditioning Workout', section: 'Fitness', subModule: 'Training', frequency: '3x / Week', importance: 'HIGH', target_count: 1, done_today: 1, done_week: 3, done_month: 11, remind_time: '17:30', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/10b981?text=Gym+Session+Proof' },
-        { id: 7, title: 'Read Current Book Chapter', section: 'Books', subModule: 'Reading', frequency: 'Daily', importance: 'LOW', target_count: 1, done_today: 0, done_week: 2, done_month: 7, remind_time: '21:30', last_reminded_date: '', photo_data: 'https://placehold.co/400x240/0f172a/f59e0b?text=Reading+Session' },
-        { id: 8, title: 'Watch Curated Film / Series', section: 'Movies', subModule: 'Cinema', frequency: '3x / Week', importance: 'LOW', target_count: 1, done_today: 0, done_week: 2, done_month: 6, remind_time: '22:15', last_reminded_date: '', photo_data: '' }
-      ],
+      challenges: [],
+      tasks: [],
       books: [
         { title: 'Atomic Habits', author: 'James Clear', status: 'Finished', progress: 100 },
         { title: 'Deep Work', author: 'Cal Newport', status: 'Finished', progress: 100 },
@@ -2093,19 +2078,63 @@
     }
 
     function renderUniversitySection() {
-      const now = new Date();
-      const year = now.getFullYear();
-      let febDate = new Date(year, 1, 1);
-      if (febDate < now) febDate = new Date(year + 1, 1, 1);
-      let junDate = new Date(year, 5, 1);
-      if (junDate < now) junDate = new Date(year + 1, 5, 1);
-      const febEl = document.getElementById('feb-exam-days');
-      const junEl = document.getElementById('jun-exam-days');
-      if (febEl) febEl.textContent = Math.max(0, Math.ceil((febDate - now) / 86400000)) + 'd';
-      if (junEl) junEl.textContent = Math.max(0, Math.ceil((junDate - now) / 86400000)) + 'd';
+      const grid = document.getElementById('uni-exams-grid');
+      if (grid) {
+        const exams = state.uniExams || [];
+        if (!exams.length) {
+          grid.innerHTML = '<p class="col-span-full rounded-xl border border-slate-800 bg-[#070c18] p-4 text-xs text-slate-400">No exam dates added yet. Add an exam date above to see days remaining.</p>';
+        } else {
+          const todayStart = new Date(todayISO() + 'T00:00:00');
+          grid.innerHTML = exams.map(ex => {
+            const target = new Date(ex.date + 'T00:00:00');
+            const diffDays = Math.ceil((target - todayStart) / 86400000);
+            const label = diffDays > 0 ? `${diffDays}d` : diffDays === 0 ? 'Today!' : `${Math.abs(diffDays)}d ago`;
+            return `
+              <div class="rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-950/40 to-[#0b1222] p-5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs font-bold uppercase tracking-wider text-sky-300">${escapeHtml(ex.title)}</div>
+                  <button onclick="deleteUniExam(${ex.id})" class="rounded-lg bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-400 hover:text-rose-300">✕</button>
+                </div>
+                <div class="mt-1 flex items-baseline gap-2.5">
+                  <span class="text-3xl font-extrabold text-white">${label}</span>
+                  <span class="text-xs text-slate-400">${escapeHtml(ex.date)}</span>
+                </div>
+                ${ex.note ? `<p class="mt-1 text-xs text-slate-400">${escapeHtml(ex.note)}</p>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
 
       const list = document.getElementById('uni-tasks-list');
-      if (list) list.innerHTML = state.tasks.filter(t => t.section === 'University').map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('');
+      if (list) {
+        const uniTasks = state.tasks.filter(t => t.section === 'University');
+        list.innerHTML = uniTasks.length
+          ? uniTasks.map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('')
+          : '<p class="text-xs text-slate-400">No University tasks yet.</p>';
+      }
+    }
+
+    function handleAddUniExam(event) {
+      event.preventDefault();
+      const title = document.getElementById('uni-exam-title')?.value.trim();
+      const date = document.getElementById('uni-exam-date')?.value;
+      const note = document.getElementById('uni-exam-note')?.value.trim() || '';
+      if (!title || !date) return;
+      if (!Array.isArray(state.uniExams)) state.uniExams = [];
+      const nextId = state.uniExams.reduce((m, e) => Math.max(m, e.id), 0) + 1;
+      state.uniExams.push({ id: nextId, title, date, note });
+      state.uniExams.sort((a, b) => a.date.localeCompare(b.date));
+      saveState();
+      event.target.reset();
+      renderUniversitySection();
+      showToast(`Added exam countdown: ${title}`);
+    }
+
+    function deleteUniExam(id) {
+      state.uniExams = (state.uniExams || []).filter(e => e.id !== id);
+      saveState();
+      renderUniversitySection();
     }
 
     function openProductivitySubmodule(sub) {
@@ -2262,9 +2291,20 @@
       saveState();
 
       try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        let res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        if (res.status === 404 && url.includes('/main/')) {
+          const altUrl = url.replace('/main/', '/master/');
+          const altRes = await fetch(altUrl + (altUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+          if (altRes.ok) {
+            res = altRes;
+            url = altUrl;
+            state.booksSyncUrl = altUrl;
+            if (input) input.value = altUrl;
+            saveState();
+          }
+        }
         if (!res.ok) {
-          if (statusEl) statusEl.textContent = `HTTP ${res.status} — ensure repo is Public`;
+          if (statusEl) statusEl.textContent = `HTTP ${res.status} — check file path & branch (main/master)`;
           if (!silent) showToast(`Books sync failed (HTTP ${res.status})`);
           return;
         }
@@ -2300,9 +2340,20 @@
       saveState();
 
       try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        let res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        if (res.status === 404 && url.includes('/main/')) {
+          const altUrl = url.replace('/main/', '/master/');
+          const altRes = await fetch(altUrl + (altUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+          if (altRes.ok) {
+            res = altRes;
+            url = altUrl;
+            state.moviesSyncUrl = altUrl;
+            if (input) input.value = altUrl;
+            saveState();
+          }
+        }
         if (!res.ok) {
-          if (statusEl) statusEl.textContent = `HTTP ${res.status} — ensure repo is Public`;
+          if (statusEl) statusEl.textContent = `HTTP ${res.status} — check file path & branch (main/master)`;
           if (!silent) showToast(`Movies sync failed (HTTP ${res.status})`);
           return;
         }
@@ -2722,6 +2773,8 @@
     window.shiftCalendar = shiftCalendar;
     window.handleAddCalendarEntry = handleAddCalendarEntry;
     window.deleteCalendarEntry = deleteCalendarEntry;
+    window.handleAddUniExam = handleAddUniExam;
+    window.deleteUniExam = deleteUniExam;
     window.handleAddChallenge = handleAddChallenge;
     window.toggleChallengeToday = toggleChallengeToday;
     window.toggleChallengeDaySlot = toggleChallengeDaySlot;
