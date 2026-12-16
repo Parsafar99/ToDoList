@@ -3211,14 +3211,21 @@
             }
           });
           localLogs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+          // Map bot DB column names if present without clobbering local values
+          const mappedRemoteWeight = data.fitness.weight ?? data.fitness.weight_kg ?? '';
+          const mappedRemoteHeight = data.fitness.height ?? data.fitness.height_cm ?? '';
+          const mappedRemoteWaist = data.fitness.waist ?? data.fitness.waist_cm ?? '';
+          const mappedRemoteChest = data.fitness.chest ?? data.fitness.chest_cm ?? '';
+          const mappedRemoteOutcome = data.fitness.outcome ?? data.fitness.latest_outcome ?? '';
+
           state.fitness = {
-            ...data.fitness,
             ...state.fitness,
-            weight: state.fitness?.weight || data.fitness.weight || '',
-            height: state.fitness?.height || data.fitness.height || '',
-            waist: state.fitness?.waist || data.fitness.waist || '',
-            chest: state.fitness?.chest || data.fitness.chest || '',
-            outcome: state.fitness?.outcome || data.fitness.outcome || '',
+            weight: (state.fitness?.weight !== '' && state.fitness?.weight !== undefined && state.fitness?.weight !== null) ? state.fitness.weight : mappedRemoteWeight,
+            height: (state.fitness?.height !== '' && state.fitness?.height !== undefined && state.fitness?.height !== null) ? state.fitness.height : mappedRemoteHeight,
+            waist: (state.fitness?.waist !== '' && state.fitness?.waist !== undefined && state.fitness?.waist !== null) ? state.fitness.waist : mappedRemoteWaist,
+            chest: (state.fitness?.chest !== '' && state.fitness?.chest !== undefined && state.fitness?.chest !== null) ? state.fitness.chest : mappedRemoteChest,
+            outcome: (state.fitness?.outcome !== '' && state.fitness?.outcome !== undefined && state.fitness?.outcome !== null) ? state.fitness.outcome : mappedRemoteOutcome,
             photo: state.fitness?.photo || data.fitness.photo || '',
             logs: localLogs
           };
