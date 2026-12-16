@@ -39,7 +39,11 @@
     }
   ],
   "syncUrl": "",
+  "githubToken": "",
   "syncIntervalMs": 0,
+  "deletedTaskKeys": [
+    "asddasdasdas::university"
+  ],
   "prodSubmoduleFilter": "ALL",
   "bookStatusFilter": "ALL",
   "movieTypeFilter": "ALL",
@@ -104,8 +108,6 @@
       "progress": 42
     }
   ],
-  "booksSyncUrl": "",
-  "moviesSyncUrl": "",
   "movies": [
     {
       "title": "Interstellar",
@@ -133,10 +135,10 @@
     }
   ],
   "fitness": {
-    "weight": 76.5,
-    "height": 180,
-    "waist": 80,
-    "chest": 102,
+    "weight": "",
+    "height": "",
+    "waist": "",
+    "chest": "",
     "outcome": "",
     "photo": "",
     "logs": []
