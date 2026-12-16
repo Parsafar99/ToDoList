@@ -88,9 +88,14 @@
     <!-- Auto-Sync Help Drawer -->
     <div id="hosting-drawer" class="hidden border-t border-slate-800 bg-slate-950/95 px-4 py-3 text-xs text-slate-300">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-        <p>
-          Set <code class="text-sky-300">GITHUB_TOKEN</code> &amp; <code class="text-sky-300">GITHUB_REPO</code> in Railway Variables so <code class="text-sky-300">bot.py</code> pushes <code class="text-sky-300">parsa_farnia_backup.json</code> automatically, and paste its Raw GitHub URL above.
-        </p>
+        <div class="flex flex-1 flex-wrap items-center gap-2">
+          <span>Optional 2-Way Push Token (so tasks added in browser also save to GitHub JSON):</span>
+          <input id="github-pat-input" type="password" placeholder="ghp_... (optional)" onchange="saveGithubToken()"
+            class="w-56 rounded-lg border border-slate-800 bg-[#0b1222] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
+          <button onclick="pushStateToGithubJSON()" class="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/30">
+            Push Now
+          </button>
+        </div>
         <button onclick="toggleHostingDrawer()" class="rounded-lg bg-slate-800 px-2.5 py-1 font-semibold text-white hover:bg-slate-700">Close</button>
       </div>
     </div>
@@ -858,7 +863,9 @@
         { name: 'Chess & Podcasts', icon: '♟️', desc: 'Daily tactics & high-signal audio learning' }
       ],
       syncUrl: '',
+      githubToken: '',
       syncIntervalMs: 0,
+      deletedTaskKeys: [],
       prodSubmoduleFilter: 'ALL',
       bookStatusFilter: 'ALL',
       movieTypeFilter: 'ALL',
@@ -888,8 +895,6 @@
         { title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', status: 'Reading', progress: 64 },
         { title: 'The Psychology of Money', author: 'Morgan Housel', status: 'Reading', progress: 42 }
       ],
-      booksSyncUrl: '',
-      moviesSyncUrl: '',
       movies: [
         { title: 'Interstellar', type: 'Movie', status: 'Watched', rating: 10 },
         { title: 'Oppenheimer', type: 'Movie', status: 'Watched', rating: 9 },
@@ -897,10 +902,10 @@
         { title: 'Dark', type: 'Series', status: 'Watched', rating: 10 }
       ],
       fitness: {
-        weight: 76.5,
-        height: 180,
-        waist: 80,
-        chest: 102,
+        weight: '',
+        height: '',
+        waist: '',
+        chest: '',
         outcome: '',
         photo: '',
         logs: []
@@ -918,9 +923,6 @@
         const merged = {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
-          productivityTracks: Array.isArray(parsed.productivityTracks) && parsed.productivityTracks.length
-            ? parsed.productivityTracks
-            : structuredClone(DEFAULT_STATE.productivityTracks),
           fitness: {
             ...DEFAULT_STATE.fitness,
             ...(parsed.fitness || {}),
@@ -930,8 +932,8 @@
             ...DEFAULT_STATE.money,
             ...(parsed.money || {}),
             expenseCategories: parsed.money?.expenseCategories || structuredClone(DEFAULT_STATE.money.expenseCategories),
-            fixedCosts: parsed.money?.fixedCosts || structuredClone(DEFAULT_STATE.money.fixedCosts),
-            transactions: parsed.money?.transactions || structuredClone(DEFAULT_STATE.money.transactions)
+            fixedCosts: parsed.money?.fixedCosts || [],
+            transactions: parsed.money?.transactions || []
           }
         };
         if (!Array.isArray(merged.focusedTaskIds)) {
@@ -943,11 +945,61 @@
       }
     }
 
-    function saveState() {
+    function saveState(pushRemote = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         showToast('Storage quota warning.');
+      }
+      if (pushRemote && state.githubToken && state.syncUrl) {
+        pushStateToGithubJSON(true);
+      }
+    }
+
+    function saveGithubToken() {
+      const el = document.getElementById('github-pat-input');
+      state.githubToken = (el?.value || '').trim();
+      saveState();
+      showToast(state.githubToken ? '2-way GitHub push enabled!' : '2-way push token cleared.');
+    }
+
+    async function pushStateToGithubJSON(silent = false) {
+      const token = (state.githubToken || '').trim();
+      const rawUrl = (state.syncUrl || '').trim();
+      if (!token || !rawUrl) return;
+      const m = rawUrl.match(/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+?)(?:\?|$)/);
+      if (!m) return;
+      const [, owner, repo, branch, filePath] = m;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      try {
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${branch}&t=${Date.now()}`, { headers, cache: 'no-store' });
+        if (getRes.ok) {
+          const info = await getRes.json();
+          sha = info.sha;
+        }
+        const payload = {
+          brand: 'Parsa_Farnia',
+          exported_at: new Date().toISOString(),
+          tasks: state.tasks,
+          waterToday: Number(state.waterByDate[todayISO()] || 0),
+          calendarEntries: state.calendarEntries,
+          notes: state.notes,
+          fitness: state.fitness
+        };
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+        const body = { message: 'Sync from Parsa_Farnia Web OS', content: b64, branch };
+        if (sha) body.sha = sha;
+        const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (putRes.ok && !silent) showToast('Pushed tasks to GitHub JSON!');
+      } catch (e) {
+        if (!silent) showToast('Could not push to GitHub.');
       }
     }
 
@@ -2649,9 +2701,10 @@
       const remind_time = document.getElementById('new-task-remind')?.value || '11:00';
       const target = Math.max(1, Number(document.getElementById('new-task-target')?.value) || 1);
       if (!title) return;
-      const nextId = state.tasks.reduce((m, t) => Math.max(m, t.id), 0) + 1;
+      const uniqueId = Date.now();
       state.tasks.unshift({
-        id: nextId,
+        id: uniqueId,
+        origin: 'web',
         title,
         section,
         subModule: section === 'Productivity' ? chosenTrack : section,
@@ -2665,7 +2718,10 @@
         last_reminded_date: '',
         photo_data: ''
       });
-      saveState();
+      // Remove from deletedTaskKeys if user re-adds a task with the same name
+      const taskKey = `${title.toLowerCase()}::${section.toLowerCase()}`;
+      state.deletedTaskKeys = (state.deletedTaskKeys || []).filter(k => k.toLowerCase() !== taskKey);
+      saveState(true);
       renderAll();
       document.getElementById('new-task-title').value = '';
       showToast(`Added "${title}" (${frequency} • ⏰ ${remind_time})`);
@@ -2677,7 +2733,8 @@
       t.done_today = (Number(t.done_today) || 0) + 1;
       t.done_week = (Number(t.done_week) || 0) + 1;
       t.done_month = (Number(t.done_month) || 0) + 1;
-      saveState();
+      t.updatedAt = Date.now();
+      saveState(true);
       renderAll();
       showToast(`Completed step on "${t.title}"`);
     }
@@ -2688,7 +2745,8 @@
       t.done_today = Math.max(0, (Number(t.done_today) || 0) - 1);
       t.done_week = Math.max(0, (Number(t.done_week) || 0) - 1);
       t.done_month = Math.max(0, (Number(t.done_month) || 0) - 1);
-      saveState();
+      t.updatedAt = Date.now();
+      saveState(true);
       renderAll();
     }
 
@@ -2697,20 +2755,25 @@
       const idx = state.focusedTaskIds.indexOf(id);
       if (idx >= 0) state.focusedTaskIds.splice(idx, 1);
       else state.focusedTaskIds.push(id);
-      saveState();
+      saveState(true);
       renderAll();
     }
 
     function clearAllFocus() {
       state.focusedTaskIds = [];
-      saveState();
+      saveState(true);
       renderAll();
     }
 
     function deleteTask(id) {
+      const victim = state.tasks.find(t => t.id === id);
+      if (victim) {
+        if (!Array.isArray(state.deletedTaskKeys)) state.deletedTaskKeys = [];
+        state.deletedTaskKeys.push(`${String(victim.title || '').trim().toLowerCase()}::${String(victim.section || 'General').trim().toLowerCase()}`);
+      }
       state.tasks = state.tasks.filter(t => t.id !== id);
       state.focusedTaskIds = (state.focusedTaskIds || []).filter(fid => fid !== id);
-      saveState();
+      saveState(true);
       renderAll();
       showToast('Task deleted.');
     }
@@ -2907,8 +2970,61 @@
         }
 
         const data = await res.json();
-        if (Array.isArray(data.tasks)) state.tasks = data.tasks;
-        if (typeof data.waterToday === 'number') state.waterByDate[todayISO()] = data.waterToday;
+        if (Array.isArray(data.tasks)) {
+          const deletedSet = new Set((state.deletedTaskKeys || []).map(k => String(k).toLowerCase()));
+          const normalizeKey = (t) => `${String(t.title || '').trim().toLowerCase()}::${String(t.section || 'General').trim().toLowerCase()}`;
+
+          const localByKey = new Map();
+          state.tasks.forEach(lt => {
+            localByKey.set(normalizeKey(lt), lt);
+          });
+
+          const mergedTasks = [];
+          const seenKeys = new Set();
+
+          // 1. Keep ALL existing local tasks first (both browser-added and previously synced)
+          state.tasks.forEach(lt => {
+            const key = normalizeKey(lt);
+            if (deletedSet.has(key) || seenKeys.has(key)) return;
+            seenKeys.add(key);
+            const remoteMatch = data.tasks.find(rt => normalizeKey(rt) === key);
+            if (remoteMatch) {
+              mergedTasks.push({
+                ...remoteMatch,
+                ...lt,
+                id: lt.id,
+                done_today: Math.max(Number(lt.done_today || 0), Number(remoteMatch.done_today || 0)),
+                done_week: Math.max(Number(lt.done_week || 0), Number(remoteMatch.done_week || 0)),
+                done_month: Math.max(Number(lt.done_month || 0), Number(remoteMatch.done_month || 0)),
+                subModule: lt.subModule || remoteMatch.subModule || lt.section,
+                frequency: lt.frequency || remoteMatch.frequency || 'Daily',
+                remind_time: lt.remind_time || remoteMatch.remind_time || '',
+                photo_data: lt.photo_data || remoteMatch.photo_data || ''
+              });
+            } else {
+              mergedTasks.push(lt);
+            }
+          });
+
+          // 2. Append any brand-new tasks coming from the Telegram bot JSON
+          let idOffset = 1;
+          data.tasks.forEach(rt => {
+            const key = normalizeKey(rt);
+            if (seenKeys.has(key) || deletedSet.has(key)) return;
+            seenKeys.add(key);
+            const safeId = mergedTasks.some(m => m.id === rt.id) ? Date.now() + (idOffset++) : (rt.id || Date.now() + (idOffset++));
+            mergedTasks.push({
+              ...rt,
+              id: safeId,
+              origin: rt.origin || 'bot'
+            });
+          });
+
+          state.tasks = mergedTasks;
+        }
+        if (typeof data.waterToday === 'number') {
+          state.waterByDate[todayISO()] = Math.max(Number(state.waterByDate[todayISO()] || 0), data.waterToday);
+        }
         if (Array.isArray(data.calendarEntries) && data.calendarEntries.length) state.calendarEntries = data.calendarEntries;
         if (Array.isArray(data.notes) && data.notes.length) state.notes = data.notes;
         if (data.money && typeof data.money === 'object') applyImportedMoneyPayload(data.money);
@@ -2918,7 +3034,6 @@
         if (statusBadge) statusBadge.textContent = 'Synced ' + new Date().toLocaleTimeString();
         saveState();
         renderAll();
-        showToast('Live sync complete!');
       } catch (err) {
         if (statusBadge) statusBadge.textContent = 'Network/CORS blocked';
         showToast('Fetch blocked — open via GitHub Pages URL & ensure repo is Public.');
@@ -2943,6 +3058,8 @@
 
     window.switchTab = switchTab;
     window.toggleHostingDrawer = toggleHostingDrawer;
+    window.saveGithubToken = saveGithubToken;
+    window.pushStateToGithubJSON = pushStateToGithubJSON;
     window.configureLiveSync = configureLiveSync;
     window.syncFromRemoteJSON = syncFromRemoteJSON;
     window.shiftOverviewDay = shiftOverviewDay;
@@ -3007,7 +3124,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       const urlInput = document.getElementById('sync-url-input');
       const intervalSel = document.getElementById('sync-interval-select');
+      const patInput = document.getElementById('github-pat-input');
       if (urlInput && state.syncUrl) urlInput.value = state.syncUrl;
+      if (patInput && state.githubToken) patInput.value = state.githubToken;
       if (intervalSel && state.syncIntervalMs !== undefined) intervalSel.value = String(state.syncIntervalMs);
       configureLiveSync();
       if (state.syncUrl) syncFromRemoteJSON();
