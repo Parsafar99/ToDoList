@@ -1,5 +1,5 @@
 {
-  "selectedOverviewDate": "2026-12-15",
+  "selectedOverviewDate": "2026-12-16",
   "focusedTaskIds": [
     1
   ],
@@ -19,9 +19,9 @@
   "bookStatusFilter": "ALL",
   "movieTypeFilter": "ALL",
   "calendarView": "month",
-  "calendarCursor": "2026-12-15",
+  "calendarCursor": "2026-12-16",
   "waterByDate": {
-    "2026-12-15": 3
+    "2026-12-16": 3
   },
   "waterGoal": 8,
   "supplements": [
@@ -30,7 +30,7 @@
       "name": "Vitamin D3 + K2",
       "dose": "5000 IU",
       "takenDates": [
-        "2026-12-15"
+        "2026-12-16"
       ]
     },
     {
@@ -38,7 +38,7 @@
       "name": "Omega-3 Fish Oil",
       "dose": "2000 mg",
       "takenDates": [
-        "2026-12-15"
+        "2026-12-16"
       ]
     },
     {
@@ -58,7 +58,7 @@
     {
       "id": 1,
       "title": "Mom's Birthday",
-      "date": "1975-12-16",
+      "date": "1975-12-17",
       "kind": "Birthday",
       "note": "Order flowers and plan dinner."
     },
@@ -77,84 +77,21 @@
       "note": "Book or tech gift."
     }
   ],
-  "selfCareSteps": [
-    {
-      "id": 1,
-      "category": "Morning Skin",
-      "frequency": "Daily",
-      "name": "Gentle Cleanser",
-      "note": "Lukewarm water rinse",
-      "doneDates": [
-        "2026-12-15"
-      ]
-    },
-    {
-      "id": 2,
-      "category": "Morning Skin",
-      "frequency": "Daily",
-      "name": "Vitamin C / Antioxidant Serum",
-      "note": "2-3 drops before moisturizer",
-      "doneDates": [
-        "2026-12-15"
-      ]
-    },
-    {
-      "id": 3,
-      "category": "Morning Skin",
-      "frequency": "Daily",
-      "name": "SPF 50+ Sunscreen",
-      "note": "Every morning without fail",
-      "doneDates": []
-    },
-    {
-      "id": 4,
-      "category": "Night Skin",
-      "frequency": "Daily",
-      "name": "Deep Cleansing Gel",
-      "note": "Remove daily oil & dust",
-      "doneDates": []
-    },
-    {
-      "id": 5,
-      "category": "Night Skin",
-      "frequency": "Weekly",
-      "name": "Exfoliating Mask",
-      "note": "Once per week",
-      "doneDates": []
-    },
-    {
-      "id": 6,
-      "category": "Hair",
-      "frequency": "Weekly",
-      "name": "Rosemary Scalp Oil",
-      "note": "Pre-wash scalp massage",
-      "doneDates": [
-        "2026-12-15"
-      ]
-    },
-    {
-      "id": 7,
-      "category": "Hair",
-      "frequency": "Monthly",
-      "name": "Clarifying Scalp Reset",
-      "note": "Monthly deep clean",
-      "doneDates": []
-    }
-  ],
+  "selfCareSteps": [],
   "activeNoteId": 1,
   "notes": [
     {
       "id": 1,
       "title": "Daily Growth & Focus Reflections",
       "tag": "Daily Reflection",
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "body": "## Key Focus Today\n- Finish University lecture review before touching leisure tasks.\n- Hit 8 glasses of water and complete all supplements.\n\n💡 Idea: Sync Telegram Money Bot JSON weekly to track savings rate."
     },
     {
       "id": 2,
       "title": "YouTube & Instagram Content Scripts",
       "tag": "Content Ideas",
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "body": "1. How I built my own Telegram + Web Personal OS.\n2. Study & Python workflow ahead of university exams."
     }
   ],
@@ -168,7 +105,28 @@
       "Health & Care",
       "Other"
     ],
-    "fixedCosts": [],
+    "fixedCosts": [
+      {
+        "id": 1,
+        "title": "Rent",
+        "amount": 850
+      },
+      {
+        "id": 2,
+        "title": "Internet",
+        "amount": 45
+      },
+      {
+        "id": 3,
+        "title": "Subscriptions (AI / Cloud)",
+        "amount": 40
+      },
+      {
+        "id": 4,
+        "title": "Gym",
+        "amount": 45
+      }
+    ],
     "transactions": [
       {
         "id": 1,
@@ -176,7 +134,7 @@
         "title": "Monthly Freelance & Bot Dev",
         "amount": 3200,
         "category": "Income",
-        "date": "2026-12-15"
+        "date": "2026-12-16"
       },
       {
         "id": 2,
@@ -184,7 +142,7 @@
         "title": "Index & Emergency Vault Transfer",
         "amount": 600,
         "category": "Saving",
-        "date": "2026-12-15"
+        "date": "2026-12-16"
       },
       {
         "id": 3,
@@ -192,7 +150,7 @@
         "title": "Weekly Groceries & Meal Prep",
         "amount": 145,
         "category": "Groceries",
-        "date": "2026-12-15"
+        "date": "2026-12-16"
       },
       {
         "id": 4,
@@ -200,7 +158,7 @@
         "title": "Fuel & Transit Pass",
         "amount": 80,
         "category": "Transport & Gas",
-        "date": "2026-12-15"
+        "date": "2026-12-16"
       }
     ]
   },
@@ -211,7 +169,7 @@
       "icon": "🧊",
       "targetDays": 30,
       "checkedDates": [
-        "2026-12-15"
+        "2026-12-16"
       ]
     },
     {
@@ -227,7 +185,7 @@
       "icon": "🚭",
       "targetDays": 30,
       "checkedDates": [
-        "2026-12-15"
+        "2026-12-16"
       ]
     },
     {
@@ -236,7 +194,7 @@
       "icon": "💧",
       "targetDays": 30,
       "checkedDates": [
-        "2026-12-15"
+        "2026-12-16"
       ]
     }
   ],
@@ -388,7 +346,8 @@
       "progress": 42
     }
   ],
-  "mediaSyncUrl": "",
+  "booksSyncUrl": "",
+  "moviesSyncUrl": "",
   "movies": [
     {
       "title": "Interstellar",
