@@ -1,8 +1,6 @@
 {
   "selectedOverviewDate": "2026-12-16",
-  "focusedTaskIds": [
-    1
-  ],
+  "focusedTaskIds": [],
   "filterSection": "ALL",
   "customCategories": [
     "University",
@@ -24,75 +22,18 @@
     "2026-12-16": 3
   },
   "waterGoal": 8,
-  "supplements": [
-    {
-      "id": 1,
-      "name": "Vitamin D3 + K2",
-      "dose": "5000 IU",
-      "takenDates": [
-        "2026-12-16"
-      ]
-    },
-    {
-      "id": 2,
-      "name": "Omega-3 Fish Oil",
-      "dose": "2000 mg",
-      "takenDates": [
-        "2026-12-16"
-      ]
-    },
-    {
-      "id": 3,
-      "name": "Magnesium Glycinate",
-      "dose": "400 mg",
-      "takenDates": []
-    },
-    {
-      "id": 4,
-      "name": "Creatine Monohydrate",
-      "dose": "5 g",
-      "takenDates": []
-    }
-  ],
-  "calendarEntries": [
-    {
-      "id": 1,
-      "title": "Mom's Birthday",
-      "date": "1975-12-17",
-      "kind": "Birthday",
-      "note": "Order flowers and plan dinner."
-    },
-    {
-      "id": 2,
-      "title": "February University Exam Kickoff",
-      "date": "2027-02-01",
-      "kind": "Exam / Deadline",
-      "note": "Full mock exam revision week prior."
-    },
-    {
-      "id": 3,
-      "title": "Best Friend Ali Birthday",
-      "date": "2001-06-18",
-      "kind": "Birthday",
-      "note": "Book or tech gift."
-    }
-  ],
+  "supplements": [],
+  "calendarEntries": [],
+  "uniExams": [],
   "selfCareSteps": [],
   "activeNoteId": 1,
   "notes": [
     {
       "id": 1,
-      "title": "Daily Growth & Focus Reflections",
+      "title": "New Page",
       "tag": "Daily Reflection",
       "updatedAt": "2026-12-16",
-      "body": "## Key Focus Today\n- Finish University lecture review before touching leisure tasks.\n- Hit 8 glasses of water and complete all supplements.\n\n💡 Idea: Sync Telegram Money Bot JSON weekly to track savings rate."
-    },
-    {
-      "id": 2,
-      "title": "YouTube & Instagram Content Scripts",
-      "tag": "Content Ideas",
-      "updatedAt": "2026-12-16",
-      "body": "1. How I built my own Telegram + Web Personal OS.\n2. Study & Python workflow ahead of university exams."
+      "body": ""
     }
   ],
   "money": {
@@ -105,221 +46,11 @@
       "Health & Care",
       "Other"
     ],
-    "fixedCosts": [
-      {
-        "id": 1,
-        "title": "Rent",
-        "amount": 850
-      },
-      {
-        "id": 2,
-        "title": "Internet",
-        "amount": 45
-      },
-      {
-        "id": 3,
-        "title": "Subscriptions (AI / Cloud)",
-        "amount": 40
-      },
-      {
-        "id": 4,
-        "title": "Gym",
-        "amount": 45
-      }
-    ],
-    "transactions": [
-      {
-        "id": 1,
-        "type": "income",
-        "title": "Monthly Freelance & Bot Dev",
-        "amount": 3200,
-        "category": "Income",
-        "date": "2026-12-16"
-      },
-      {
-        "id": 2,
-        "type": "saving",
-        "title": "Index & Emergency Vault Transfer",
-        "amount": 600,
-        "category": "Saving",
-        "date": "2026-12-16"
-      },
-      {
-        "id": 3,
-        "type": "expense",
-        "title": "Weekly Groceries & Meal Prep",
-        "amount": 145,
-        "category": "Groceries",
-        "date": "2026-12-16"
-      },
-      {
-        "id": 4,
-        "type": "expense",
-        "title": "Fuel & Transit Pass",
-        "amount": 80,
-        "category": "Transport & Gas",
-        "date": "2026-12-16"
-      }
-    ]
+    "fixedCosts": [],
+    "transactions": []
   },
-  "challenges": [
-    {
-      "id": 1,
-      "title": "30 Days Cold Showers",
-      "icon": "🧊",
-      "targetDays": 30,
-      "checkedDates": [
-        "2026-12-16"
-      ]
-    },
-    {
-      "id": 2,
-      "title": "30 Days Zero Added Sugar",
-      "icon": "🥗",
-      "targetDays": 30,
-      "checkedDates": []
-    },
-    {
-      "id": 3,
-      "title": "Smoke-Free & Clean Discipline",
-      "icon": "🚭",
-      "targetDays": 30,
-      "checkedDates": [
-        "2026-12-16"
-      ]
-    },
-    {
-      "id": 4,
-      "title": "Zero Alcohol Clarity Streak",
-      "icon": "💧",
-      "targetDays": 30,
-      "checkedDates": [
-        "2026-12-16"
-      ]
-    }
-  ],
-  "tasks": [
-    {
-      "id": 1,
-      "title": "University Courses & Exam Prep",
-      "section": "University",
-      "subModule": "Exam Sprint",
-      "frequency": "Daily",
-      "importance": "CRITICAL",
-      "target_count": 2,
-      "done_today": 1,
-      "done_week": 5,
-      "done_month": 18,
-      "remind_time": "08:30",
-      "last_reminded_date": "",
-      "photo_data": "https://placehold.co/400x240/0f172a/38bdf8?text=Uni+Study+Notes"
-    },
-    {
-      "id": 2,
-      "title": "Call Mom",
-      "section": "Self-Care",
-      "subModule": "Family",
-      "frequency": "Daily",
-      "importance": "HIGH",
-      "target_count": 1,
-      "done_today": 0,
-      "done_week": 4,
-      "done_month": 15,
-      "remind_time": "11:00",
-      "last_reminded_date": "",
-      "photo_data": ""
-    },
-    {
-      "id": 3,
-      "title": "Python & Machine Learning Lab",
-      "section": "Productivity",
-      "subModule": "Python & ML",
-      "frequency": "Daily",
-      "importance": "HIGH",
-      "target_count": 1,
-      "done_today": 1,
-      "done_week": 4,
-      "done_month": 15,
-      "remind_time": "11:30",
-      "last_reminded_date": "",
-      "photo_data": "https://placehold.co/400x240/0f172a/a855f7?text=Python+ML+Pipeline"
-    },
-    {
-      "id": 4,
-      "title": "AI Platforms & Telegram Bots",
-      "section": "Productivity",
-      "subModule": "AI Platforms & Bots",
-      "frequency": "Daily",
-      "importance": "HIGH",
-      "target_count": 1,
-      "done_today": 0,
-      "done_week": 5,
-      "done_month": 20,
-      "remind_time": "14:00",
-      "last_reminded_date": "",
-      "photo_data": "https://placehold.co/400x240/0f172a/22d3ee?text=AI+Bot+Workflow"
-    },
-    {
-      "id": 5,
-      "title": "Buy Oats, Eggs & Chicken Breast",
-      "section": "Groceries",
-      "subModule": "Shopping",
-      "frequency": "Weekly",
-      "importance": "MEDIUM",
-      "target_count": 1,
-      "done_today": 0,
-      "done_week": 0,
-      "done_month": 2,
-      "remind_time": "17:00",
-      "last_reminded_date": "",
-      "photo_data": ""
-    },
-    {
-      "id": 6,
-      "title": "Strength & Conditioning Workout",
-      "section": "Fitness",
-      "subModule": "Training",
-      "frequency": "3x / Week",
-      "importance": "HIGH",
-      "target_count": 1,
-      "done_today": 1,
-      "done_week": 3,
-      "done_month": 11,
-      "remind_time": "17:30",
-      "last_reminded_date": "",
-      "photo_data": "https://placehold.co/400x240/0f172a/10b981?text=Gym+Session+Proof"
-    },
-    {
-      "id": 7,
-      "title": "Read Current Book Chapter",
-      "section": "Books",
-      "subModule": "Reading",
-      "frequency": "Daily",
-      "importance": "LOW",
-      "target_count": 1,
-      "done_today": 0,
-      "done_week": 2,
-      "done_month": 7,
-      "remind_time": "21:30",
-      "last_reminded_date": "",
-      "photo_data": "https://placehold.co/400x240/0f172a/f59e0b?text=Reading+Session"
-    },
-    {
-      "id": 8,
-      "title": "Watch Curated Film / Series",
-      "section": "Movies",
-      "subModule": "Cinema",
-      "frequency": "3x / Week",
-      "importance": "LOW",
-      "target_count": 1,
-      "done_today": 0,
-      "done_week": 2,
-      "done_month": 6,
-      "remind_time": "22:15",
-      "last_reminded_date": "",
-      "photo_data": ""
-    }
-  ],
+  "challenges": [],
+  "tasks": [],
   "books": [
     {
       "title": "Atomic Habits",
