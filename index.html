@@ -396,7 +396,12 @@
           <h2 class="text-base font-extrabold text-white">🧴 Self-Care Routine & Monthly Usage Report</h2>
           <p class="text-xs text-slate-400">Daily, Weekly & Monthly skin/hair routines with full-month consistency tracking</p>
         </div>
-        <span id="selfcare-pct-badge" class="rounded-full bg-purple-500/20 border border-purple-500/40 px-3 py-1 text-xs font-bold text-purple-300">0% Done</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="resetSelfCareToEmpty()" class="rounded-xl border border-rose-500/40 bg-rose-950/30 px-3 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-900/40">
+            🧹 Clear Demo Data
+          </button>
+          <span id="selfcare-pct-badge" class="rounded-full bg-purple-500/20 border border-purple-500/40 px-3 py-1 text-xs font-bold text-purple-300">0% Done</span>
+        </div>
       </div>
 
       <!-- Add Self-Care Step -->
@@ -704,17 +709,17 @@
             </label>
           </div>
         </div>
-        <!-- Books & Movies Bot Live Auto-Sync Bar (Account #1) -->
+        <!-- Books Bot Live Auto-Sync Bar (Separate Books JSON URL) -->
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-500/25 bg-[#070c18] px-3 py-2 text-xs">
           <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
-            <span class="font-bold text-purple-300">📡 Books &amp; Movies Bot Live URL:</span>
-            <input id="media-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/ACCOUNT_1/REPO_1/main/books_movies_backup.json"
+            <span class="font-bold text-purple-300">📡 Books Bot Live URL:</span>
+            <input id="books-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/ACCOUNT_1/REPO_1/main/books_backup.json"
               class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
-            <button onclick="syncMediaFromRemoteJSON()" class="rounded-lg bg-purple-500 px-3 py-1 font-bold text-white hover:bg-purple-400">
+            <button onclick="syncBooksFromRemoteJSON()" class="rounded-lg bg-purple-500 px-3 py-1 font-bold text-white hover:bg-purple-400">
               Save &amp; Sync
             </button>
           </div>
-          <span id="media-sync-status" class="text-[11px] text-slate-400">Syncs Books &amp; Movies automatically every 15s</span>
+          <span id="books-sync-status" class="text-[11px] text-slate-400">Syncs Books automatically every 15s</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="books-search" oninput="renderBooks()" type="text" placeholder="Search title or author..."
@@ -754,6 +759,18 @@
               <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload('movies', event)" />
             </label>
           </div>
+        </div>
+        <!-- Movies Bot Live Auto-Sync Bar (Separate Movies JSON URL) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-[#070c18] px-3 py-2 text-xs">
+          <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
+            <span class="font-bold text-amber-300">📡 Movies Bot Live URL:</span>
+            <input id="movies-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/ACCOUNT_1/REPO_1/main/movies_backup.json"
+              class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
+            <button onclick="syncMoviesFromRemoteJSON()" class="rounded-lg bg-amber-500 px-3 py-1 font-bold text-slate-950 hover:bg-amber-400">
+              Save &amp; Sync
+            </button>
+          </div>
+          <span id="movies-sync-status" class="text-[11px] text-slate-400">Syncs Movies automatically every 15s</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="movies-search" oninput="renderMovies()" type="text" placeholder="Search movie or series..."
@@ -875,7 +892,8 @@
         { title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', status: 'Reading', progress: 64 },
         { title: 'The Psychology of Money', author: 'Morgan Housel', status: 'Reading', progress: 42 }
       ],
-      mediaSyncUrl: '',
+      booksSyncUrl: '',
+      moviesSyncUrl: '',
       movies: [
         { title: 'Interstellar', type: 'Movie', status: 'Watched', rating: 10 },
         { title: 'Oppenheimer', type: 'Movie', status: 'Watched', rating: 9 },
@@ -1192,6 +1210,14 @@
       event.target.reset();
       renderSelfCare();
       showToast('Added self-care step.');
+    }
+
+    function resetSelfCareToEmpty() {
+      state.selfCareSteps = [];
+      saveState();
+      renderSelfCare();
+      renderRingsAndDonut();
+      showToast('Cleared demo self-care routines.');
     }
 
     function renderSelfCare() {
@@ -2126,8 +2152,9 @@
       listEl.innerHTML = tasks.map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('');
     }
 
+    // --- FITNESS PROFILE & PHOTO ---
     function renderFitness() {
-      const f = state.fitness;
+      const f = state.fitness || {};
       if (document.getElementById('fit-weight')) document.getElementById('fit-weight').value = f.weight ?? '';
       if (document.getElementById('fit-height')) document.getElementById('fit-height').value = f.height ?? '';
       if (document.getElementById('fit-waist')) document.getElementById('fit-waist').value = f.waist ?? '';
@@ -2139,11 +2166,14 @@
 
     function saveFitnessProfile(event) {
       event.preventDefault();
-      state.fitness.weight = Number(document.getElementById('fit-weight')?.value) || state.fitness.weight;
-      state.fitness.height = Number(document.getElementById('fit-height')?.value) || state.fitness.height;
-      state.fitness.waist = Number(document.getElementById('fit-waist')?.value) || state.fitness.waist;
-      state.fitness.chest = Number(document.getElementById('fit-chest')?.value) || state.fitness.chest;
-      state.fitness.outcome = document.getElementById('fit-outcome')?.value || '';
+      state.fitness = {
+        ...(state.fitness || {}),
+        weight: Number(document.getElementById('fit-weight')?.value) || state.fitness?.weight || 0,
+        height: Number(document.getElementById('fit-height')?.value) || state.fitness?.height || 0,
+        waist: Number(document.getElementById('fit-waist')?.value) || state.fitness?.waist || 0,
+        chest: Number(document.getElementById('fit-chest')?.value) || state.fitness?.chest || 0,
+        outcome: document.getElementById('fit-outcome')?.value || ''
+      };
       saveState();
       showToast('Fitness metrics updated.');
     }
@@ -2153,7 +2183,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        state.fitness.photo = String(reader.result);
+        state.fitness = { ...(state.fitness || {}), photo: String(reader.result) };
         saveState();
         renderFitness();
         showToast('Fitness photo updated.');
@@ -2161,16 +2191,65 @@
       reader.readAsDataURL(file);
     }
 
-    // --- BOOKS (NO RATING, FIXED FINISHED FILTER) ---
+    // --- BOOKS (NO RATING, FIXED FINISHED FILTER & SEPARATE JSON SYNC) ---
     function isBookFinished(book) {
       const s = String(book.status || '').trim().toLowerCase();
       return s === 'finished' || s === 'read' || s === 'completed' || s === 'done' || Number(book.progress) >= 100;
     }
 
-    async function syncMediaFromRemoteJSON(silent = false) {
-      const input = document.getElementById('media-sync-url-input');
-      const statusEl = document.getElementById('media-sync-status');
-      let url = (input?.value || state.mediaSyncUrl || '').trim();
+    function normalizeAndApplyBooksData(data) {
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.books)
+          ? data.books
+          : Array.isArray(data?.items)
+            ? data.items
+            : null;
+      if (!list) return false;
+      state.books = list.map(b => {
+        const rawStatus = String(b.status || b.state || 'Finished').trim();
+        const finished = ['finished', 'read', 'completed', 'done'].includes(rawStatus.toLowerCase());
+        return {
+          title: String(b.title || b.name || 'Untitled'),
+          author: String(b.author || b.writer || 'Unknown'),
+          status: rawStatus,
+          progress: b.progress !== undefined ? Number(b.progress) : (finished ? 100 : 0)
+        };
+      });
+      return true;
+    }
+
+    function normalizeAndApplyMoviesData(data) {
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.movies)
+          ? data.movies
+          : Array.isArray(data?.items)
+            ? data.items
+            : null;
+      if (!list) return false;
+      state.movies = list.map(m => ({
+        title: String(m.title || m.name || 'Untitled'),
+        type: String(m.type || m.kind || 'Movie'),
+        status: String(m.status || m.state || 'Watched'),
+        rating: m.rating !== undefined && m.rating !== null ? m.rating : ''
+      }));
+      return true;
+    }
+
+    function cleanRemoteJsonUrl(rawUrl) {
+      let url = String(rawUrl || '').trim();
+      if (!url) return '';
+      if (url.includes('github.com/') && url.includes('/blob/')) {
+        url = url.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
+      }
+      return url;
+    }
+
+    async function syncBooksFromRemoteJSON(silent = false) {
+      const input = document.getElementById('books-sync-url-input');
+      const statusEl = document.getElementById('books-sync-status');
+      let url = cleanRemoteJsonUrl(input?.value || state.booksSyncUrl || state.mediaSyncUrl || '');
       if (!url) return;
 
       if (url.includes('ACCOUNT_1') || url.includes('YOUR_USER') || url.includes('YOUR_REPO')) {
@@ -2178,50 +2257,68 @@
         if (!silent) showToast('Replace ACCOUNT_1 and REPO_1 with your real GitHub details!');
         return;
       }
-      if (url.includes('github.com/') && url.includes('/blob/')) {
-        url = url.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
-        if (input) input.value = url;
-      }
-
-      state.mediaSyncUrl = url;
+      if (input) input.value = url;
+      state.booksSyncUrl = url;
       saveState();
 
       try {
         const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) {
           if (statusEl) statusEl.textContent = `HTTP ${res.status} — ensure repo is Public`;
-          if (!silent) showToast(`Books/Movies sync failed (HTTP ${res.status})`);
+          if (!silent) showToast(`Books sync failed (HTTP ${res.status})`);
           return;
         }
         const data = await res.json();
-        if (Array.isArray(data.books)) {
-          state.books = data.books.map(b => {
-            const rawStatus = String(b.status || b.state || 'Finished').trim();
-            const finished = ['finished', 'read', 'completed', 'done'].includes(rawStatus.toLowerCase());
-            return {
-              title: String(b.title || b.name || 'Untitled'),
-              author: String(b.author || b.writer || 'Unknown'),
-              status: rawStatus,
-              progress: b.progress !== undefined ? Number(b.progress) : (finished ? 100 : 0)
-            };
-          });
+        if (normalizeAndApplyBooksData(data)) {
+          saveState();
+          renderBooks();
+          if (statusEl) statusEl.textContent = 'Live synced ' + new Date().toLocaleTimeString();
+          if (!silent) showToast('Books Bot synced!');
+        } else {
+          if (statusEl) statusEl.textContent = 'JSON has no books array';
+          if (!silent) showToast('Books JSON format not recognized.');
         }
-        if (Array.isArray(data.movies)) {
-          state.movies = data.movies.map(m => ({
-            title: String(m.title || m.name || 'Untitled'),
-            type: String(m.type || m.kind || 'Movie'),
-            status: String(m.status || m.state || 'Watched'),
-            rating: m.rating !== undefined && m.rating !== null ? m.rating : ''
-          }));
-        }
-        saveState();
-        renderBooks();
-        renderMovies();
-        if (statusEl) statusEl.textContent = 'Live synced ' + new Date().toLocaleTimeString();
-        if (!silent) showToast('Books & Movies Bot synced!');
       } catch (err) {
         if (statusEl) statusEl.textContent = 'Fetch blocked — check repo is Public';
-        if (!silent) showToast('Could not fetch Books & Movies JSON.');
+        if (!silent) showToast('Could not fetch Books JSON.');
+      }
+    }
+
+    async function syncMoviesFromRemoteJSON(silent = false) {
+      const input = document.getElementById('movies-sync-url-input');
+      const statusEl = document.getElementById('movies-sync-status');
+      let url = cleanRemoteJsonUrl(input?.value || state.moviesSyncUrl || state.mediaSyncUrl || '');
+      if (!url) return;
+
+      if (url.includes('ACCOUNT_1') || url.includes('YOUR_USER') || url.includes('YOUR_REPO')) {
+        if (statusEl) statusEl.textContent = 'Replace ACCOUNT_1 & REPO_1 in URL';
+        if (!silent) showToast('Replace ACCOUNT_1 and REPO_1 with your real GitHub details!');
+        return;
+      }
+      if (input) input.value = url;
+      state.moviesSyncUrl = url;
+      saveState();
+
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) {
+          if (statusEl) statusEl.textContent = `HTTP ${res.status} — ensure repo is Public`;
+          if (!silent) showToast(`Movies sync failed (HTTP ${res.status})`);
+          return;
+        }
+        const data = await res.json();
+        if (normalizeAndApplyMoviesData(data)) {
+          saveState();
+          renderMovies();
+          if (statusEl) statusEl.textContent = 'Live synced ' + new Date().toLocaleTimeString();
+          if (!silent) showToast('Movies Bot synced!');
+        } else {
+          if (statusEl) statusEl.textContent = 'JSON has no movies array';
+          if (!silent) showToast('Movies JSON format not recognized.');
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Fetch blocked — check repo is Public';
+        if (!silent) showToast('Could not fetch Movies JSON.');
       }
     }
 
@@ -2231,9 +2328,10 @@
     }
 
     function renderBooks() {
-      const mediaUrlInput = document.getElementById('media-sync-url-input');
-      if (mediaUrlInput && state.mediaSyncUrl && !mediaUrlInput.value) {
-        mediaUrlInput.value = state.mediaSyncUrl;
+      const booksUrlInput = document.getElementById('books-sync-url-input');
+      const savedBooksUrl = state.booksSyncUrl || state.mediaSyncUrl || '';
+      if (booksUrlInput && savedBooksUrl && !booksUrlInput.value) {
+        booksUrlInput.value = savedBooksUrl;
       }
       const tbody = document.getElementById('books-table-body');
       const countEl = document.getElementById('books-count-badge');
@@ -2270,6 +2368,11 @@
     }
 
     function renderMovies() {
+      const moviesUrlInput = document.getElementById('movies-sync-url-input');
+      const savedMoviesUrl = state.moviesSyncUrl || state.mediaSyncUrl || '';
+      if (moviesUrlInput && savedMoviesUrl && !moviesUrlInput.value) {
+        moviesUrlInput.value = savedMoviesUrl;
+      }
       const tbody = document.getElementById('movies-table-body');
       const countEl = document.getElementById('movies-count-badge');
       if (!tbody) return;
@@ -2600,6 +2703,7 @@
     window.handleAddCustomCategory = handleAddCustomCategory;
     window.toggleSelfCareStep = toggleSelfCareStep;
     window.handleAddSelfCareStep = handleAddSelfCareStep;
+    window.resetSelfCareToEmpty = resetSelfCareToEmpty;
     window.createNewNotePage = createNewNotePage;
     window.selectNotePage = selectNotePage;
     window.updateCurrentNote = updateCurrentNote;
@@ -2623,7 +2727,8 @@
     window.toggleChallengeDaySlot = toggleChallengeDaySlot;
     window.deleteChallenge = deleteChallenge;
     window.openProductivitySubmodule = openProductivitySubmodule;
-    window.syncMediaFromRemoteJSON = syncMediaFromRemoteJSON;
+    window.syncBooksFromRemoteJSON = syncBooksFromRemoteJSON;
+    window.syncMoviesFromRemoteJSON = syncMoviesFromRemoteJSON;
     window.setBookFilter = setBookFilter;
     window.setMovieTypeFilter = setMovieTypeFilter;
     window.renderBooks = renderBooks;
@@ -2650,10 +2755,12 @@
       configureLiveSync();
       if (state.syncUrl) syncFromRemoteJSON();
       if (state.money?.syncUrl) syncMoneyFromRemoteJSON(true);
-      if (state.mediaSyncUrl) syncMediaFromRemoteJSON(true);
+      if (state.booksSyncUrl || state.mediaSyncUrl) syncBooksFromRemoteJSON(true);
+      if (state.moviesSyncUrl || state.mediaSyncUrl) syncMoviesFromRemoteJSON(true);
       setInterval(() => {
         if (state.money?.syncUrl) syncMoneyFromRemoteJSON(true);
-        if (state.mediaSyncUrl) syncMediaFromRemoteJSON(true);
+        if (state.booksSyncUrl || state.mediaSyncUrl) syncBooksFromRemoteJSON(true);
+        if (state.moviesSyncUrl || state.mediaSyncUrl) syncMoviesFromRemoteJSON(true);
       }, 15000);
       renderAll();
       setInterval(checkTaskReminders, 20000);
