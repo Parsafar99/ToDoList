@@ -301,12 +301,12 @@
               + Add Category
             </button>
           </form>
-
-          <!-- Add Task Form (Category, Frequency: Daily / 3x Week / Weekly / Monthly, Reminder Time, Steps) -->
+          <!-- Add Task Form (Category, Productivity Track, Frequency, Reminder Time, Steps) -->
           <form onsubmit="handleAddTask(event)" class="grid gap-2 sm:grid-cols-12 rounded-2xl border border-slate-800 bg-[#0b1222] p-3.5">
             <input id="new-task-title" type="text" required placeholder="Task title (e.g. Call Mom, Buy Groceries, Skincare...)"
               class="sm:col-span-4 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-            <select id="new-task-section" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-slate-200"></select>
+            <select id="new-task-section" onchange="toggleNewTaskTrackSelect()" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-slate-200"></select>
+            <select id="new-task-submodule" class="hidden sm:col-span-2 rounded-xl border border-sky-500/40 bg-[#060b16] px-2.5 py-2 text-xs text-sky-300" title="Productivity Skill Track"></select>
             <select id="new-task-frequency" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-purple-300">
               <option value="Daily">☀️ Daily</option>
               <option value="3x / Week">🔁 3x / Week</option>
@@ -636,6 +636,18 @@
             Show All Tracks
           </button>
         </div>
+        <!-- Add Custom Productivity Track -->
+        <form onsubmit="handleAddProdTrack(event)" class="grid gap-2 sm:grid-cols-12 rounded-xl border border-slate-800/80 bg-[#070c18] p-3">
+          <input id="new-prod-track-icon" type="text" maxlength="4" value="🚀"
+            class="sm:col-span-1 rounded-lg border border-slate-800 bg-[#060b16] px-2 py-1.5 text-center text-xs text-white" />
+          <input id="new-prod-track-name" type="text" required placeholder="New track name (e.g. Research & Papers)"
+            class="sm:col-span-4 rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1.5 text-xs text-white" />
+          <input id="new-prod-track-desc" type="text" placeholder="Short description..."
+            class="sm:col-span-5 rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1.5 text-xs text-white" />
+          <button type="submit" class="sm:col-span-2 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400">
+            + Add Track
+          </button>
+        </form>
         <div id="prod-submodules" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"></div>
       </div>
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
@@ -644,19 +656,26 @@
       </div>
     </section>
 
-    <!-- TAB 9: FITNESS (Steps counter removed per request) -->
+    <!-- TAB 9: FITNESS (Daily Body Metrics, Auto-BMI & Progress History) -->
     <section id="tab-fitness" class="tab-panel hidden space-y-6">
       <div class="grid gap-6 lg:grid-cols-12">
         <form onsubmit="saveFitnessProfile(event)" class="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
-          <h3 class="text-sm font-extrabold text-white">📏 Body Composition & Training Outcomes</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white">📏 Daily Body Composition, BMI & Training Log</h3>
+            <span id="fit-live-bmi-badge" class="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-3 py-1 text-xs font-bold text-emerald-300">BMI: —</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div>
+              <label class="text-[11px] text-slate-400">Date</label>
+              <input id="fit-date" type="date" class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-white" />
+            </div>
             <div>
               <label class="text-[11px] text-slate-400">Weight (kg)</label>
-              <input id="fit-weight" type="number" step="0.1" class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+              <input id="fit-weight" oninput="updateLiveBMIPreview()" type="number" step="0.1" required class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
             </div>
             <div>
               <label class="text-[11px] text-slate-400">Height (cm)</label>
-              <input id="fit-height" type="number" step="0.5" class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+              <input id="fit-height" oninput="updateLiveBMIPreview()" type="number" step="0.5" required class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
             </div>
             <div>
               <label class="text-[11px] text-slate-400">Waist (cm)</label>
@@ -669,24 +688,33 @@
           </div>
           <div>
             <label class="text-[11px] text-slate-400">Latest Training Outcome / Note</label>
-            <input id="fit-outcome" type="text" class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+            <input id="fit-outcome" type="text" placeholder="e.g. Upper body session + 8k incline walk" class="mt-1 w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="submit" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
-              Save Body Metrics
+              + Log Daily Metrics &amp; BMI
             </button>
             <label class="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700">
-              📷 Upload Physique Photo
+              📷 Attach Progress Photo
               <input type="file" accept="image/*" class="hidden" onchange="uploadFitnessPhoto(event)" />
             </label>
           </div>
         </form>
 
         <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-white">🖼️ Progress Photo</h3>
+          <h3 class="text-sm font-extrabold text-white">🖼️ Latest Progress Photo</h3>
           <img id="fit-photo-preview" src="https://placehold.co/600x360/070c18/10b981?text=Upload+Fitness+Progress+Photo"
             alt="Fitness progress" class="h-48 w-full rounded-xl object-cover border border-slate-800" />
         </div>
+      </div>
+
+      <!-- Daily Body Metrics, BMI & Photo History Timeline -->
+      <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-white">📈 Body Composition, BMI &amp; Photo Progress History</h3>
+          <span id="fit-history-count" class="text-xs text-slate-400">0 check-ins</span>
+        </div>
+        <div id="fitness-history-grid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
       </div>
 
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
@@ -822,6 +850,13 @@
       focusedTaskIds: [],
       filterSection: 'ALL',
       customCategories: ['University', 'Productivity', 'Fitness', 'Self-Care', 'Groceries', 'Books', 'Movies'],
+      productivityTracks: [
+        { name: 'AI Platforms & Bots', icon: '🤖', desc: 'Telegram bots, LLM agents & automation' },
+        { name: 'Python & ML', icon: '🐍', desc: 'Python engineering, data & machine learning' },
+        { name: 'Trade & Forex', icon: '📈', desc: 'Technical setups, journaling & risk rules' },
+        { name: 'Content & Apps', icon: '🎥', desc: 'YouTube, Instagram & Parsa_Farnia web app' },
+        { name: 'Chess & Podcasts', icon: '♟️', desc: 'Daily tactics & high-signal audio learning' }
+      ],
       syncUrl: '',
       syncIntervalMs: 0,
       prodSubmoduleFilter: 'ALL',
@@ -866,8 +901,9 @@
         height: 180,
         waist: 80,
         chest: 102,
-        outcome: '3x weekly strength sessions + 8 glasses water daily.',
-        photo: ''
+        outcome: '',
+        photo: '',
+        logs: []
       }
     };
 
@@ -882,7 +918,14 @@
         const merged = {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
-          fitness: { ...DEFAULT_STATE.fitness, ...(parsed.fitness || {}) },
+          productivityTracks: Array.isArray(parsed.productivityTracks) && parsed.productivityTracks.length
+            ? parsed.productivityTracks
+            : structuredClone(DEFAULT_STATE.productivityTracks),
+          fitness: {
+            ...DEFAULT_STATE.fitness,
+            ...(parsed.fitness || {}),
+            logs: Array.isArray(parsed.fitness?.logs) ? parsed.fitness.logs : []
+          },
           money: {
             ...DEFAULT_STATE.money,
             ...(parsed.money || {}),
@@ -982,6 +1025,32 @@
         const prev = selectEl.value;
         selectEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
         if (prev && cats.includes(prev)) selectEl.value = prev;
+      }
+      toggleNewTaskTrackSelect();
+    }
+
+    function toggleNewTaskTrackSelect() {
+      const secEl = document.getElementById('new-task-section');
+      const subEl = document.getElementById('new-task-submodule');
+      const titleEl = document.getElementById('new-task-title');
+      if (!secEl || !subEl) return;
+      const tracks = state.productivityTracks || DEFAULT_STATE.productivityTracks;
+      const prev = subEl.value;
+      subEl.innerHTML = tracks.map(tr => `<option value="${escapeHtml(tr.name)}">${escapeHtml(tr.icon)} ${escapeHtml(tr.name)}</option>`).join('');
+      if (prev && tracks.some(tr => tr.name === prev)) subEl.value = prev;
+
+      if (secEl.value === 'Productivity') {
+        subEl.classList.remove('hidden');
+        if (titleEl) {
+          titleEl.classList.remove('sm:col-span-4');
+          titleEl.classList.add('sm:col-span-2');
+        }
+      } else {
+        subEl.classList.add('hidden');
+        if (titleEl) {
+          titleEl.classList.remove('sm:col-span-2');
+          titleEl.classList.add('sm:col-span-4');
+        }
       }
     }
 
@@ -1938,6 +2007,12 @@
     function buildTaskCardHTML(t, isDoneToday = false) {
       const isFocused = (state.focusedTaskIds || []).includes(t.id);
       const pct = Math.min(100, Math.round(((t.done_today || 0) / Math.max(1, t.target_count || 1)) * 100));
+      const tracks = state.productivityTracks || DEFAULT_STATE.productivityTracks;
+      const trackBadgeOrSelect = t.section === 'Productivity'
+        ? `<select onchange="changeTaskTrack(${t.id}, this.value)" title="Change Productivity Track" class="rounded-full bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 text-[10px] font-semibold text-sky-300 focus:outline-none">
+            ${tracks.map(tr => `<option value="${escapeHtml(tr.name)}" ${tr.name === t.subModule ? 'selected' : ''}>${escapeHtml(tr.icon)} ${escapeHtml(tr.name)}</option>`).join('')}
+          </select>`
+        : '';
       return `
         <div class="rounded-xl border ${isDoneToday ? 'border-emerald-500/25 bg-[#060a14]' : isFocused ? 'border-sky-400/70 bg-sky-950/20' : 'border-slate-800 bg-[#070c18]'} p-3.5 transition">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1946,6 +2021,7 @@
                 <span class="text-xs font-mono text-slate-500">#${t.id}</span>
                 <span class="text-sm font-bold ${isDoneToday ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</span>
                 <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">${escapeHtml(t.section)}</span>
+                ${trackBadgeOrSelect}
                 <span class="rounded-full bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-[10px] text-purple-300">${escapeHtml(t.frequency || 'Daily')}</span>
                 ${t.remind_time ? `<span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-300">⏰ ${escapeHtml(t.remind_time)}</span>` : ''}
                 ${isFocused ? `<span class="rounded-full bg-sky-500/25 px-2 py-0.5 text-[10px] font-bold text-sky-300">⭐ Focused</span>` : ''}
@@ -2110,32 +2186,74 @@
       renderProductivitySection();
     }
 
+    function handleAddProdTrack(event) {
+      event.preventDefault();
+      const icon = document.getElementById('new-prod-track-icon')?.value.trim() || '⚡';
+      const name = document.getElementById('new-prod-track-name')?.value.trim();
+      const desc = document.getElementById('new-prod-track-desc')?.value.trim() || 'Custom skill & focus track';
+      if (!name) return;
+      if (!Array.isArray(state.productivityTracks)) state.productivityTracks = structuredClone(DEFAULT_STATE.productivityTracks);
+      if (state.productivityTracks.some(tr => tr.name.toLowerCase() === name.toLowerCase())) {
+        showToast('Track already exists.');
+        return;
+      }
+      state.productivityTracks.push({ name, icon, desc });
+      saveState();
+      event.target.reset();
+      const iconInput = document.getElementById('new-prod-track-icon');
+      if (iconInput) iconInput.value = '🚀';
+      renderAll();
+      showToast(`Added track "${name}"`);
+    }
+
+    function deleteProdTrack(trackName) {
+      if ((state.productivityTracks || []).length <= 1) {
+        showToast('Keep at least one Productivity track.');
+        return;
+      }
+      state.productivityTracks = state.productivityTracks.filter(tr => tr.name !== trackName);
+      const fallback = state.productivityTracks[0].name;
+      state.tasks.forEach(t => {
+        if (t.section === 'Productivity' && t.subModule === trackName) t.subModule = fallback;
+      });
+      if (state.prodSubmoduleFilter === trackName) state.prodSubmoduleFilter = 'ALL';
+      saveState();
+      renderAll();
+      showToast(`Removed track "${trackName}"`);
+    }
+
+    function changeTaskTrack(taskId, newTrack) {
+      const t = state.tasks.find(item => item.id === taskId);
+      if (!t) return;
+      t.subModule = newTrack;
+      saveState();
+      renderAll();
+      showToast(`Moved "${t.title}" to ${newTrack}`);
+    }
+
     function renderProductivitySection() {
       const cardsEl = document.getElementById('prod-submodules');
       const listEl = document.getElementById('prod-tasks-list');
       const labelEl = document.getElementById('prod-filter-label');
       if (!cardsEl || !listEl) return;
 
-      const subs = [
-        { name: 'AI Platforms & Bots', icon: '🤖', desc: 'Telegram bots, LLM agents & automation' },
-        { name: 'Python & ML', icon: '🐍', desc: 'Python engineering, data & machine learning' },
-        { name: 'Trade & Forex', icon: '📈', desc: 'Technical setups, journaling & risk rules' },
-        { name: 'Content & Apps', icon: '🎥', desc: 'YouTube, Instagram & Parsa_Farnia web app' },
-        { name: 'Chess & Podcasts', icon: '♟️', desc: 'Daily tactics & high-signal audio learning' }
-      ];
+      const subs = state.productivityTracks || DEFAULT_STATE.productivityTracks;
 
       cardsEl.innerHTML = subs.map(s => {
         const count = state.tasks.filter(t => t.section === 'Productivity' && t.subModule === s.name).length;
         const active = state.prodSubmoduleFilter === s.name;
         return `
-          <button onclick="openProductivitySubmodule('${s.name}')" class="text-left rounded-xl border ${active ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18] hover:border-slate-600'} p-3.5 transition">
-            <div class="flex items-center justify-between">
-              <span class="text-lg">${s.icon}</span>
-              <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-sky-300">${count} tasks</span>
+          <div onclick="openProductivitySubmodule('${escapeHtml(s.name)}')" class="cursor-pointer text-left rounded-xl border ${active ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18] hover:border-slate-600'} p-3.5 transition">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-lg">${escapeHtml(s.icon)}</span>
+              <div class="flex items-center gap-1">
+                <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-sky-300">${count} tasks</span>
+                <button type="button" onclick="event.stopPropagation(); deleteProdTrack('${escapeHtml(s.name)}')" title="Delete track" class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] text-slate-400 hover:text-rose-300">✕</button>
+              </div>
             </div>
-            <div class="mt-2 text-xs font-bold text-white">${s.name}</div>
-            <div class="mt-0.5 text-[11px] text-slate-400">${s.desc}</div>
-          </button>
+            <div class="mt-2 text-xs font-bold text-white">${escapeHtml(s.name)}</div>
+            <div class="mt-0.5 text-[11px] text-slate-400">${escapeHtml(s.desc)}</div>
+          </div>
         `;
       }).join('');
 
@@ -2146,33 +2264,140 @@
       }
 
       const tasks = state.tasks.filter(t => t.section === 'Productivity' && (state.prodSubmoduleFilter === 'ALL' || t.subModule === state.prodSubmoduleFilter));
-      listEl.innerHTML = tasks.map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('');
+      listEl.innerHTML = tasks.length
+        ? tasks.map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('')
+        : '<p class="text-xs text-slate-400">No tasks in this track yet. Add a Productivity task in Overview and choose this track!</p>';
     }
 
-    // --- FITNESS PROFILE & PHOTO ---
+    // --- FITNESS DAILY BODY METRICS, BMI & PHOTO HISTORY ---
+    function calculateBMIInfo(weightKg, heightCm) {
+      const w = Number(weightKg);
+      const hMeters = Number(heightCm) / 100;
+      if (!w || !hMeters || hMeters <= 0) return { bmi: null, label: '—', color: 'text-slate-300' };
+      const bmi = Number((w / (hMeters * hMeters)).toFixed(1));
+      if (bmi < 18.5) return { bmi, label: 'Underweight', color: 'text-sky-300' };
+      if (bmi < 25) return { bmi, label: 'Normal', color: 'text-emerald-300' };
+      if (bmi < 30) return { bmi, label: 'Overweight', color: 'text-amber-300' };
+      return { bmi, label: 'Obese', color: 'text-rose-300' };
+    }
+
+    function updateLiveBMIPreview() {
+      const w = document.getElementById('fit-weight')?.value;
+      const h = document.getElementById('fit-height')?.value;
+      const badge = document.getElementById('fit-live-bmi-badge');
+      if (!badge) return;
+      const info = calculateBMIInfo(w, h);
+      badge.textContent = info.bmi ? `BMI: ${info.bmi} (${info.label})` : 'BMI: —';
+    }
+
     function renderFitness() {
       const f = state.fitness || {};
+      const dateInput = document.getElementById('fit-date');
+      if (dateInput && !dateInput.value) dateInput.value = todayISO();
       if (document.getElementById('fit-weight')) document.getElementById('fit-weight').value = f.weight ?? '';
       if (document.getElementById('fit-height')) document.getElementById('fit-height').value = f.height ?? '';
       if (document.getElementById('fit-waist')) document.getElementById('fit-waist').value = f.waist ?? '';
       if (document.getElementById('fit-chest')) document.getElementById('fit-chest').value = f.chest ?? '';
       if (document.getElementById('fit-outcome')) document.getElementById('fit-outcome').value = f.outcome ?? '';
+      updateLiveBMIPreview();
+
       const imgEl = document.getElementById('fit-photo-preview');
       if (imgEl && f.photo) imgEl.src = f.photo;
+
+      const logs = Array.isArray(f.logs) ? f.logs : [];
+      const countEl = document.getElementById('fit-history-count');
+      const gridEl = document.getElementById('fitness-history-grid');
+      if (countEl) countEl.textContent = `${logs.length} check-in${logs.length === 1 ? '' : 's'}`;
+      if (!gridEl) return;
+
+      if (!logs.length) {
+        gridEl.innerHTML = '<p class="col-span-full rounded-xl border border-slate-800 bg-[#070c18] p-4 text-xs text-slate-400">No daily check-ins logged yet. Fill in your weight, height, measurements & photo above and click "+ Log Daily Metrics & BMI".</p>';
+        return;
+      }
+
+      gridEl.innerHTML = logs.map((entry, idx) => {
+        const prevEntry = logs[idx + 1];
+        const diff = prevEntry ? Number((entry.weight - prevEntry.weight).toFixed(1)) : 0;
+        const diffBadge = prevEntry && diff !== 0
+          ? `<span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${diff < 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${diff > 0 ? '+' : ''}${diff} kg</span>`
+          : '';
+        const bmiInfo = calculateBMIInfo(entry.weight, entry.height);
+        return `
+          <div class="rounded-xl border border-slate-800 bg-[#070c18] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-white">📅 ${escapeHtml(entry.date)}</span>
+                ${diffBadge}
+              </div>
+              <button onclick="deleteFitnessLog(${entry.id})" class="text-xs text-slate-500 hover:text-rose-300">✕</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 rounded-lg bg-slate-900/90 p-2 text-center text-[11px]">
+              <div>
+                <div class="text-slate-400">Weight</div>
+                <div class="font-extrabold text-white">${entry.weight} kg</div>
+              </div>
+              <div>
+                <div class="text-slate-400">BMI</div>
+                <div class="font-extrabold ${bmiInfo.color}">${entry.bmi ?? bmiInfo.bmi ?? '—'} <span class="text-[9px]">(${bmiInfo.label})</span></div>
+              </div>
+              <div>
+                <div class="text-slate-400">Waist / Chest</div>
+                <div class="font-bold text-slate-200">${entry.waist || '—'} / ${entry.chest || '—'}</div>
+              </div>
+            </div>
+            ${entry.outcome ? `<p class="text-[11px] text-slate-300">💪 ${escapeHtml(entry.outcome)}</p>` : ''}
+            ${entry.photo ? `<img src="${escapeHtml(entry.photo)}" alt="Progress ${escapeHtml(entry.date)}" class="h-36 w-full rounded-lg object-cover border border-slate-800" />` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     function saveFitnessProfile(event) {
       event.preventDefault();
+      const date = document.getElementById('fit-date')?.value || todayISO();
+      const weight = Number(document.getElementById('fit-weight')?.value) || 0;
+      const height = Number(document.getElementById('fit-height')?.value) || 0;
+      const waist = Number(document.getElementById('fit-waist')?.value) || 0;
+      const chest = Number(document.getElementById('fit-chest')?.value) || 0;
+      const outcome = document.getElementById('fit-outcome')?.value.trim() || '';
+      const bmiInfo = calculateBMIInfo(weight, height);
+
+      if (!Array.isArray(state.fitness.logs)) state.fitness.logs = [];
+      const existingIdx = state.fitness.logs.findIndex(l => l.date === date);
+      const nextId = state.fitness.logs.reduce((m, l) => Math.max(m, l.id || 0), 0) + 1;
+      const logEntry = {
+        id: existingIdx >= 0 ? state.fitness.logs[existingIdx].id : nextId,
+        date,
+        weight,
+        height,
+        waist,
+        chest,
+        bmi: bmiInfo.bmi,
+        outcome,
+        photo: state.fitness.photo || (existingIdx >= 0 ? state.fitness.logs[existingIdx].photo : '')
+      };
+
+      if (existingIdx >= 0) state.fitness.logs[existingIdx] = logEntry;
+      else state.fitness.logs.unshift(logEntry);
+      state.fitness.logs.sort((a, b) => b.date.localeCompare(a.date));
+
       state.fitness = {
-        ...(state.fitness || {}),
-        weight: Number(document.getElementById('fit-weight')?.value) || state.fitness?.weight || 0,
-        height: Number(document.getElementById('fit-height')?.value) || state.fitness?.height || 0,
-        waist: Number(document.getElementById('fit-waist')?.value) || state.fitness?.waist || 0,
-        chest: Number(document.getElementById('fit-chest')?.value) || state.fitness?.chest || 0,
-        outcome: document.getElementById('fit-outcome')?.value || ''
+        ...state.fitness,
+        weight,
+        height,
+        waist,
+        chest,
+        outcome
       };
       saveState();
-      showToast('Fitness metrics updated.');
+      renderFitness();
+      showToast(`Logged ${date}: ${weight} kg • BMI ${bmiInfo.bmi ?? '—'}`);
+    }
+
+    function deleteFitnessLog(id) {
+      state.fitness.logs = (state.fitness.logs || []).filter(l => l.id !== id);
+      saveState();
+      renderFitness();
     }
 
     function uploadFitnessPhoto(event) {
@@ -2180,10 +2405,16 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        state.fitness = { ...(state.fitness || {}), photo: String(reader.result) };
+        const dataUrl = String(reader.result);
+        const date = document.getElementById('fit-date')?.value || todayISO();
+        state.fitness = { ...(state.fitness || {}), photo: dataUrl };
+        if (Array.isArray(state.fitness.logs)) {
+          const match = state.fitness.logs.find(l => l.date === date);
+          if (match) match.photo = dataUrl;
+        }
         saveState();
         renderFitness();
-        showToast('Fitness photo updated.');
+        showToast('Progress photo attached.');
       };
       reader.readAsDataURL(file);
     }
@@ -2413,6 +2644,7 @@
       event.preventDefault();
       const title = document.getElementById('new-task-title')?.value.trim();
       const section = document.getElementById('new-task-section')?.value || 'Productivity';
+      const chosenTrack = document.getElementById('new-task-submodule')?.value || (state.productivityTracks?.[0]?.name || 'AI Platforms & Bots');
       const frequency = document.getElementById('new-task-frequency')?.value || 'Daily';
       const remind_time = document.getElementById('new-task-remind')?.value || '11:00';
       const target = Math.max(1, Number(document.getElementById('new-task-target')?.value) || 1);
@@ -2422,7 +2654,7 @@
         id: nextId,
         title,
         section,
-        subModule: section === 'Productivity' ? 'AI Platforms & Bots' : section,
+        subModule: section === 'Productivity' ? chosenTrack : section,
         frequency,
         importance: 'HIGH',
         target_count: target,
@@ -2720,6 +2952,10 @@
     window.toggleSupplement = toggleSupplement;
     window.handleAddSupplement = handleAddSupplement;
     window.handleAddCustomCategory = handleAddCustomCategory;
+    window.toggleNewTaskTrackSelect = toggleNewTaskTrackSelect;
+    window.handleAddProdTrack = handleAddProdTrack;
+    window.deleteProdTrack = deleteProdTrack;
+    window.changeTaskTrack = changeTaskTrack;
     window.toggleSelfCareStep = toggleSelfCareStep;
     window.handleAddSelfCareStep = handleAddSelfCareStep;
     window.createNewNotePage = createNewNotePage;
@@ -2763,7 +2999,9 @@
     window.filterTasksBySection = filterTasksBySection;
     window.uploadTaskPhoto = uploadTaskPhoto;
     window.saveFitnessProfile = saveFitnessProfile;
+    window.deleteFitnessLog = deleteFitnessLog;
     window.uploadFitnessPhoto = uploadFitnessPhoto;
+    window.updateLiveBMIPreview = updateLiveBMIPreview;
     window.handleExcelUpload = handleExcelUpload;
 
     window.addEventListener('DOMContentLoaded', () => {
