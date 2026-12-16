@@ -11,6 +11,33 @@
     "Books",
     "Movies"
   ],
+  "productivityTracks": [
+    {
+      "name": "AI Platforms & Bots",
+      "icon": "🤖",
+      "desc": "Telegram bots, LLM agents & automation"
+    },
+    {
+      "name": "Python & ML",
+      "icon": "🐍",
+      "desc": "Python engineering, data & machine learning"
+    },
+    {
+      "name": "Trade & Forex",
+      "icon": "📈",
+      "desc": "Technical setups, journaling & risk rules"
+    },
+    {
+      "name": "Content & Apps",
+      "icon": "🎥",
+      "desc": "YouTube, Instagram & Parsa_Farnia web app"
+    },
+    {
+      "name": "Chess & Podcasts",
+      "icon": "♟️",
+      "desc": "Daily tactics & high-signal audio learning"
+    }
+  ],
   "syncUrl": "",
   "syncIntervalMs": 0,
   "prodSubmoduleFilter": "ALL",
@@ -110,7 +137,8 @@
     "height": 180,
     "waist": 80,
     "chest": 102,
-    "outcome": "3x weekly strength sessions + 8 glasses water daily.",
-    "photo": ""
+    "outcome": "",
+    "photo": "",
+    "logs": []
   }
 }
