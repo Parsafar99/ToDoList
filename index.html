@@ -95,7 +95,7 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs (Self-Care tab removed; Calendar & Notes replaced by Upcoming) -->
+    <!-- Navigation Tabs -->
     <nav class="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2.5">
       <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
         📊 Overview
@@ -138,7 +138,6 @@
 
     <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview" class="tab-panel panel-enter space-y-6">
-      <!-- Day Navigator (< Today >) + 7-Day Strip -->
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -157,7 +156,6 @@
         <div id="overview-week-strip" class="grid grid-cols-7 gap-2"></div>
       </div>
 
-      <!-- Hydration + Daily Completion % (No Rings, No Supplements) + Selected Day Report -->
       <div class="grid gap-5 lg:grid-cols-12">
         <div class="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
           <div class="flex items-center justify-between">
@@ -193,7 +191,6 @@
           </div>
         </div>
 
-        <!-- Selected Day Report (Synced with Calendar/Upcoming date selection) -->
         <div class="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 flex flex-col justify-between gap-4">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -209,7 +206,6 @@
         </div>
       </div>
 
-      <!-- Multi-Focus Priority Strip -->
       <div id="focus-banner" class="hidden rounded-2xl border border-sky-400/50 bg-gradient-to-r from-sky-950/60 via-indigo-950/50 to-slate-900 p-4 shadow-lg">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span class="rounded-full bg-sky-400/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
@@ -220,7 +216,6 @@
         <div id="focus-banner-list" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Task & Quota Queue (Visual Proof Gallery removed) -->
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">📌 Task &amp; Quota Queue</h2>
@@ -234,7 +229,6 @@
           <button type="submit" class="rounded-lg bg-slate-800 px-3 py-1 font-semibold text-sky-300 hover:bg-slate-700">+ Add Category</button>
         </form>
 
-        <!-- Add Task Form with Screenshot-style Repeat Options & Custom Date -->
         <form onsubmit="handleAddTask(event)" class="grid gap-2 sm:grid-cols-12 rounded-2xl border border-slate-800 bg-[#0b1222] p-3.5">
           <input id="new-task-title" type="text" required placeholder="Task title (e.g. Call Mom, Buy Groceries, Skincare...)"
             class="sm:col-span-3 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
@@ -272,7 +266,7 @@
 
         <div id="completed-tasks-wrapper" class="hidden pt-3 border-t border-slate-800/80 space-y-2">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-emerald-300">✅ Completed Today (Resets Tomorrow)</span>
+            <span class="font-bold text-emerald-300">✅ Completed on Selected Day</span>
             <span id="completed-today-count" class="text-slate-400">0 completed</span>
           </div>
           <div id="completed-tasks-list" class="space-y-2 opacity-80"></div>
@@ -280,10 +274,9 @@
       </div>
     </section>
 
-    <!-- TAB 2: UPCOMING (Flexible Calendar + Line-Style Upcoming Tasks + Birthdays/Events) -->
+    <!-- TAB 2: UPCOMING -->
     <section id="tab-upcoming" class="tab-panel hidden space-y-6">
       <div class="grid gap-6 lg:grid-cols-12">
-        <!-- Add Birthday or Important Event -->
         <div class="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4 self-start">
           <h3 class="text-sm font-extrabold text-white">🎂 Add Birthday or Important Event</h3>
           <form onsubmit="handleAddCalendarEntry(event)" class="space-y-3">
@@ -306,7 +299,6 @@
           <div id="calendar-entries-list" class="space-y-2 pt-2 border-t border-slate-800"></div>
         </div>
 
-        <!-- Flexible Calendar Picker + Line-Style Upcoming Tasks -->
         <div class="lg:col-span-8 space-y-5">
           <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -328,7 +320,6 @@
             <div id="calendar-render-area"></div>
           </div>
 
-          <!-- Selected Date Detail + Line-Style Upcoming Tasks Feed -->
           <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div>
@@ -409,7 +400,7 @@
               class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
             <button onclick="syncMoneyFromRemoteJSON()" class="rounded-lg bg-emerald-500 px-3 py-1 font-bold text-slate-950 hover:bg-emerald-400">Save &amp; Sync</button>
           </div>
-          <span id="money-sync-status" class="text-[11px] text-slate-400">Auto-polls every 15s when URL is set</span>
+          <span id="money-sync-status" class="text-[11px] text-slate-400">Auto-polls when tab is active</span>
         </div>
 
         <div class="h-3 w-full overflow-hidden rounded-full bg-slate-800 flex" id="money-stacked-bar"></div>
@@ -587,7 +578,7 @@
               class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
             <button onclick="syncBooksFromRemoteJSON()" class="rounded-lg bg-purple-500 px-3 py-1 font-bold text-white hover:bg-purple-400">Save &amp; Sync</button>
           </div>
-          <span id="books-sync-status" class="text-[11px] text-slate-400">Syncs Books automatically every 15s</span>
+          <span id="books-sync-status" class="text-[11px] text-slate-400">Auto-polls when tab is active</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="books-search" oninput="renderBooks()" type="text" placeholder="Search title or author..." class="flex-1 min-w-[200px] rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
@@ -629,7 +620,7 @@
               class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
             <button onclick="syncMoviesFromRemoteJSON()" class="rounded-lg bg-amber-500 px-3 py-1 font-bold text-slate-950 hover:bg-amber-400">Save &amp; Sync</button>
           </div>
-          <span id="movies-sync-status" class="text-[11px] text-slate-400">Syncs Movies automatically every 15s</span>
+          <span id="movies-sync-status" class="text-[11px] text-slate-400">Auto-polls when tab is active</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="movies-search" oninput="renderMovies()" type="text" placeholder="Search movie or series..." class="flex-1 min-w-[200px] rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
@@ -652,7 +643,7 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl border border-sky-500/40 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl"></div>
 
   <script>
-    const STORAGE_KEY = 'parsa_farnia_os_v8';
+    const STORAGE_KEY = 'parsa_farnia_os_v9';
 
     function todayISO() {
       const now = new Date();
@@ -735,11 +726,38 @@
     };
 
     let state = loadState();
-    let syncTimerId = null;
+    let pollTimerId = null;
+
+    function getTaskDoneForDate(task, dateISO = todayISO()) {
+      const map = task?.completions_by_date;
+      if (map && typeof map === 'object' && Object.prototype.hasOwnProperty.call(map, dateISO)) {
+        return Math.max(0, Number(map[dateISO]) || 0);
+      }
+      return dateISO === todayISO() ? Math.max(0, Number(task?.done_today) || 0) : 0;
+    }
+
+    function setTaskDoneForDate(task, dateISO, count) {
+      const safeCount = Math.max(0, Number(count) || 0);
+      if (!task.completions_by_date || typeof task.completions_by_date !== 'object') {
+        task.completions_by_date = {};
+      }
+      task.completions_by_date[dateISO] = safeCount;
+
+      const target = Math.max(1, Number(task.target_count) || 1);
+      const completedDates = Object.entries(task.completions_by_date)
+        .filter(([, c]) => Number(c) >= target)
+        .map(([d]) => d)
+        .sort();
+      task.last_completed_date = completedDates[completedDates.length - 1] || '';
+
+      if (dateISO === todayISO()) {
+        task.done_today = safeCount;
+      }
+    }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('parsa_farnia_os_v7');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('parsa_farnia_os_v8') || localStorage.getItem('parsa_farnia_os_v7');
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         const merged = {
@@ -767,7 +785,11 @@
             repeat: normalizeRepeatLabel(t.repeat || t.frequency),
             scheduled_date: t.scheduled_date || todayISO(),
             last_completed_date: t.last_completed_date || '',
-            completed_dates: Array.isArray(t.completed_dates) ? t.completed_dates : []
+            completed_dates: Array.isArray(t.completed_dates) ? t.completed_dates : [],
+            completions_by_date:
+              t.completions_by_date && typeof t.completions_by_date === 'object'
+                ? { ...t.completions_by_date }
+                : (Number(t.done_today) > 0 ? { [todayISO()]: Number(t.done_today) } : {})
           }))
         };
         if (!Array.isArray(merged.focusedTaskIds)) merged.focusedTaskIds = [];
@@ -781,34 +803,25 @@
       const today = todayISO();
       if (state.lastActiveDate === today) return false;
       state.tasks.forEach(t => {
-        const rep = normalizeRepeatLabel(t.repeat || t.frequency);
-        if (rep === 'Every day' || rep.startsWith('Custom:')) {
-          t.done_today = 0;
-        } else if ((t.done_today || 0) >= Math.max(1, Number(t.target_count) || 1)) {
-          t.done_today = 0;
+        if (!t.completions_by_date || typeof t.completions_by_date !== 'object') {
+          t.completions_by_date = {};
         }
+        t.done_today = Number(t.completions_by_date[today] || 0);
       });
       state.lastActiveDate = today;
       return true;
     }
 
+    // Pure schedule check per date (no global last_completed_date gating)
     function isTaskDueOnDate(t, dateISO) {
       const rep = normalizeRepeatLabel(t.repeat || t.frequency);
       const startISO = t.scheduled_date || todayISO();
       if (rep === 'Does not repeat') return startISO === dateISO;
       if (rep === 'Every day') return dateISO >= startISO;
       if (rep === 'Every week' || rep === 'Weekly') {
-        if (t.last_completed_date) {
-          const diff = daysBetweenISO(t.last_completed_date, dateISO);
-          if (diff > 0 && diff < 7) return false;
-        }
         return dateISO >= startISO && (daysBetweenISO(startISO, dateISO) % 7 === 0);
       }
       if (rep === 'Every month' || rep === 'Monthly') {
-        if (t.last_completed_date) {
-          const diff = daysBetweenISO(t.last_completed_date, dateISO);
-          if (diff > 0 && diff < 30) return false;
-        }
         return dateISO >= startISO && startISO.slice(8, 10) === dateISO.slice(8, 10);
       }
       if (rep === 'Every year') {
@@ -819,12 +832,10 @@
         const n = Math.max(1, Number(parts[1]) || 1);
         const unit = parts[2] || 'day';
         if (unit === 'day') {
-          if (t.last_completed_date && daysBetweenISO(t.last_completed_date, dateISO) < n && dateISO > t.last_completed_date) return false;
           return dateISO >= startISO && (daysBetweenISO(startISO, dateISO) % n === 0);
         }
         if (unit === 'week') {
           const span = n * 7;
-          if (t.last_completed_date && daysBetweenISO(t.last_completed_date, dateISO) < span && dateISO > t.last_completed_date) return false;
           return dateISO >= startISO && (daysBetweenISO(startISO, dateISO) % span === 0);
         }
         if (unit === 'month') {
@@ -899,13 +910,19 @@
           brand: 'Parsa_Farnia',
           exported_at: new Date().toISOString(),
           lastActiveDate: state.lastActiveDate,
+          syncUrl: state.syncUrl || '',
+          booksSyncUrl: state.booksSyncUrl || '',
+          moviesSyncUrl: state.moviesSyncUrl || '',
           tasks: state.tasks,
           waterToday: Number(state.waterByDate[todayISO()] || 0),
           calendarEntries: state.calendarEntries,
           uniExams: state.uniExams,
           challenges: state.challenges,
           notes: state.notes,
-          money: state.money,
+          money: {
+            ...state.money,
+            syncUrl: state.money?.syncUrl || ''
+          },
           fitness: state.fitness
         };
         const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
@@ -968,7 +985,7 @@
       return url;
     }
 
-    // --- CUSTOM CATEGORIES ---
+    // --- CUSTOM CATEGORIES (delegated, quote-safe) ---
     function handleAddCustomCategory(event) {
       event.preventDefault();
       const input = document.getElementById('new-custom-cat-input');
@@ -989,8 +1006,8 @@
       const cats = state.customCategories || DEFAULT_STATE.customCategories;
 
       if (pillsEl) {
-        const allBtn = `<button onclick="filterTasksBySection('ALL')" class="rounded-lg px-2.5 py-1 ${state.filterSection === 'ALL' ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">All</button>`;
-        const catBtns = cats.map(c => `<button onclick="filterTasksBySection('${escapeHtml(c)}')" class="rounded-lg px-2.5 py-1 ${state.filterSection === c ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(c)}</button>`).join('');
+        const allBtn = `<button type="button" data-filter-section="ALL" class="rounded-lg px-2.5 py-1 ${state.filterSection === 'ALL' ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">All</button>`;
+        const catBtns = cats.map(c => `<button type="button" data-filter-section="${escapeHtml(c)}" class="rounded-lg px-2.5 py-1 ${state.filterSection === c ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(c)}</button>`).join('');
         pillsEl.innerHTML = allBtn + catBtns;
       }
 
@@ -1074,7 +1091,7 @@
         const isSelected = iso === selISO;
         const glasses = Number(state.waterByDate[iso]) || 0;
         html += `
-          <button onclick="selectOverviewDate('${iso}')"
+          <button type="button" onclick="selectOverviewDate('${iso}')"
             class="rounded-xl border p-2 text-center transition ${isSelected ? 'border-sky-400 bg-sky-500/20 text-white' : 'border-slate-800 bg-[#070c18] text-slate-400 hover:border-slate-600 hover:text-white'}">
             <div class="text-[10px] font-bold uppercase">${cur.toLocaleDateString('en-US', { weekday: 'short' })}</div>
             <div class="mt-0.5 text-sm font-extrabold ${iso === today ? 'text-sky-300' : ''}">${cur.getDate()}</div>
@@ -1104,7 +1121,7 @@
       let sum = waterRatio;
       dueTasks.forEach(t => {
         const target = Math.max(1, Number(t.target_count) || 1);
-        sum += Math.min(1, (Number(t.done_today) || 0) / target);
+        sum += Math.min(1, getTaskDoneForDate(t, dateISO) / target);
       });
       return Math.round((sum / (dueTasks.length + 1)) * 100);
     }
@@ -1144,7 +1161,7 @@
       if (!heading || !body) return;
 
       const dueTasks = state.tasks.filter(t => isTaskDueOnDate(t, dateISO));
-      const doneTasks = dueTasks.filter(t => (Number(t.done_today) || 0) >= Math.max(1, Number(t.target_count) || 1));
+      const doneTasks = dueTasks.filter(t => getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1));
       const events = entriesOnDate(dateISO);
       const glasses = Number(state.waterByDate[dateISO]) || 0;
       const pct = computeDailyCompletionPct(dateISO);
@@ -1159,7 +1176,7 @@
         ${events.length ? `<div class="text-amber-300 font-semibold">Events: ${events.map(e => escapeHtml(e.title)).join(', ')}</div>` : ''}
         <div class="max-h-28 overflow-y-auto space-y-1">
           ${dueTasks.length
-            ? dueTasks.map(t => `<div class="flex items-center justify-between text-[11px]"><span class="${(t.done_today || 0) >= (t.target_count || 1) ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(t.title)}</span><span class="text-slate-400">${escapeHtml(normalizeRepeatLabel(t.repeat || t.frequency))}</span></div>`).join('')
+            ? dueTasks.map(t => `<div class="flex items-center justify-between text-[11px]"><span class="${getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1) ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(t.title)}</span><span class="text-slate-400">${escapeHtml(normalizeRepeatLabel(t.repeat || t.frequency))}</span></div>`).join('')
             : '<div class="text-slate-500">No tasks scheduled for this date.</div>'}
         </div>
       `;
@@ -1198,6 +1215,7 @@
         scheduled_date,
         last_completed_date: '',
         completed_dates: [],
+        completions_by_date: {},
         importance: 'HIGH',
         target_count: target,
         done_today: 0,
@@ -1216,13 +1234,11 @@
     function stepTask(id) {
       const t = state.tasks.find(item => item.id === id);
       if (!t) return;
-      const today = todayISO();
-      t.done_today = (Number(t.done_today) || 0) + 1;
+      const dateISO = state.selectedOverviewDate || todayISO();
+      const nextCount = getTaskDoneForDate(t, dateISO) + 1;
+      setTaskDoneForDate(t, dateISO, nextCount);
       t.done_week = (Number(t.done_week) || 0) + 1;
       t.done_month = (Number(t.done_month) || 0) + 1;
-      if (t.done_today >= Math.max(1, Number(t.target_count) || 1)) {
-        t.last_completed_date = today;
-      }
       saveState(true);
       renderAll();
     }
@@ -1230,12 +1246,12 @@
     function undoStepTask(id) {
       const t = state.tasks.find(item => item.id === id);
       if (!t) return;
-      t.done_today = Math.max(0, (Number(t.done_today) || 0) - 1);
+      const dateISO = state.selectedOverviewDate || todayISO();
+      const prevCount = getTaskDoneForDate(t, dateISO);
+      if (prevCount <= 0) return;
+      setTaskDoneForDate(t, dateISO, prevCount - 1);
       t.done_week = Math.max(0, (Number(t.done_week) || 0) - 1);
       t.done_month = Math.max(0, (Number(t.done_month) || 0) - 1);
-      if (t.done_today < Math.max(1, Number(t.target_count) || 1)) {
-        t.last_completed_date = '';
-      }
       saveState(true);
       renderAll();
     }
@@ -1281,24 +1297,26 @@
       }
     }
 
-    function buildTaskCardHTML(t, isDoneToday = false) {
+    function buildTaskCardHTML(t, isDoneForDate = false, dateISO = state.selectedOverviewDate || todayISO()) {
       const isFocused = state.focusedTaskIds.includes(t.id);
-      const pct = Math.min(100, Math.round(((t.done_today || 0) / Math.max(1, t.target_count || 1)) * 100));
+      const targetCount = Math.max(1, Number(t.target_count) || 1);
+      const doneForDate = getTaskDoneForDate(t, dateISO);
+      const pct = Math.min(100, Math.round((doneForDate / targetCount) * 100));
       const repLabel = normalizeRepeatLabel(t.repeat || t.frequency);
       return `
-        <div class="rounded-xl border ${isDoneToday ? 'border-emerald-500/25 bg-[#060a14]' : isFocused ? 'border-sky-400/70 bg-sky-950/20' : 'border-slate-800 bg-[#070c18]'} p-3.5 transition">
+        <div class="rounded-xl border ${isDoneForDate ? 'border-emerald-500/25 bg-[#060a14]' : isFocused ? 'border-sky-400/70 bg-sky-950/20' : 'border-slate-800 bg-[#070c18]'} p-3.5 transition">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-bold ${isDoneToday ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</span>
+                <span class="text-sm font-bold ${isDoneForDate ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</span>
                 <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">${escapeHtml(t.section)}</span>
                 <span class="rounded-full bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-[10px] text-purple-300">${escapeHtml(repLabel)}</span>
                 ${t.remind_time ? `<span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-300">⏰ ${escapeHtml(t.remind_time)}</span>` : ''}
               </div>
-              <div class="mt-1 text-xs text-slate-400">Today: <strong class="text-white">${t.done_today}/${t.target_count}</strong></div>
+              <div class="mt-1 text-xs text-slate-400">${dateISO === todayISO() ? 'Today' : escapeHtml(dateISO)}: <strong class="text-white">${doneForDate}/${targetCount}</strong></div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              ${isDoneToday
+              ${isDoneForDate
                 ? `<button onclick="undoStepTask(${t.id})" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300">↺ Undo</button>`
                 : `<button onclick="stepTask(${t.id})" class="rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 px-2.5 py-1.5 text-xs font-semibold text-emerald-300">+1 Done</button>`}
               <button onclick="toggleFocus(${t.id})" class="rounded-lg ${isFocused ? 'bg-sky-500 text-slate-950 font-bold' : 'bg-sky-600/20 border border-sky-500/40 text-sky-300'} px-2.5 py-1.5 text-xs font-semibold">${isFocused ? '★' : '☆'}</button>
@@ -1307,7 +1325,7 @@
             </div>
           </div>
           <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-            <div class="h-full rounded-full ${isDoneToday ? 'bg-emerald-500' : 'bg-gradient-to-r from-sky-400 to-purple-500'}" style="width:${pct}%"></div>
+            <div class="h-full rounded-full ${isDoneForDate ? 'bg-emerald-500' : 'bg-gradient-to-r from-sky-400 to-purple-500'}" style="width:${pct}%"></div>
           </div>
         </div>
       `;
@@ -1327,36 +1345,39 @@
       if (focusBanner && focusBannerList) {
         if (focusedTasks.length) {
           focusBanner.classList.remove('hidden');
-          focusBannerList.innerHTML = focusedTasks.map(ft => `
-            <div class="flex items-center gap-2 rounded-xl border border-sky-500/40 bg-slate-950/70 px-3 py-1.5 text-xs">
-              <span class="font-bold text-white">${escapeHtml(ft.title)}</span>
-              <span class="text-sky-300">${ft.done_today}/${ft.target_count}</span>
-              <button onclick="stepTask(${ft.id})" class="rounded bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950">+1</button>
-            </div>
-          `).join('');
+          focusBannerList.innerHTML = focusedTasks.map(ft => {
+            const doneCount = getTaskDoneForDate(ft, dateISO);
+            return `
+              <div class="flex items-center gap-2 rounded-xl border border-sky-500/40 bg-slate-950/70 px-3 py-1.5 text-xs">
+                <span class="font-bold text-white">${escapeHtml(ft.title)}</span>
+                <span class="text-sky-300">${doneCount}/${ft.target_count}</span>
+                <button onclick="stepTask(${ft.id})" class="rounded bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950">+1</button>
+              </div>
+            `;
+          }).join('');
         } else focusBanner.classList.add('hidden');
       }
 
       const filtered = state.tasks.filter(t => isTaskDueOnDate(t, dateISO) && (state.filterSection === 'ALL' || t.section === state.filterSection));
-      const dueTasks = filtered.filter(t => (Number(t.done_today) || 0) < Math.max(1, Number(t.target_count) || 1));
-      const doneTasks = filtered.filter(t => (Number(t.done_today) || 0) >= Math.max(1, Number(t.target_count) || 1));
+      const dueTasks = filtered.filter(t => getTaskDoneForDate(t, dateISO) < Math.max(1, Number(t.target_count) || 1));
+      const doneTasks = filtered.filter(t => getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1));
 
-      if (container) container.innerHTML = dueTasks.length ? dueTasks.map(t => buildTaskCardHTML(t, false)).join('') : '<p class="rounded-xl border border-slate-800 bg-[#070c18] p-4 text-xs text-slate-400">No remaining tasks due for this date.</p>';
+      if (container) container.innerHTML = dueTasks.length ? dueTasks.map(t => buildTaskCardHTML(t, false, dateISO)).join('') : '<p class="rounded-xl border border-slate-800 bg-[#070c18] p-4 text-xs text-slate-400">No remaining tasks due for this date.</p>';
       if (completedWrap && completedList) {
         if (doneTasks.length) {
           completedWrap.classList.remove('hidden');
           if (completedCount) completedCount.textContent = `${doneTasks.length} completed`;
-          completedList.innerHTML = doneTasks.map(t => buildTaskCardHTML(t, true)).join('');
+          completedList.innerHTML = doneTasks.map(t => buildTaskCardHTML(t, true, dateISO)).join('');
         } else completedWrap.classList.add('hidden');
       }
 
       const fitList = document.getElementById('fitness-tasks-list');
-      if (fitList) fitList.innerHTML = state.tasks.filter(t => t.section === 'Fitness').map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('');
+      if (fitList) fitList.innerHTML = state.tasks.filter(t => t.section === 'Fitness').map(t => buildTaskCardHTML(t, getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1), dateISO)).join('');
       renderUniversitySection();
       renderProductivitySection();
     }
 
-    // --- UPCOMING (FLEXIBLE CALENDAR + LINE-STYLE TASKS) ---
+    // --- UPCOMING ---
     function checkBirthdayAlerts() {
       const banner = document.getElementById('birthday-alert-banner');
       const textEl = document.getElementById('birthday-alert-text');
@@ -1489,7 +1510,7 @@
           d.setDate(monday.getDate() + i);
           const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
           const tCount = state.tasks.filter(t => isTaskDueOnDate(t, iso)).length;
-          html += `<button onclick="openSpecificDate('${iso}')" class="rounded-xl border ${iso === selDate ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-2.5 text-left">
+          html += `<button type="button" onclick="openSpecificDate('${iso}')" class="rounded-xl border ${iso === selDate ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-2.5 text-left">
             <div class="text-[11px] font-bold text-white">${d.toLocaleDateString('en-US', { weekday: 'short' })} ${d.getDate()}</div>
             <div class="mt-1 text-[10px] text-sky-300">${tCount} tasks</div>
           </button>`;
@@ -1508,7 +1529,7 @@
           const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           const tCount = state.tasks.filter(t => isTaskDueOnDate(t, iso)).length;
           const evCount = entriesOnDate(iso).length;
-          html += `<button onclick="openSpecificDate('${iso}')" class="h-14 rounded-lg border ${iso === selDate ? 'border-sky-400 bg-sky-950/35' : iso === todayStr ? 'border-emerald-500/50 bg-[#070c18]' : 'border-slate-800 bg-[#070c18] hover:border-slate-600'} p-1.5 text-left flex flex-col justify-between">
+          html += `<button type="button" onclick="openSpecificDate('${iso}')" class="h-14 rounded-lg border ${iso === selDate ? 'border-sky-400 bg-sky-950/35' : iso === todayStr ? 'border-emerald-500/50 bg-[#070c18]' : 'border-slate-800 bg-[#070c18] hover:border-slate-600'} p-1.5 text-left flex flex-col justify-between">
             <span class="text-[11px] font-bold text-white">${d}</span>
             <span class="text-[9px] text-sky-300">${tCount ? tCount + 't' : ''}${evCount ? ' 🎂' : ''}</span>
           </button>`;
@@ -1522,7 +1543,7 @@
           const mStr = String(m + 1).padStart(2, '0');
           const mName = new Date(year, m, 1).toLocaleDateString('en-US', { month: 'long' });
           const mEvents = state.calendarEntries.filter(e => (e.date || '').slice(5, 7) === mStr);
-          html += `<button onclick="openSpecificDate('${year}-${mStr}-01')" class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-left hover:border-sky-500/50">
+          html += `<button type="button" onclick="openSpecificDate('${year}-${mStr}-01')" class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-left hover:border-sky-500/50">
             <div class="text-xs font-extrabold text-white">${mName}</div>
             <div class="mt-1 text-[10px] text-amber-300">${mEvents.length} events</div>
           </button>`;
@@ -1530,7 +1551,6 @@
         area.innerHTML = html + '</div>';
       }
 
-      // Line-style tasks for selected date
       const selTitle = document.getElementById('selected-date-title');
       const selTasksEl = document.getElementById('selected-date-tasks');
       if (selTitle) selTitle.textContent = formatLineDate(selDate);
@@ -1539,12 +1559,14 @@
         const dayEvents = entriesOnDate(selDate);
         const rows = [
           ...dayEvents.map(ev => `<div class="py-2 flex items-center justify-between text-xs"><span class="text-amber-300 font-semibold">🎂 ${escapeHtml(ev.title)}</span><span class="text-slate-400">${escapeHtml(ev.kind)}</span></div>`),
-          ...dayTasks.map(t => `<div class="py-2 flex items-center justify-between text-xs"><span class="text-white">${escapeHtml(t.title)}</span><span class="text-slate-400">${escapeHtml(t.section)} • ${escapeHtml(normalizeRepeatLabel(t.repeat || t.frequency))}</span></div>`)
+          ...dayTasks.map(t => {
+            const done = getTaskDoneForDate(t, selDate) >= Math.max(1, Number(t.target_count) || 1);
+            return `<div class="py-2 flex items-center justify-between text-xs"><span class="${done ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(t.title)}</span><span class="text-slate-400">${escapeHtml(t.section)} • ${escapeHtml(normalizeRepeatLabel(t.repeat || t.frequency))}</span></div>`;
+          })
         ];
         selTasksEl.innerHTML = rows.length ? rows.join('') : '<div class="py-2 text-xs text-slate-500">No tasks or events on this date.</div>';
       }
 
-      // Line-style Upcoming 14-day feed
       const feedEl = document.getElementById('upcoming-feed-list');
       if (feedEl) {
         let feedHtml = '';
@@ -1557,7 +1579,7 @@
             ...dayEvents.map(e => `🎂 ${e.title}`),
             ...dayTasks.map(t => t.title)
           ];
-          feedHtml += `<button onclick="openSpecificDate('${iso}')" class="w-full py-2.5 text-left hover:bg-slate-900/50 px-2 rounded-lg transition">
+          feedHtml += `<button type="button" onclick="openSpecificDate('${iso}')" class="w-full py-2.5 text-left hover:bg-slate-900/50 px-2 rounded-lg transition">
             <div class="text-xs font-bold text-sky-300">${escapeHtml(formatLineDate(iso))}</div>
             <div class="mt-0.5 text-xs text-slate-200">${escapeHtml(names.join(' • '))}</div>
           </button>`;
@@ -1596,7 +1618,7 @@
     function renderNotebookSidebarOnly() {
       const listEl = document.getElementById('notebook-pages-list');
       if (!listEl) return;
-      listEl.innerHTML = state.notes.map(n => `<button onclick="selectNotePage(${n.id})" class="w-full text-left rounded-xl border ${n.id === state.activeNoteId ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3"><div class="text-xs font-bold text-white">${escapeHtml(n.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(n.updatedAt)}</div></button>`).join('');
+      listEl.innerHTML = state.notes.map(n => `<button type="button" onclick="selectNotePage(${n.id})" class="w-full text-left rounded-xl border ${n.id === state.activeNoteId ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3"><div class="text-xs font-bold text-white">${escapeHtml(n.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(n.updatedAt)}</div></button>`).join('');
     }
     function renderNotebook() {
       renderNotebookSidebarOnly();
@@ -1653,25 +1675,64 @@
       syncTxCategoryOptions();
       renderMoney();
     }
+
+    // Occurrence-aware deduplication so separate same-day identical transactions stay distinct
+    function makeMoneyOccurrenceKey(tx, occCounter) {
+      if (tx.id !== undefined && tx.id !== null && String(tx.id).trim() !== '') {
+        return `id:${String(tx.id)}`;
+      }
+      const base = `${String(tx.title || '').trim().toLowerCase()}::${Number(tx.amount || 0)}::${String(tx.date || '').slice(0, 10)}::${String(tx.type || 'expense').toLowerCase()}`;
+      const n = (occCounter.get(base) || 0) + 1;
+      occCounter.set(base, n);
+      return `occ:${base}::#${n}`;
+    }
+
     function applyImportedMoneyPayload(data, mergeLocal = false) {
       const root = data?.money && typeof data.money === 'object' ? data.money : data;
       const rawTxs = Array.isArray(root?.transactions) ? root.transactions : (Array.isArray(root?.records) ? root.records : null);
       if (rawTxs) {
         const mapped = rawTxs.map((t, idx) => ({
-          id: t.id || `bot_${idx + 1}`,
+          id: t.id ?? null,
           type: String(t.type || 'expense').toLowerCase(),
           title: String(t.title || t.description || t.note || 'Bot Entry'),
           amount: Math.abs(Number(t.amount ?? 0)),
           category: String(t.category || 'Other'),
-          date: String(t.date || todayISO()).slice(0, 10)
+          date: String(t.date || todayISO()).slice(0, 10),
+          _idx: idx
         }));
         if (mergeLocal) {
-          const sig = new Set((state.money.transactions || []).map(x => `${x.title}::${x.amount}::${x.date}::${x.type}`));
-          state.money.transactions = [...mapped.filter(x => !sig.has(`${x.title}::${x.amount}::${x.date}::${x.type}`)), ...(state.money.transactions || [])];
-        } else state.money.transactions = mapped;
+          const existing = state.money.transactions || [];
+          const existingOcc = new Map();
+          const existingIds = new Set(existing.filter(x => x.id != null).map(x => String(x.id)));
+          existing.forEach(x => {
+            if (x.id == null) {
+              const base = `${String(x.title || '').trim().toLowerCase()}::${Number(x.amount || 0)}::${String(x.date || '').slice(0, 10)}::${String(x.type || 'expense').toLowerCase()}`;
+              existingOcc.set(base, (existingOcc.get(base) || 0) + 1);
+            }
+          });
+          const incomingOcc = new Map();
+          const additions = mapped
+            .filter(x => {
+              if (x.id != null) {
+                if (existingIds.has(String(x.id))) return false;
+                existingIds.add(String(x.id));
+                return true;
+              }
+              const base = `${String(x.title || '').trim().toLowerCase()}::${Number(x.amount || 0)}::${String(x.date || '').slice(0, 10)}::${String(x.type || 'expense').toLowerCase()}`;
+              const nextN = (incomingOcc.get(base) || 0) + 1;
+              incomingOcc.set(base, nextN);
+              return nextN > (existingOcc.get(base) || 0);
+            })
+            .map((x, i) => ({ ...x, id: x.id ?? `bot_${Date.now()}_${i}` }));
+          state.money.transactions = [...additions, ...existing];
+        } else {
+          state.money.transactions = mapped.map((x, i) => ({ ...x, id: x.id ?? `bot_${i + 1}` }));
+        }
       }
       if (Array.isArray(root?.fixedCosts)) state.money.fixedCosts = root.fixedCosts;
+      if (root?.syncUrl && !state.money.syncUrl) state.money.syncUrl = cleanRemoteJsonUrl(root.syncUrl);
     }
+
     function importMoneyBotJSON(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -1714,12 +1775,18 @@
       document.getElementById('money-savings-val').textContent = '$' + saved.toLocaleString();
       document.getElementById('fixed-costs-total').textContent = '$' + fixedTotal.toLocaleString() + '/mo';
       document.getElementById('money-summary-sub').textContent = `Income $${income.toLocaleString()} − Fixed $${fixedTotal.toLocaleString()} − Expenses $${expenses.toLocaleString()} − Saved $${saved.toLocaleString()}`;
-      document.getElementById('money-fixed-list').innerHTML = fixed.map(f => `<div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs"><span class="font-bold text-white">${escapeHtml(f.title)}</span><div class="flex items-center gap-2"><span class="text-purple-300">$${Number(f.amount).toLocaleString()}</span><button onclick="deleteFixedCost(${f.id})" class="text-slate-500 hover:text-rose-300">✕</button></div></div>`).join('');
-      document.getElementById('money-categories-chips').innerHTML = (state.money.expenseCategories || []).map(c => `<span class="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[11px] text-slate-200">${escapeHtml(c)}<button onclick="deleteMoneyCategory('${escapeHtml(c)}')" class="text-slate-400 hover:text-rose-400 ml-0.5">✕</button></span>`).join('');
+      document.getElementById('money-fixed-list').innerHTML = fixed.map(f => `<div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs"><span class="font-bold text-white">${escapeHtml(f.title)}</span><div class="flex items-center gap-2"><span class="text-purple-300">$${Number(f.amount).toLocaleString()}</span><button type="button" onclick="deleteFixedCost(${f.id})" class="text-slate-500 hover:text-rose-300">✕</button></div></div>`).join('');
+
+      const chipsEl = document.getElementById('money-categories-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = (state.money.expenseCategories || []).map((c, idx) =>
+          `<span class="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[11px] text-slate-200">${escapeHtml(c)}<button type="button" data-money-cat-index="${idx}" class="text-slate-400 hover:text-rose-400 ml-0.5">✕</button></span>`
+        ).join('');
+      }
       document.getElementById('money-tx-list').innerHTML = txs.map(t => `<div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs"><div><div class="font-bold text-white">${escapeHtml(t.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(t.category)} • ${escapeHtml(t.date)}</div></div><span class="font-extrabold ${t.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">$${Number(t.amount).toLocaleString()}</span></div>`).join('');
     }
 
-    // --- 30-DAY CHALLENGES (SEQUENTIAL ORDER: DAY 1 IS FIRST) ---
+    // --- 30-DAY CHALLENGES ---
     function handleAddChallenge(e) {
       e.preventDefault();
       const title = document.getElementById('chal-title')?.value.trim();
@@ -1763,14 +1830,14 @@
         let boxesHtml = '';
         for (let dayNum = 1; dayNum <= ch.targetDays; dayNum++) {
           const active = doneSet.has(dayNum);
-          boxesHtml += `<button onclick="toggleChallengeDaySlot(${ch.id}, ${dayNum})" class="h-6 w-6 rounded-md text-[10px] font-bold transition ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}">${dayNum}</button>`;
+          boxesHtml += `<button type="button" onclick="toggleChallengeDaySlot(${ch.id}, ${dayNum})" class="h-6 w-6 rounded-md text-[10px] font-bold transition ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}">${dayNum}</button>`;
         }
         return `<div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div><div class="text-base font-extrabold text-white">${escapeHtml(ch.icon)} ${escapeHtml(ch.title)}</div><div class="text-xs text-slate-400">Progress: <strong class="text-emerald-300">${doneCount}/${ch.targetDays} days</strong> (${pct}%)</div></div>
             <div class="flex items-center gap-1.5">
-              <button onclick="toggleChallengeToday(${ch.id})" class="rounded-xl bg-sky-500/20 border border-sky-500/40 px-3 py-1.5 text-xs font-bold text-sky-300">Tick Today</button>
-              <button onclick="deleteChallenge(${ch.id})" class="rounded-lg bg-slate-800 px-2 py-1.5 text-xs text-slate-400 hover:text-rose-300">✕</button>
+              <button type="button" onclick="toggleChallengeToday(${ch.id})" class="rounded-xl bg-sky-500/20 border border-sky-500/40 px-3 py-1.5 text-xs font-bold text-sky-300">Tick Today</button>
+              <button type="button" onclick="deleteChallenge(${ch.id})" class="rounded-lg bg-slate-800 px-2 py-1.5 text-xs text-slate-400 hover:text-rose-300">✕</button>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">${boxesHtml}</div>
@@ -1780,17 +1847,18 @@
 
     // --- UNIVERSITY & PRODUCTIVITY ---
     function renderUniversitySection() {
+      const dateISO = state.selectedOverviewDate || todayISO();
       const grid = document.getElementById('uni-exams-grid');
       if (grid) {
         const exams = state.uniExams || [];
         const todayStart = new Date(todayISO() + 'T00:00:00');
         grid.innerHTML = exams.length ? exams.map(ex => {
           const diff = Math.ceil((new Date(ex.date + 'T00:00:00') - todayStart) / 86400000);
-          return `<div class="rounded-2xl border border-sky-500/30 bg-[#070c18] p-4"><div class="flex justify-between text-xs text-sky-300 font-bold"><span>${escapeHtml(ex.title)}</span><button onclick="deleteUniExam(${ex.id})" class="text-slate-500 hover:text-rose-300">✕</button></div><div class="mt-1 text-2xl font-extrabold text-white">${diff >= 0 ? diff + 'd' : Math.abs(diff) + 'd ago'}</div></div>`;
+          return `<div class="rounded-2xl border border-sky-500/30 bg-[#070c18] p-4"><div class="flex justify-between text-xs text-sky-300 font-bold"><span>${escapeHtml(ex.title)}</span><button type="button" onclick="deleteUniExam(${ex.id})" class="text-slate-500 hover:text-rose-300">✕</button></div><div class="mt-1 text-2xl font-extrabold text-white">${diff >= 0 ? diff + 'd' : Math.abs(diff) + 'd ago'}</div></div>`;
         }).join('') : '<p class="text-xs text-slate-400">No exams added yet.</p>';
       }
       const list = document.getElementById('uni-tasks-list');
-      if (list) list.innerHTML = state.tasks.filter(t => t.section === 'University').map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('');
+      if (list) list.innerHTML = state.tasks.filter(t => t.section === 'University').map(t => buildTaskCardHTML(t, getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1), dateISO)).join('');
     }
     function handleAddUniExam(e) {
       e.preventDefault();
@@ -1817,12 +1885,13 @@
       renderAll();
     }
     function renderProductivitySection() {
+      const dateISO = state.selectedOverviewDate || todayISO();
       const cardsEl = document.getElementById('prod-submodules');
       const listEl = document.getElementById('prod-tasks-list');
       if (!cardsEl || !listEl) return;
-      cardsEl.innerHTML = state.productivityTracks.map(s => `<button onclick="openProductivitySubmodule('${escapeHtml(s.name)}')" class="rounded-xl border ${state.prodSubmoduleFilter === s.name ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3.5 text-left"><div class="text-lg">${escapeHtml(s.icon)}</div><div class="mt-1 text-xs font-bold text-white">${escapeHtml(s.name)}</div></button>`).join('');
+      cardsEl.innerHTML = state.productivityTracks.map((s, idx) => `<button type="button" data-prod-track-index="${idx}" class="rounded-xl border ${state.prodSubmoduleFilter === s.name ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3.5 text-left"><div class="text-lg">${escapeHtml(s.icon)}</div><div class="mt-1 text-xs font-bold text-white">${escapeHtml(s.name)}</div></button>`).join('');
       const tasks = state.tasks.filter(t => t.section === 'Productivity' && (state.prodSubmoduleFilter === 'ALL' || t.subModule === state.prodSubmoduleFilter));
-      listEl.innerHTML = tasks.map(t => buildTaskCardHTML(t, (t.done_today || 0) >= (t.target_count || 1))).join('');
+      listEl.innerHTML = tasks.map(t => buildTaskCardHTML(t, getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1), dateISO)).join('');
     }
 
     // --- FITNESS ---
@@ -1868,7 +1937,7 @@
       updateLiveBMIPreview();
       const logs = f.logs || [];
       document.getElementById('fit-history-count').textContent = `${logs.length} check-ins`;
-      document.getElementById('fitness-history-grid').innerHTML = logs.map(l => `<div class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-xs space-y-1"><div class="flex justify-between font-bold text-white"><span>${escapeHtml(l.date)}</span><button onclick="deleteFitnessLog(${l.id})" class="text-slate-500 hover:text-rose-300">✕</button></div><div class="text-slate-300">${l.weight} kg • BMI ${l.bmi ?? '—'}</div>${l.outcome ? `<div class="text-slate-400">${escapeHtml(l.outcome)}</div>` : ''}</div>`).join('');
+      document.getElementById('fitness-history-grid').innerHTML = logs.map(l => `<div class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-xs space-y-1"><div class="flex justify-between font-bold text-white"><span>${escapeHtml(l.date)}</span><button type="button" onclick="deleteFitnessLog(${l.id})" class="text-slate-500 hover:text-rose-300">✕</button></div><div class="text-slate-300">${l.weight} kg • BMI ${l.bmi ?? '—'}</div>${l.outcome ? `<div class="text-slate-400">${escapeHtml(l.outcome)}</div>` : ''}</div>`).join('');
     }
 
     // --- BOOKS & MOVIES AUTO-SYNC ---
@@ -1974,7 +2043,7 @@
       reader.readAsArrayBuffer(file);
     }
 
-    // --- BACKUP & REMOTE SYNC ---
+    // --- BACKUP & CONSOLIDATED VISIBILITY-AWARE SYNC ---
     function exportBackupJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1992,15 +2061,33 @@
       };
       reader.readAsText(file);
     }
+
+    async function runConsolidatedSyncTick(silent = true) {
+      if (document.hidden) return;
+      runDailyRolloverIfNeeded();
+      if (state.syncUrl) await syncFromRemoteJSON(silent);
+      if (state.money?.syncUrl) await syncMoneyFromRemoteJSON(silent);
+      if (state.booksSyncUrl) await syncBooksFromRemoteJSON(silent);
+      if (state.moviesSyncUrl) await syncMoviesFromRemoteJSON(silent);
+    }
+
     function configureLiveSync() {
       const urlInput = document.getElementById('sync-url-input');
       const intervalSel = document.getElementById('sync-interval-select');
       if (urlInput) state.syncUrl = urlInput.value.trim();
       if (intervalSel) state.syncIntervalMs = Number(intervalSel.value) || 0;
       saveState();
-      if (syncTimerId) clearInterval(syncTimerId);
-      if (state.syncUrl && state.syncIntervalMs > 0) syncTimerId = setInterval(() => syncFromRemoteJSON(true), state.syncIntervalMs);
+      if (pollTimerId) {
+        clearInterval(pollTimerId);
+        pollTimerId = null;
+      }
+      if (state.syncIntervalMs > 0) {
+        pollTimerId = setInterval(() => {
+          runConsolidatedSyncTick(true);
+        }, state.syncIntervalMs);
+      }
     }
+
     async function syncFromRemoteJSON(silent = false) {
       const urlInput = document.getElementById('sync-url-input');
       let url = cleanRemoteJsonUrl(urlInput?.value || state.syncUrl || '');
@@ -2023,6 +2110,10 @@
         if (!res.ok) { if (statusBadge) statusBadge.textContent = `HTTP ${res.status}`; return; }
         const data = await res.json();
 
+        if (!state.booksSyncUrl && data.booksSyncUrl) state.booksSyncUrl = cleanRemoteJsonUrl(data.booksSyncUrl);
+        if (!state.moviesSyncUrl && data.moviesSyncUrl) state.moviesSyncUrl = cleanRemoteJsonUrl(data.moviesSyncUrl);
+        if (!state.money?.syncUrl && data.money?.syncUrl) state.money.syncUrl = cleanRemoteJsonUrl(data.money.syncUrl);
+
         if (Array.isArray(data.tasks)) {
           const deletedSet = new Set((state.deletedTaskKeys || []).map(k => k.toLowerCase()));
           const keyOf = t => `${String(t.title || '').trim().toLowerCase()}::${String(t.section || 'General').trim().toLowerCase()}`;
@@ -2032,7 +2123,35 @@
             const k = keyOf(rt);
             if (deletedSet.has(k)) return;
             const prev = map.get(k);
-            map.set(k, prev ? { ...rt, ...prev, done_today: Math.max(Number(prev.done_today || 0), Number(rt.done_today || 0)) } : { ...rt, id: rt.id || Date.now() + Math.random() });
+            if (!prev) {
+              const mergedMap = rt.completions_by_date && typeof rt.completions_by_date === 'object'
+                ? { ...rt.completions_by_date }
+                : (Number(rt.done_today) > 0 ? { [todayISO()]: Number(rt.done_today) } : {});
+              map.set(k, { ...rt, id: rt.id || Date.now() + Math.random(), completions_by_date: mergedMap });
+              return;
+            }
+            const mergedMap = {
+              ...(rt.completions_by_date && typeof rt.completions_by_date === 'object' ? rt.completions_by_date : {}),
+              ...(prev.completions_by_date && typeof prev.completions_by_date === 'object' ? prev.completions_by_date : {})
+            };
+            if (rt.completions_by_date && typeof rt.completions_by_date === 'object') {
+              Object.entries(rt.completions_by_date).forEach(([d, c]) => {
+                mergedMap[d] = Math.max(Number(mergedMap[d] || 0), Number(c || 0));
+              });
+            }
+            const tKey = todayISO();
+            const mergedToday = Math.max(
+              Number(mergedMap[tKey] || 0),
+              Number(prev.done_today || 0),
+              Number(rt.done_today || 0)
+            );
+            if (mergedToday > 0) mergedMap[tKey] = mergedToday;
+            map.set(k, {
+              ...rt,
+              ...prev,
+              completions_by_date: mergedMap,
+              done_today: mergedToday
+            });
           });
           state.tasks = Array.from(map.values());
         }
@@ -2077,6 +2196,33 @@
       renderFitness();
     }
 
+    document.addEventListener('click', (event) => {
+      const catBtn = event.target.closest('[data-filter-section]');
+      if (catBtn) {
+        filterTasksBySection(catBtn.dataset.filterSection || 'ALL');
+        return;
+      }
+      const trackBtn = event.target.closest('[data-prod-track-index]');
+      if (trackBtn) {
+        const idx = Number(trackBtn.dataset.prodTrackIndex);
+        const track = state.productivityTracks?.[idx];
+        if (track) openProductivitySubmodule(track.name);
+        return;
+      }
+      const moneyCatBtn = event.target.closest('[data-money-cat-index]');
+      if (moneyCatBtn) {
+        const idx = Number(moneyCatBtn.dataset.moneyCatIndex);
+        const cat = state.money?.expenseCategories?.[idx];
+        if (cat !== undefined) deleteMoneyCategory(cat);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        runConsolidatedSyncTick(true);
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       runDailyRolloverIfNeeded();
       const dateInput = document.getElementById('new-task-date');
@@ -2088,16 +2234,7 @@
       if (patInput && state.githubToken) patInput.value = state.githubToken;
       if (intervalSel) intervalSel.value = String(state.syncIntervalMs ?? 15000);
       configureLiveSync();
-      syncFromRemoteJSON(true);
-      if (state.money?.syncUrl) syncMoneyFromRemoteJSON(true);
-      if (state.booksSyncUrl) syncBooksFromRemoteJSON(true);
-      if (state.moviesSyncUrl) syncMoviesFromRemoteJSON(true);
-      setInterval(() => {
-        runDailyRolloverIfNeeded();
-        if (state.money?.syncUrl) syncMoneyFromRemoteJSON(true);
-        if (state.booksSyncUrl) syncBooksFromRemoteJSON(true);
-        if (state.moviesSyncUrl) syncMoviesFromRemoteJSON(true);
-      }, 15000);
+      runConsolidatedSyncTick(true);
       renderAll();
     });
   </script>
