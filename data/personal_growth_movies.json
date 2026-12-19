@@ -2437,6 +2437,12 @@
       "rating": 7
     },
     {
+      "title": "The Others",
+      "type": "Movie",
+      "status": "Watched",
+      "rating": null
+    },
+    {
       "title": "The Social Dilemma",
       "type": "Movie",
       "status": "Watchlist",
@@ -3038,12 +3044,6 @@
     },
     {
       "title": "Children of Liberty",
-      "type": "Movie",
-      "status": "Watchlist",
-      "rating": null
-    },
-    {
-      "title": "The Others",
       "type": "Movie",
       "status": "Watchlist",
       "rating": null
