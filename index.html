@@ -574,7 +574,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-500/25 bg-[#070c18] px-3 py-2 text-xs">
           <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
             <span class="font-bold text-purple-300">📡 Books Bot Live URL:</span>
-            <input id="books-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/USER/REPO/main/books_backup.json"
+            <input id="books-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/Parsafarnia99/Book_Bot/main/personal_growth_books.json"
               class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
             <button onclick="syncBooksFromRemoteJSON()" class="rounded-lg bg-purple-500 px-3 py-1 font-bold text-white hover:bg-purple-400">Save &amp; Sync</button>
           </div>
@@ -644,6 +644,66 @@
 
   <script>
     const STORAGE_KEY = 'parsa_farnia_os_v9';
+    const IDB_NAME = 'parsa_farnia_media_db_v1';
+    const IDB_VERSION = 1;
+    const STORE_PHOTOS = 'photos';
+    const STORE_CATALOGS = 'catalogs';
+
+    let idbPromise = null;
+    const photoCache = new Map();
+
+    function openMediaDB() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_PHOTOS)) {
+            db.createObjectStore(STORE_PHOTOS);
+          }
+          if (!db.objectStoreNames.contains(STORE_CATALOGS)) {
+            db.createObjectStore(STORE_CATALOGS);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+      return idbPromise;
+    }
+
+    async function idbPut(storeName, key, value) {
+      const db = await openMediaDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(value, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+
+    async function idbGet(storeName, key) {
+      const db = await openMediaDB();
+      if (!db) return undefined;
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(undefined);
+      });
+    }
+
+    async function idbDelete(storeName, key) {
+      const db = await openMediaDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
 
     function todayISO() {
       const now = new Date();
@@ -722,7 +782,7 @@
       tasks: [],
       books: [],
       movies: [],
-      fitness: { weight: '', height: '', waist: '', chest: '', outcome: '', photo: '', logs: [] }
+      fitness: { weight: '', height: '', waist: '', chest: '', outcome: '', photo: '', has_photo: false, logs: [] }
     };
 
     let state = loadState();
@@ -771,7 +831,13 @@
           fitness: {
             ...DEFAULT_STATE.fitness,
             ...(parsed.fitness || {}),
-            logs: Array.isArray(parsed.fitness?.logs) ? parsed.fitness.logs : []
+            photo: '',
+            has_photo: Boolean(parsed.fitness?.has_photo || parsed.fitness?.photo),
+            logs: (Array.isArray(parsed.fitness?.logs) ? parsed.fitness.logs : []).map(l => ({
+              ...l,
+              photo: '',
+              has_photo: Boolean(l?.has_photo || l?.photo)
+            }))
           },
           money: {
             ...DEFAULT_STATE.money,
@@ -780,12 +846,16 @@
             fixedCosts: parsed.money?.fixedCosts || [],
             transactions: parsed.money?.transactions || []
           },
+          books: [],
+          movies: [],
           tasks: (Array.isArray(parsed.tasks) ? parsed.tasks : []).map(t => ({
             ...t,
             repeat: normalizeRepeatLabel(t.repeat || t.frequency),
             scheduled_date: t.scheduled_date || todayISO(),
             last_completed_date: t.last_completed_date || '',
             completed_dates: Array.isArray(t.completed_dates) ? t.completed_dates : [],
+            has_photo: Boolean(t.has_photo || t.photo_data),
+            photo_data: '',
             completions_by_date:
               t.completions_by_date && typeof t.completions_by_date === 'object'
                 ? { ...t.completions_by_date }
@@ -797,6 +867,97 @@
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
+    }
+
+    async function hydrateFromIndexedDB() {
+      // Migrate any inline base64 photos from legacy localStorage state into IndexedDB
+      let migrated = false;
+      for (const t of state.tasks || []) {
+        const key = `task:${t.id}`;
+        if (t.photo_data && String(t.photo_data).startsWith('data:')) {
+          await idbPut(STORE_PHOTOS, key, t.photo_data);
+          photoCache.set(key, t.photo_data);
+          t.photo_data = '';
+          t.has_photo = true;
+          migrated = true;
+        } else if (t.has_photo && !photoCache.has(key)) {
+          const dataUrl = await idbGet(STORE_PHOTOS, key);
+          if (dataUrl) photoCache.set(key, dataUrl);
+        }
+      }
+
+      if (state.fitness?.photo && String(state.fitness.photo).startsWith('data:')) {
+        await idbPut(STORE_PHOTOS, 'fitness:latest', state.fitness.photo);
+        photoCache.set('fitness:latest', state.fitness.photo);
+        state.fitness.photo = '';
+        state.fitness.has_photo = true;
+        migrated = true;
+      } else if (state.fitness?.has_photo && !photoCache.has('fitness:latest')) {
+        const latest = await idbGet(STORE_PHOTOS, 'fitness:latest');
+        if (latest) {
+          photoCache.set('fitness:latest', latest);
+          state.fitness.photo = latest;
+        }
+      }
+
+      for (const log of state.fitness?.logs || []) {
+        const key = `fitness:log:${log.date}`;
+        if (log.photo && String(log.photo).startsWith('data:')) {
+          await idbPut(STORE_PHOTOS, key, log.photo);
+          photoCache.set(key, log.photo);
+          log.photo = '';
+          log.has_photo = true;
+          migrated = true;
+        } else if (log.has_photo && !photoCache.has(key)) {
+          const dataUrl = await idbGet(STORE_PHOTOS, key);
+          if (dataUrl) photoCache.set(key, dataUrl);
+        }
+      }
+
+      if (!state.books.length) {
+        const cachedBooks = await idbGet(STORE_CATALOGS, 'books');
+        if (Array.isArray(cachedBooks)) state.books = cachedBooks;
+      }
+      if (!state.movies.length) {
+        const cachedMovies = await idbGet(STORE_CATALOGS, 'movies');
+        if (Array.isArray(cachedMovies)) state.movies = cachedMovies;
+      }
+
+      if (migrated) {
+        saveState(false);
+      }
+    }
+
+    function buildLeanStorageSnapshot() {
+      const leanTasks = (state.tasks || []).map(t => {
+        const { photo_data, ...rest } = t;
+        return { ...rest, has_photo: Boolean(t.has_photo || photo_data) };
+      });
+      const leanLogs = (state.fitness?.logs || []).map(l => {
+        const { photo, ...rest } = l;
+        return { ...rest, has_photo: Boolean(l.has_photo || photo) };
+      });
+      const leanFitness = {
+        ...(state.fitness || {}),
+        photo: '',
+        has_photo: Boolean(state.fitness?.has_photo || state.fitness?.photo),
+        logs: leanLogs
+      };
+      // Keep money transactions lean if huge, while preserving user-created entries
+      const txs = state.money?.transactions || [];
+      const cappedTxs = txs.length > 1500 ? txs.slice(0, 1500) : txs;
+
+      return {
+        ...state,
+        tasks: leanTasks,
+        fitness: leanFitness,
+        books: [],
+        movies: [],
+        money: {
+          ...(state.money || {}),
+          transactions: cappedTxs
+        }
+      };
     }
 
     function runDailyRolloverIfNeeded() {
@@ -873,7 +1034,9 @@
 
     function saveState(pushRemote = false) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLeanStorageSnapshot()));
+        localStorage.removeItem('parsa_farnia_os_v8');
+        localStorage.removeItem('parsa_farnia_os_v7');
       } catch (e) {
         showToast('Browser storage full — export JSON backup.');
       }
@@ -906,6 +1069,7 @@
         let sha = null;
         const getRes = await fetch(`${apiUrl}?ref=${branch}&t=${Date.now()}`, { headers, cache: 'no-store' });
         if (getRes.ok) sha = (await getRes.json()).sha;
+        const lean = buildLeanStorageSnapshot();
         const payload = {
           brand: 'Parsa_Farnia',
           exported_at: new Date().toISOString(),
@@ -913,17 +1077,17 @@
           syncUrl: state.syncUrl || '',
           booksSyncUrl: state.booksSyncUrl || '',
           moviesSyncUrl: state.moviesSyncUrl || '',
-          tasks: state.tasks,
+          tasks: lean.tasks,
           waterToday: Number(state.waterByDate[todayISO()] || 0),
           calendarEntries: state.calendarEntries,
           uniExams: state.uniExams,
           challenges: state.challenges,
           notes: state.notes,
           money: {
-            ...state.money,
+            ...lean.money,
             syncUrl: state.money?.syncUrl || ''
           },
-          fitness: state.fitness
+          fitness: lean.fitness
         };
         const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
         const body = { message: 'Sync from Parsa_Farnia Web OS', content: b64, branch };
@@ -1223,7 +1387,8 @@
         done_month: 0,
         remind_time,
         last_reminded_date: '',
-        photo_data: ''
+        photo_data: '',
+        has_photo: false
       });
       saveState(true);
       document.getElementById('new-task-title').value = '';
@@ -1270,13 +1435,16 @@
       renderAll();
     }
 
-    function deleteTask(id) {
+    async function deleteTask(id) {
       const victim = state.tasks.find(t => t.id === id);
       if (victim) {
         state.deletedTaskKeys.push(`${String(victim.title || '').trim().toLowerCase()}::${String(victim.section || 'General').trim().toLowerCase()}`);
       }
       state.tasks = state.tasks.filter(t => t.id !== id);
       state.focusedTaskIds = state.focusedTaskIds.filter(fid => fid !== id);
+      const key = `task:${id}`;
+      photoCache.delete(key);
+      await idbDelete(STORE_PHOTOS, key);
       saveState(true);
       renderAll();
     }
@@ -1291,9 +1459,15 @@
       if (!file) return;
       const t = state.tasks.find(item => item.id === id);
       if (t) {
-        t.photo_data = await compressImageDataUrl(file, 720, 0.72);
+        const dataUrl = await compressImageDataUrl(file, 720, 0.72);
+        const key = `task:${id}`;
+        photoCache.set(key, dataUrl);
+        await idbPut(STORE_PHOTOS, key, dataUrl);
+        t.has_photo = true;
+        t.photo_data = '';
         saveState(true);
-        showToast('Photo attached to task.');
+        renderTasks();
+        showToast('Photo saved to IndexedDB.');
       }
     }
 
@@ -1303,17 +1477,23 @@
       const doneForDate = getTaskDoneForDate(t, dateISO);
       const pct = Math.min(100, Math.round((doneForDate / targetCount) * 100));
       const repLabel = normalizeRepeatLabel(t.repeat || t.frequency);
+      const photoKey = `task:${t.id}`;
+      const thumbUrl = photoCache.get(photoKey) || '';
       return `
         <div class="rounded-xl border ${isDoneForDate ? 'border-emerald-500/25 bg-[#060a14]' : isFocused ? 'border-sky-400/70 bg-sky-950/20' : 'border-slate-800 bg-[#070c18]'} p-3.5 transition">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-bold ${isDoneForDate ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</span>
-                <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">${escapeHtml(t.section)}</span>
-                <span class="rounded-full bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-[10px] text-purple-300">${escapeHtml(repLabel)}</span>
-                ${t.remind_time ? `<span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-300">⏰ ${escapeHtml(t.remind_time)}</span>` : ''}
+            <div class="flex items-center gap-3">
+              ${thumbUrl ? `<img src="${thumbUrl}" alt="Task photo" class="h-11 w-11 rounded-lg object-cover border border-slate-700 shrink-0" />` : ''}
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold ${isDoneForDate ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</span>
+                  <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">${escapeHtml(t.section)}</span>
+                  <span class="rounded-full bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-[10px] text-purple-300">${escapeHtml(repLabel)}</span>
+                  ${t.remind_time ? `<span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-300">⏰ ${escapeHtml(t.remind_time)}</span>` : ''}
+                  ${t.has_photo ? `<span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-300">📷</span>` : ''}
+                </div>
+                <div class="mt-1 text-xs text-slate-400">${dateISO === todayISO() ? 'Today' : escapeHtml(dateISO)}: <strong class="text-white">${doneForDate}/${targetCount}</strong></div>
               </div>
-              <div class="mt-1 text-xs text-slate-400">${dateISO === todayISO() ? 'Today' : escapeHtml(dateISO)}: <strong class="text-white">${doneForDate}/${targetCount}</strong></div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${isDoneForDate
@@ -1676,17 +1856,6 @@
       renderMoney();
     }
 
-    // Occurrence-aware deduplication so separate same-day identical transactions stay distinct
-    function makeMoneyOccurrenceKey(tx, occCounter) {
-      if (tx.id !== undefined && tx.id !== null && String(tx.id).trim() !== '') {
-        return `id:${String(tx.id)}`;
-      }
-      const base = `${String(tx.title || '').trim().toLowerCase()}::${Number(tx.amount || 0)}::${String(tx.date || '').slice(0, 10)}::${String(tx.type || 'expense').toLowerCase()}`;
-      const n = (occCounter.get(base) || 0) + 1;
-      occCounter.set(base, n);
-      return `occ:${base}::#${n}`;
-    }
-
     function applyImportedMoneyPayload(data, mergeLocal = false) {
       const root = data?.money && typeof data.money === 'object' ? data.money : data;
       const rawTxs = Array.isArray(root?.transactions) ? root.transactions : (Array.isArray(root?.records) ? root.records : null);
@@ -1894,7 +2063,7 @@
       listEl.innerHTML = tasks.map(t => buildTaskCardHTML(t, getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1), dateISO)).join('');
     }
 
-    // --- FITNESS ---
+    // --- FITNESS (IndexedDB photos) ---
     function calculateBMIInfo(w, h) {
       const weight = Number(w), hM = Number(h) / 100;
       if (!weight || !hM) return { bmi: null, label: '—' };
@@ -1906,7 +2075,7 @@
       const badge = document.getElementById('fit-live-bmi-badge');
       if (badge) badge.textContent = info.bmi ? `BMI: ${info.bmi} (${info.label})` : 'BMI: —';
     }
-    function saveFitnessProfile(e) {
+    async function saveFitnessProfile(e) {
       e.preventDefault();
       const date = document.getElementById('fit-date')?.value || todayISO();
       const weight = Number(document.getElementById('fit-weight')?.value) || 0;
@@ -1915,32 +2084,61 @@
       const chest = Number(document.getElementById('fit-chest')?.value) || 0;
       const outcome = document.getElementById('fit-outcome')?.value.trim() || '';
       const bmiInfo = calculateBMIInfo(weight, height);
-      const entry = { id: Date.now(), date, weight, height, waist, chest, bmi: bmiInfo.bmi, outcome, photo: state.fitness.photo || '' };
+      const latestPhoto = photoCache.get('fitness:latest') || '';
+      if (latestPhoto) {
+        await idbPut(STORE_PHOTOS, `fitness:log:${date}`, latestPhoto);
+        photoCache.set(`fitness:log:${date}`, latestPhoto);
+      }
+      const entry = { id: Date.now(), date, weight, height, waist, chest, bmi: bmiInfo.bmi, outcome, photo: '', has_photo: Boolean(latestPhoto) };
       state.fitness.logs = [entry, ...(state.fitness.logs || []).filter(l => l.date !== date)].sort((a, b) => b.date.localeCompare(a.date));
       Object.assign(state.fitness, { weight, height, waist, chest, outcome });
       saveState(true);
       renderFitness();
     }
-    function deleteFitnessLog(id) { state.fitness.logs = (state.fitness.logs || []).filter(l => l.id !== id); saveState(true); renderFitness(); }
+    async function deleteFitnessLog(id) {
+      const victim = (state.fitness.logs || []).find(l => l.id === id);
+      if (victim) {
+        const key = `fitness:log:${victim.date}`;
+        photoCache.delete(key);
+        await idbDelete(STORE_PHOTOS, key);
+      }
+      state.fitness.logs = (state.fitness.logs || []).filter(l => l.id !== id);
+      saveState(true);
+      renderFitness();
+    }
     async function uploadFitnessPhoto(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      state.fitness.photo = await compressImageDataUrl(file, 720, 0.72);
+      const dataUrl = await compressImageDataUrl(file, 720, 0.72);
+      photoCache.set('fitness:latest', dataUrl);
+      await idbPut(STORE_PHOTOS, 'fitness:latest', dataUrl);
+      state.fitness.photo = '';
+      state.fitness.has_photo = true;
       saveState(true);
       renderFitness();
+      showToast('Progress photo saved to IndexedDB.');
     }
     function renderFitness() {
       const f = state.fitness || {};
       const dateInput = document.getElementById('fit-date');
       if (dateInput && !dateInput.value) dateInput.value = todayISO();
-      if (f.photo) document.getElementById('fit-photo-preview').src = f.photo;
+      const latestPhoto = photoCache.get('fitness:latest') || f.photo || '';
+      if (latestPhoto) document.getElementById('fit-photo-preview').src = latestPhoto;
       updateLiveBMIPreview();
       const logs = f.logs || [];
       document.getElementById('fit-history-count').textContent = `${logs.length} check-ins`;
-      document.getElementById('fitness-history-grid').innerHTML = logs.map(l => `<div class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-xs space-y-1"><div class="flex justify-between font-bold text-white"><span>${escapeHtml(l.date)}</span><button type="button" onclick="deleteFitnessLog(${l.id})" class="text-slate-500 hover:text-rose-300">✕</button></div><div class="text-slate-300">${l.weight} kg • BMI ${l.bmi ?? '—'}</div>${l.outcome ? `<div class="text-slate-400">${escapeHtml(l.outcome)}</div>` : ''}</div>`).join('');
+      document.getElementById('fitness-history-grid').innerHTML = logs.map(l => {
+        const logPhoto = photoCache.get(`fitness:log:${l.date}`) || '';
+        return `<div class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-xs space-y-1.5">
+          <div class="flex justify-between font-bold text-white"><span>${escapeHtml(l.date)}</span><button type="button" onclick="deleteFitnessLog(${l.id})" class="text-slate-500 hover:text-rose-300">✕</button></div>
+          ${logPhoto ? `<img src="${logPhoto}" alt="Check-in photo" class="h-28 w-full rounded-lg object-cover border border-slate-800" />` : ''}
+          <div class="text-slate-300">${l.weight} kg • BMI ${l.bmi ?? '—'}</div>
+          ${l.outcome ? `<div class="text-slate-400">${escapeHtml(l.outcome)}</div>` : ''}
+        </div>`;
+      }).join('');
     }
 
-    // --- BOOKS & MOVIES AUTO-SYNC ---
+    // --- BOOKS & MOVIES AUTO-SYNC (IndexedDB catalog cache, not localStorage) ---
     function isBookFinished(b) {
       const s = String(b.status || '').trim().toLowerCase();
       return ['finished', 'read', 'completed', 'done'].includes(s) || Number(b.progress) >= 100;
@@ -1954,6 +2152,7 @@
         status: String(b.status || 'Finished'),
         progress: Number(b.progress ?? (isBookFinished(b) ? 100 : 0))
       }));
+      idbPut(STORE_CATALOGS, 'books', state.books);
       return true;
     }
     function normalizeAndApplyMoviesData(data) {
@@ -1965,6 +2164,7 @@
         status: String(m.status || 'Watched'),
         rating: m.rating ?? ''
       }));
+      idbPut(STORE_CATALOGS, 'movies', state.movies);
       return true;
     }
     async function syncBooksFromRemoteJSON(silent = false) {
@@ -1978,7 +2178,6 @@
         const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) { if (statusEl) statusEl.textContent = `HTTP ${res.status}`; return; }
         if (normalizeAndApplyBooksData(await res.json())) {
-          saveState();
           renderBooks();
           if (statusEl) statusEl.textContent = 'Synced ' + new Date().toLocaleTimeString();
           if (!silent) showToast('Books Bot synced!');
@@ -1996,7 +2195,6 @@
         const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) { if (statusEl) statusEl.textContent = `HTTP ${res.status}`; return; }
         if (normalizeAndApplyMoviesData(await res.json())) {
-          saveState();
           renderMovies();
           if (statusEl) statusEl.textContent = 'Synced ' + new Date().toLocaleTimeString();
           if (!silent) showToast('Movies Bot synced!');
@@ -2025,39 +2223,66 @@
       document.getElementById('movies-count-badge').textContent = `${filtered.length} / ${state.movies.length} titles`;
       document.getElementById('movies-table-body').innerHTML = filtered.map(m => `<tr class="border-b border-slate-800/80"><td class="py-2.5 pr-3 font-semibold text-white">${escapeHtml(m.title)}</td><td class="py-2.5 pr-3 text-slate-300">${escapeHtml(m.type)}</td><td class="py-2.5 pr-3 text-sky-300">${escapeHtml(m.status)}</td><td class="py-2.5 font-extrabold text-amber-300">${escapeHtml(m.rating || '—')}</td></tr>`).join('');
     }
-    function handleExcelUpload(kind, event) {
+    async function handleExcelUpload(kind, event) {
       const file = event.target.files?.[0];
       if (!file || typeof XLSX === 'undefined') return;
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = async e => {
         const wb = XLSX.read(e.target.result, { type: 'array' });
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
         if (kind === 'books') {
           state.books = rows.map(r => ({ title: String(r.Title || r.Book || 'Untitled'), author: String(r.Author || 'Unknown'), status: String(r.Status || 'Finished'), progress: Number(r.Progress ?? 100) }));
-          saveState(); renderBooks();
+          await idbPut(STORE_CATALOGS, 'books', state.books);
+          renderBooks();
         } else {
           state.movies = rows.map(r => ({ title: String(r.Title || r.Movie || 'Untitled'), type: String(r.Type || 'Movie'), status: String(r.Status || 'Watched'), rating: r.Rating ?? '' }));
-          saveState(); renderMovies();
+          await idbPut(STORE_CATALOGS, 'movies', state.movies);
+          renderMovies();
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
     // --- BACKUP & CONSOLIDATED VISIBILITY-AWARE SYNC ---
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    async function exportBackupJSON() {
+      const fullTasks = [];
+      for (const t of state.tasks || []) {
+        const photo = photoCache.get(`task:${t.id}`) ?? (t.has_photo ? await idbGet(STORE_PHOTOS, `task:${t.id}`) : '');
+        fullTasks.push({ ...t, photo_data: photo || '' });
+      }
+      const latestFitPhoto = photoCache.get('fitness:latest') ?? (state.fitness?.has_photo ? await idbGet(STORE_PHOTOS, 'fitness:latest') : '');
+      const fullLogs = [];
+      for (const l of state.fitness?.logs || []) {
+        const photo = photoCache.get(`fitness:log:${l.date}`) ?? (l.has_photo ? await idbGet(STORE_PHOTOS, `fitness:log:${l.date}`) : '');
+        fullLogs.push({ ...l, photo: photo || '' });
+      }
+      const backup = {
+        ...state,
+        tasks: fullTasks,
+        fitness: { ...(state.fitness || {}), photo: latestFitPhoto || '', logs: fullLogs }
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = 'parsa_farnia_backup.json'; a.click();
       URL.revokeObjectURL(url);
     }
+
     function importBackupJSON(event) {
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        try { state = { ...state, ...JSON.parse(String(reader.result)) }; saveState(); renderAll(); showToast('Loaded JSON backup.'); }
-        catch (e) { showToast('Invalid JSON.'); }
+      reader.onload = async () => {
+        try {
+          const incoming = JSON.parse(String(reader.result));
+          state = { ...state, ...incoming };
+          if (Array.isArray(incoming.books)) await idbPut(STORE_CATALOGS, 'books', incoming.books);
+          if (Array.isArray(incoming.movies)) await idbPut(STORE_CATALOGS, 'movies', incoming.movies);
+          await hydrateFromIndexedDB();
+          saveState();
+          renderAll();
+          showToast('Loaded JSON backup.');
+        } catch (e) { showToast('Invalid JSON.'); }
       };
       reader.readAsText(file);
     }
@@ -2127,7 +2352,7 @@
               const mergedMap = rt.completions_by_date && typeof rt.completions_by_date === 'object'
                 ? { ...rt.completions_by_date }
                 : (Number(rt.done_today) > 0 ? { [todayISO()]: Number(rt.done_today) } : {});
-              map.set(k, { ...rt, id: rt.id || Date.now() + Math.random(), completions_by_date: mergedMap });
+              map.set(k, { ...rt, photo_data: '', id: rt.id || Date.now() + Math.random(), completions_by_date: mergedMap });
               return;
             }
             const mergedMap = {
@@ -2149,6 +2374,7 @@
             map.set(k, {
               ...rt,
               ...prev,
+              photo_data: '',
               completions_by_date: mergedMap,
               done_today: mergedToday
             });
@@ -2168,7 +2394,7 @@
         if (data.money) applyImportedMoneyPayload(data.money, true);
         if (data.fitness?.logs) {
           const dates = new Set((state.fitness.logs || []).map(l => l.date));
-          data.fitness.logs.forEach(l => { if (l?.date && !dates.has(l.date)) state.fitness.logs.push(l); });
+          data.fitness.logs.forEach(l => { if (l?.date && !dates.has(l.date)) state.fitness.logs.push({ ...l, photo: '' }); });
           state.fitness.logs.sort((a, b) => b.date.localeCompare(a.date));
         }
 
@@ -2223,8 +2449,9 @@
       }
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       runDailyRolloverIfNeeded();
+      await hydrateFromIndexedDB();
       const dateInput = document.getElementById('new-task-date');
       if (dateInput) dateInput.value = todayISO();
       const urlInput = document.getElementById('sync-url-input');
