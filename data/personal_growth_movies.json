@@ -157,12 +157,6 @@
       "rating": 7
     },
     {
-      "title": "The Others",
-      "type": "Movie",
-      "status": "Watched",
-      "rating": 9
-    },
-    {
       "title": "Kiss Kiss Bang Bang",
       "type": "Movie",
       "status": "Watched",
@@ -3044,6 +3038,12 @@
     },
     {
       "title": "Children of Liberty",
+      "type": "Movie",
+      "status": "Watchlist",
+      "rating": null
+    },
+    {
+      "title": "The Others",
       "type": "Movie",
       "status": "Watchlist",
       "rating": null
