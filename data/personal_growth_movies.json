@@ -2437,6 +2437,12 @@
       "rating": 6
     },
     {
+      "title": "Shooter",
+      "type": "Movie",
+      "status": "Watched",
+      "rating": null
+    },
+    {
       "title": "The Social Dilemma",
       "type": "Movie",
       "status": "Watchlist",
@@ -2852,12 +2858,6 @@
     },
     {
       "title": "The Machinist",
-      "type": "Movie",
-      "status": "Watchlist",
-      "rating": null
-    },
-    {
-      "title": "Shooter",
       "type": "Movie",
       "status": "Watchlist",
       "rating": null
