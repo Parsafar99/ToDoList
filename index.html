@@ -47,6 +47,12 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="notif-perm-btn" onclick="requestNotificationPermission()" class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-300 hover:bg-amber-500/25">
+          🔔 Alerts: Off
+        </button>
+        <button id="notif-sound-btn" onclick="toggleNotificationSound()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-sky-500/50 hover:text-white">
+          🔊 Sound: On
+        </button>
         <button onclick="exportBackupJSON()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-sky-500/50 hover:text-white">
           💾 Export JSON
         </button>
@@ -97,36 +103,16 @@
 
     <!-- Navigation Tabs -->
     <nav class="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2.5">
-      <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        📊 Overview
-      </button>
-      <button data-tab="upcoming" onclick="switchTab('upcoming')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        📅 Upcoming
-      </button>
-      <button data-tab="notebook" onclick="switchTab('notebook')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        📓 Journal / Notebook
-      </button>
-      <button data-tab="money" onclick="switchTab('money')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        💰 Money & Bot
-      </button>
-      <button data-tab="challenges" onclick="switchTab('challenges')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        🔥 30-Day Challenges
-      </button>
-      <button data-tab="university" onclick="switchTab('university')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        🎓 University
-      </button>
-      <button data-tab="productivity" onclick="switchTab('productivity')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        ⚡ Productivity
-      </button>
-      <button data-tab="fitness" onclick="switchTab('fitness')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        💪 Fitness
-      </button>
-      <button data-tab="books" onclick="switchTab('books')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        📚 Books
-      </button>
-      <button data-tab="movies" onclick="switchTab('movies')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
-        🎬 Movies
-      </button>
+      <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">📊 Overview</button>
+      <button data-tab="upcoming" onclick="switchTab('upcoming')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">📅 Upcoming</button>
+      <button data-tab="notebook" onclick="switchTab('notebook')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">📓 Journal / Notebook</button>
+      <button data-tab="money" onclick="switchTab('money')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">💰 Money & Bot</button>
+      <button data-tab="challenges" onclick="switchTab('challenges')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">🔥 30-Day Challenges</button>
+      <button data-tab="university" onclick="switchTab('university')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">🎓 University</button>
+      <button data-tab="productivity" onclick="switchTab('productivity')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">⚡ Productivity</button>
+      <button data-tab="fitness" onclick="switchTab('fitness')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">💪 Fitness</button>
+      <button data-tab="books" onclick="switchTab('books')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">📚 Books</button>
+      <button data-tab="movies" onclick="switchTab('movies')" class="tab-btn bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">🎬 Movies</button>
     </nav>
   </header>
 
@@ -208,9 +194,7 @@
 
       <div id="focus-banner" class="hidden rounded-2xl border border-sky-400/50 bg-gradient-to-r from-sky-950/60 via-indigo-950/50 to-slate-900 p-4 shadow-lg">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span class="rounded-full bg-sky-400/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
-            🎯 Priority Focus Targets
-          </span>
+          <span class="rounded-full bg-sky-400/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">🎯 Priority Focus Targets</span>
           <button onclick="clearAllFocus()" class="text-[11px] font-semibold text-slate-400 hover:text-white">Clear Focus Stars</button>
         </div>
         <div id="focus-banner-list" class="flex flex-wrap gap-2"></div>
@@ -242,13 +226,10 @@
             <option value="Every year">Every year</option>
             <option value="Custom...">Custom...</option>
           </select>
-          <input id="new-task-date" type="date" title="Scheduled date"
-            class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-slate-200" />
-          <input id="new-task-remind" type="time" value="11:00" title="Reminder time"
-            class="sm:col-span-1 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-2 text-xs text-amber-300" />
+          <input id="new-task-date" type="date" title="Scheduled date" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-slate-200" />
+          <input id="new-task-remind" type="time" value="11:00" title="Reminder time" class="sm:col-span-1 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-2 text-xs text-amber-300" />
           <div class="sm:col-span-2 flex gap-1.5">
-            <input id="new-task-target" type="number" min="1" max="50" value="1" title="Steps per day"
-              class="w-14 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-2 text-center text-xs text-white" />
+            <input id="new-task-target" type="number" min="1" max="50" value="1" title="Steps per day" class="w-14 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-2 text-center text-xs text-white" />
             <button type="submit" class="flex-1 rounded-xl bg-sky-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">+ Add</button>
           </div>
           <div id="custom-repeat-row" class="hidden sm:col-span-12 flex flex-wrap items-center gap-2 pt-1 text-xs">
@@ -280,8 +261,7 @@
         <div class="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-4 self-start">
           <h3 class="text-sm font-extrabold text-white">🎂 Add Birthday or Important Event</h3>
           <form onsubmit="handleAddCalendarEntry(event)" class="space-y-3">
-            <input id="cal-entry-title" type="text" required placeholder="Title (e.g. Mom's Birthday, Visa Appointment)"
-              class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+            <input id="cal-entry-title" type="text" required placeholder="Title (e.g. Mom's Birthday, Visa Appointment)" class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
             <div class="grid grid-cols-2 gap-2">
               <input id="cal-entry-date" type="date" required class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
               <select id="cal-entry-kind" class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-slate-200">
@@ -290,11 +270,8 @@
                 <option value="Exam / Deadline">🎓 Exam / Deadline</option>
               </select>
             </div>
-            <textarea id="cal-entry-note" rows="2" placeholder="Notes, gift ideas, or reminders..."
-              class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white"></textarea>
-            <button type="submit" class="w-full rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">
-              Save Event
-            </button>
+            <textarea id="cal-entry-note" rows="2" placeholder="Notes, gift ideas, or reminders..." class="w-full rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white"></textarea>
+            <button type="submit" class="w-full rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">Save Event</button>
           </form>
           <div id="calendar-entries-list" class="space-y-2 pt-2 border-t border-slate-800"></div>
         </div>
@@ -307,8 +284,7 @@
                 <button onclick="shiftCalendar(-1)" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700">&lt;</button>
                 <button onclick="jumpCalendarToToday()" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-sky-300 hover:bg-slate-700">Today</button>
                 <button onclick="shiftCalendar(1)" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700">&gt;</button>
-                <input id="calendar-jump-date" type="date" onchange="openSpecificDate(this.value)"
-                  class="rounded-lg border border-slate-700 bg-[#060b16] px-2 py-1 text-xs text-white" />
+                <input id="calendar-jump-date" type="date" onchange="openSpecificDate(this.value)" class="rounded-lg border border-slate-700 bg-[#060b16] px-2 py-1 text-xs text-white" />
                 <div class="flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
                   <button id="cal-btn-day" onclick="setCalendarView('day')" class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white">Day</button>
                   <button id="cal-btn-week" onclick="setCalendarView('week')" class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white">Week</button>
@@ -326,12 +302,9 @@
                 <h4 id="selected-date-title" class="text-sm font-extrabold text-white">Selected Day Tasks</h4>
                 <p class="text-[11px] text-slate-400">Click any date above to inspect its exact tasks &amp; events</p>
               </div>
-              <button onclick="openSelectedDateInOverview()" class="rounded-lg bg-sky-500/20 border border-sky-500/40 px-3 py-1 text-xs font-semibold text-sky-300 hover:bg-sky-500/30">
-                Open in Overview
-              </button>
+              <button onclick="openSelectedDateInOverview()" class="rounded-lg bg-sky-500/20 border border-sky-500/40 px-3 py-1 text-xs font-semibold text-sky-300 hover:bg-sky-500/30">Open in Overview</button>
             </div>
             <div id="selected-date-tasks" class="divide-y divide-slate-800/80"></div>
-
             <div class="pt-3 border-t border-slate-800 space-y-2">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">📌 Upcoming Feed (Next 14 Days)</h4>
               <div id="upcoming-feed-list" class="divide-y divide-slate-800/80"></div>
@@ -351,11 +324,9 @@
           </div>
           <div id="notebook-pages-list" class="space-y-2"></div>
         </div>
-
         <div class="lg:col-span-8 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <input id="note-editor-title" oninput="updateCurrentNote()" type="text" placeholder="Note title..."
-              class="flex-1 min-w-[200px] rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-sm font-bold text-white" />
+            <input id="note-editor-title" oninput="updateCurrentNote()" type="text" placeholder="Note title..." class="flex-1 min-w-[200px] rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-sm font-bold text-white" />
             <select id="note-editor-tag" onchange="updateCurrentNote()" class="rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-sky-300">
               <option value="Daily Reflection">Daily Reflection</option>
               <option value="Content Ideas">Content Ideas</option>
@@ -364,13 +335,12 @@
             </select>
             <button onclick="deleteCurrentNotePage()" class="rounded-xl border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/50">Delete</button>
           </div>
-          <textarea id="note-editor-body" oninput="updateCurrentNote()" rows="14" placeholder="Write your journal, ideas, or reflections..."
-            class="w-full rounded-xl border border-slate-800 bg-[#060b16] p-4 text-xs leading-relaxed text-slate-200 focus:border-sky-500 focus:outline-none"></textarea>
+          <textarea id="note-editor-body" oninput="updateCurrentNote()" rows="14" placeholder="Write your journal, ideas, or reflections..." class="w-full rounded-xl border border-slate-800 bg-[#060b16] p-4 text-xs leading-relaxed text-slate-200 focus:border-sky-500 focus:outline-none"></textarea>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: MONEY & TELEGRAM MONEY BOT -->
+    <!-- TAB 4: MONEY -->
     <section id="tab-money" class="tab-panel hidden space-y-6">
       <div class="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-[#0b1222] to-slate-900 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
@@ -392,17 +362,14 @@
             </label>
           </div>
         </div>
-
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-[#070c18] px-3 py-2 text-xs">
           <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
             <span class="font-bold text-emerald-300">📡 Finance Bot Live URL:</span>
-            <input id="money-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/money_bot_backup.json"
-              class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
+            <input id="money-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/money_bot_backup.json" class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
             <button onclick="syncMoneyFromRemoteJSON()" class="rounded-lg bg-emerald-500 px-3 py-1 font-bold text-slate-950 hover:bg-emerald-400">Save &amp; Sync</button>
           </div>
           <span id="money-sync-status" class="text-[11px] text-slate-400">Auto-polls when tab is active</span>
         </div>
-
         <div class="h-3 w-full overflow-hidden rounded-full bg-slate-800 flex" id="money-stacked-bar"></div>
         <div class="flex flex-wrap gap-4 text-xs text-slate-300" id="money-category-legend"></div>
       </div>
@@ -439,7 +406,6 @@
             </div>
             <button type="submit" class="w-full rounded-xl bg-emerald-500 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">Record Entry</button>
           </form>
-
           <div class="pt-3 border-t border-slate-800 space-y-2">
             <div class="text-xs font-bold text-slate-300">🏷 Expense Categories (Add / Delete)</div>
             <form onsubmit="handleAddMoneyCategory(event)" class="flex gap-1.5">
@@ -461,9 +427,10 @@
     <section id="tab-challenges" class="tab-panel hidden space-y-6">
       <form onsubmit="handleAddChallenge(event)" class="grid gap-2 sm:grid-cols-12 rounded-2xl border border-slate-800 bg-[#0b1222] p-4">
         <input id="chal-icon" type="text" maxlength="4" value="🧊" class="sm:col-span-1 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-2 text-center text-sm text-white" />
-        <input id="chal-title" type="text" required placeholder="Challenge name (e.g. 30 Days Cold Shower, No Sugar)" class="sm:col-span-7 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-        <input id="chal-days" type="number" min="7" max="365" value="30" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
-        <button type="submit" class="sm:col-span-2 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">+ Start Challenge</button>
+        <input id="chal-title" type="text" required placeholder="Challenge name (e.g. 30 Days Cold Shower, No Sugar)" class="sm:col-span-6 rounded-xl border border-slate-800 bg-[#060b16] px-3 py-2 text-xs text-white" />
+        <input id="chal-start-date" type="date" title="Challenge start date" class="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060b16] px-2.5 py-2 text-xs text-white" />
+        <input id="chal-days" type="number" min="7" max="365" value="30" class="sm:col-span-1 rounded-xl border border-slate-800 bg-[#060b16] px-2 py-2 text-center text-xs text-white" />
+        <button type="submit" class="sm:col-span-2 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">+ Start</button>
       </form>
       <div id="challenges-grid" class="grid gap-4 md:grid-cols-2"></div>
     </section>
@@ -534,13 +501,11 @@
             </label>
           </div>
         </form>
-
         <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
           <h3 class="text-sm font-extrabold text-white">🖼️ Latest Progress Photo</h3>
           <img id="fit-photo-preview" src="https://placehold.co/600x360/070c18/10b981?text=Upload+Fitness+Progress+Photo" alt="Fitness progress" class="h-48 w-full rounded-xl object-cover border border-slate-800" />
         </div>
       </div>
-
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold text-white">📈 Body Composition, BMI &amp; Photo Progress History</h3>
@@ -548,7 +513,6 @@
         </div>
         <div id="fitness-history-grid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
       </div>
-
       <div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
         <h3 class="text-sm font-extrabold text-white">💪 Fitness &amp; Workout Tasks</h3>
         <div id="fitness-tasks-list" class="space-y-2.5"></div>
@@ -574,8 +538,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-500/25 bg-[#070c18] px-3 py-2 text-xs">
           <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
             <span class="font-bold text-purple-300">📡 Books Bot Live URL:</span>
-            <input id="books-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/Parsafarnia99/Book_Bot/main/personal_growth_books.json"
-              class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
+            <input id="books-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/Parsafarnia99/Book_Bot/main/personal_growth_books.json" class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
             <button onclick="syncBooksFromRemoteJSON()" class="rounded-lg bg-purple-500 px-3 py-1 font-bold text-white hover:bg-purple-400">Save &amp; Sync</button>
           </div>
           <span id="books-sync-status" class="text-[11px] text-slate-400">Auto-polls when tab is active</span>
@@ -616,8 +579,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-[#070c18] px-3 py-2 text-xs">
           <div class="flex flex-1 flex-wrap items-center gap-2 min-w-[240px]">
             <span class="font-bold text-amber-300">📡 Movies Bot Live URL:</span>
-            <input id="movies-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/USER/REPO/main/movies_backup.json"
-              class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
+            <input id="movies-sync-url-input" type="url" placeholder="https://raw.githubusercontent.com/USER/REPO/main/movies_backup.json" class="flex-1 min-w-[200px] rounded-lg border border-slate-800 bg-[#060b16] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
             <button onclick="syncMoviesFromRemoteJSON()" class="rounded-lg bg-amber-500 px-3 py-1 font-bold text-slate-950 hover:bg-amber-400">Save &amp; Sync</button>
           </div>
           <span id="movies-sync-status" class="text-[11px] text-slate-400">Auto-polls when tab is active</span>
@@ -644,6 +606,7 @@
 
   <script>
     const STORAGE_KEY = 'parsa_farnia_os_v9';
+    const NOTIF_LOG_KEY = 'parsa_farnia_notified_v1';
     const IDB_NAME = 'parsa_farnia_media_db_v1';
     const IDB_VERSION = 1;
     const STORE_PHOTOS = 'photos';
@@ -659,12 +622,8 @@
         const req = indexedDB.open(IDB_NAME, IDB_VERSION);
         req.onupgradeneeded = (event) => {
           const db = event.target.result;
-          if (!db.objectStoreNames.contains(STORE_PHOTOS)) {
-            db.createObjectStore(STORE_PHOTOS);
-          }
-          if (!db.objectStoreNames.contains(STORE_CATALOGS)) {
-            db.createObjectStore(STORE_CATALOGS);
-          }
+          if (!db.objectStoreNames.contains(STORE_PHOTOS)) db.createObjectStore(STORE_PHOTOS);
+          if (!db.objectStoreNames.contains(STORE_CATALOGS)) db.createObjectStore(STORE_CATALOGS);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
@@ -738,12 +697,106 @@
       return s || 'Every day';
     }
 
+    // --- TASK 1: BROWSER NOTIFICATIONS (CLIENT-SIDE, DEDUPLICATED, NO SECRETS) ---
+    function playNotificationChime() {
+      if (!state.notificationSound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 740;
+        gain.gain.value = 0.05;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+      } catch (e) {}
+    }
+
+    function updateNotificationButtons() {
+      const permBtn = document.getElementById('notif-perm-btn');
+      const soundBtn = document.getElementById('notif-sound-btn');
+      if (permBtn) {
+        if (!('Notification' in window)) {
+          permBtn.textContent = '🔔 Unsupported';
+        } else if (Notification.permission === 'granted') {
+          permBtn.textContent = '🔔 Alerts: On';
+          permBtn.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-300';
+        } else if (Notification.permission === 'denied') {
+          permBtn.textContent = '🔕 Blocked';
+        } else {
+          permBtn.textContent = '🔔 Enable Alerts';
+        }
+      }
+      if (soundBtn) soundBtn.textContent = state.notificationSound ? '🔊 Sound: On' : '🔇 Sound: Off';
+    }
+
+    async function requestNotificationPermission() {
+      if (!('Notification' in window)) return showToast('Browser notifications are not supported here.');
+      const perm = await Notification.requestPermission();
+      updateNotificationButtons();
+      showToast(perm === 'granted' ? 'Browser notifications enabled.' : `Permission: ${perm}`);
+    }
+
+    function toggleNotificationSound() {
+      state.notificationSound = !state.notificationSound;
+      saveState();
+      updateNotificationButtons();
+    }
+
+    function triggerDeduplicatedNotification(dedupKey, title, body) {
+      try {
+        const log = JSON.parse(localStorage.getItem(NOTIF_LOG_KEY) || '{}');
+        if (log[dedupKey]) return;
+        const today = todayISO();
+        const pruned = {};
+        Object.entries(log).forEach(([k, v]) => { if (k.startsWith(today)) pruned[k] = v; });
+        pruned[dedupKey] = Date.now();
+        localStorage.setItem(NOTIF_LOG_KEY, JSON.stringify(pruned));
+      } catch (e) {}
+
+      playNotificationChime();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body, tag: dedupKey, renotify: false });
+        } catch (e) {}
+      }
+    }
+
+    function checkDueTaskAndEventNotifications() {
+      const now = new Date();
+      const today = todayISO();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      (state.tasks || []).forEach(t => {
+        if (!t.remind_time || t.remind_time !== hhmm) return;
+        if (!isTaskDueOnDate(t, today)) return;
+        const done = getTaskDoneForDate(t, today);
+        const target = Math.max(1, Number(t.target_count) || 1);
+        if (done >= target) return;
+        triggerDeduplicatedNotification(`${today}:task:${t.id}:${hhmm}`, `Task Reminder: ${t.title}`, `${done}/${target} completed today.`);
+      });
+
+      const tmr = addDaysISO(today, 1);
+      (state.calendarEntries || []).forEach(entry => {
+        const md = (entry.date || '').slice(5, 10);
+        const isTomorrow = (entry.kind === 'Birthday' && md === tmr.slice(5, 10)) || entry.date === tmr;
+        if (isTomorrow) {
+          triggerDeduplicatedNotification(`${today}:bday:${entry.id}`, `Tomorrow: ${entry.title}`, entry.kind || 'Important Date');
+        }
+      });
+    }
+
     const DEFAULT_STATE = {
       lastActiveDate: todayISO(),
       selectedOverviewDate: todayISO(),
       selectedCalendarDate: todayISO(),
       focusedTaskIds: [],
       filterSection: 'ALL',
+      notificationSound: true,
       customCategories: ['University', 'Productivity', 'Fitness', 'Self-Care', 'Groceries', 'Books', 'Movies'],
       productivityTracks: [
         { name: 'AI Platforms & Bots', icon: '🤖', desc: 'Telegram bots, LLM agents & automation' },
@@ -798,21 +851,12 @@
 
     function setTaskDoneForDate(task, dateISO, count) {
       const safeCount = Math.max(0, Number(count) || 0);
-      if (!task.completions_by_date || typeof task.completions_by_date !== 'object') {
-        task.completions_by_date = {};
-      }
+      if (!task.completions_by_date || typeof task.completions_by_date !== 'object') task.completions_by_date = {};
       task.completions_by_date[dateISO] = safeCount;
-
       const target = Math.max(1, Number(task.target_count) || 1);
-      const completedDates = Object.entries(task.completions_by_date)
-        .filter(([, c]) => Number(c) >= target)
-        .map(([d]) => d)
-        .sort();
+      const completedDates = Object.entries(task.completions_by_date).filter(([, c]) => Number(c) >= target).map(([d]) => d).sort();
       task.last_completed_date = completedDates[completedDates.length - 1] || '';
-
-      if (dateISO === todayISO()) {
-        task.done_today = safeCount;
-      }
+      if (dateISO === todayISO()) task.done_today = safeCount;
     }
 
     function loadState() {
@@ -833,11 +877,7 @@
             ...(parsed.fitness || {}),
             photo: '',
             has_photo: Boolean(parsed.fitness?.has_photo || parsed.fitness?.photo),
-            logs: (Array.isArray(parsed.fitness?.logs) ? parsed.fitness.logs : []).map(l => ({
-              ...l,
-              photo: '',
-              has_photo: Boolean(l?.has_photo || l?.photo)
-            }))
+            logs: (Array.isArray(parsed.fitness?.logs) ? parsed.fitness.logs : []).map(l => ({ ...l, photo: '', has_photo: Boolean(l?.has_photo || l?.photo) }))
           },
           money: {
             ...DEFAULT_STATE.money,
@@ -856,10 +896,7 @@
             completed_dates: Array.isArray(t.completed_dates) ? t.completed_dates : [],
             has_photo: Boolean(t.has_photo || t.photo_data),
             photo_data: '',
-            completions_by_date:
-              t.completions_by_date && typeof t.completions_by_date === 'object'
-                ? { ...t.completions_by_date }
-                : (Number(t.done_today) > 0 ? { [todayISO()]: Number(t.done_today) } : {})
+            completions_by_date: t.completions_by_date && typeof t.completions_by_date === 'object' ? { ...t.completions_by_date } : (Number(t.done_today) > 0 ? { [todayISO()]: Number(t.done_today) } : {})
           }))
         };
         if (!Array.isArray(merged.focusedTaskIds)) merged.focusedTaskIds = [];
@@ -870,22 +907,7 @@
     }
 
     async function hydrateFromIndexedDB() {
-      // Migrate any inline base64 photos from legacy localStorage state into IndexedDB
       let migrated = false;
-      for (const t of state.tasks || []) {
-        const key = `task:${t.id}`;
-        if (t.photo_data && String(t.photo_data).startsWith('data:')) {
-          await idbPut(STORE_PHOTOS, key, t.photo_data);
-          photoCache.set(key, t.photo_data);
-          t.photo_data = '';
-          t.has_photo = true;
-          migrated = true;
-        } else if (t.has_photo && !photoCache.has(key)) {
-          const dataUrl = await idbGet(STORE_PHOTOS, key);
-          if (dataUrl) photoCache.set(key, dataUrl);
-        }
-      }
-
       if (state.fitness?.photo && String(state.fitness.photo).startsWith('data:')) {
         await idbPut(STORE_PHOTOS, 'fitness:latest', state.fitness.photo);
         photoCache.set('fitness:latest', state.fitness.photo);
@@ -894,12 +916,8 @@
         migrated = true;
       } else if (state.fitness?.has_photo && !photoCache.has('fitness:latest')) {
         const latest = await idbGet(STORE_PHOTOS, 'fitness:latest');
-        if (latest) {
-          photoCache.set('fitness:latest', latest);
-          state.fitness.photo = latest;
-        }
+        if (latest) { photoCache.set('fitness:latest', latest); state.fitness.photo = latest; }
       }
-
       for (const log of state.fitness?.logs || []) {
         const key = `fitness:log:${log.date}`;
         if (log.photo && String(log.photo).startsWith('data:')) {
@@ -913,7 +931,6 @@
           if (dataUrl) photoCache.set(key, dataUrl);
         }
       }
-
       if (!state.books.length) {
         const cachedBooks = await idbGet(STORE_CATALOGS, 'books');
         if (Array.isArray(cachedBooks)) state.books = cachedBooks;
@@ -922,10 +939,7 @@
         const cachedMovies = await idbGet(STORE_CATALOGS, 'movies');
         if (Array.isArray(cachedMovies)) state.movies = cachedMovies;
       }
-
-      if (migrated) {
-        saveState(false);
-      }
+      if (migrated) saveState(false);
     }
 
     function buildLeanStorageSnapshot() {
@@ -937,26 +951,14 @@
         const { photo, ...rest } = l;
         return { ...rest, has_photo: Boolean(l.has_photo || photo) };
       });
-      const leanFitness = {
-        ...(state.fitness || {}),
-        photo: '',
-        has_photo: Boolean(state.fitness?.has_photo || state.fitness?.photo),
-        logs: leanLogs
-      };
-      // Keep money transactions lean if huge, while preserving user-created entries
       const txs = state.money?.transactions || [];
-      const cappedTxs = txs.length > 1500 ? txs.slice(0, 1500) : txs;
-
       return {
         ...state,
         tasks: leanTasks,
-        fitness: leanFitness,
+        fitness: { ...(state.fitness || {}), photo: '', has_photo: Boolean(state.fitness?.has_photo || state.fitness?.photo), logs: leanLogs },
         books: [],
         movies: [],
-        money: {
-          ...(state.money || {}),
-          transactions: cappedTxs
-        }
+        money: { ...(state.money || {}), transactions: txs.length > 1500 ? txs.slice(0, 1500) : txs }
       };
     }
 
@@ -964,41 +966,27 @@
       const today = todayISO();
       if (state.lastActiveDate === today) return false;
       state.tasks.forEach(t => {
-        if (!t.completions_by_date || typeof t.completions_by_date !== 'object') {
-          t.completions_by_date = {};
-        }
+        if (!t.completions_by_date || typeof t.completions_by_date !== 'object') t.completions_by_date = {};
         t.done_today = Number(t.completions_by_date[today] || 0);
       });
       state.lastActiveDate = today;
       return true;
     }
 
-    // Pure schedule check per date (no global last_completed_date gating)
     function isTaskDueOnDate(t, dateISO) {
       const rep = normalizeRepeatLabel(t.repeat || t.frequency);
       const startISO = t.scheduled_date || todayISO();
       if (rep === 'Does not repeat') return startISO === dateISO;
       if (rep === 'Every day') return dateISO >= startISO;
-      if (rep === 'Every week' || rep === 'Weekly') {
-        return dateISO >= startISO && (daysBetweenISO(startISO, dateISO) % 7 === 0);
-      }
-      if (rep === 'Every month' || rep === 'Monthly') {
-        return dateISO >= startISO && startISO.slice(8, 10) === dateISO.slice(8, 10);
-      }
-      if (rep === 'Every year') {
-        return dateISO >= startISO && startISO.slice(5, 10) === dateISO.slice(5, 10);
-      }
+      if (rep === 'Every week' || rep === 'Weekly') return dateISO >= startISO && (daysBetweenISO(startISO, dateISO) % 7 === 0);
+      if (rep === 'Every month' || rep === 'Monthly') return dateISO >= startISO && startISO.slice(8, 10) === dateISO.slice(8, 10);
+      if (rep === 'Every year') return dateISO >= startISO && startISO.slice(5, 10) === dateISO.slice(5, 10);
       if (rep.startsWith('Custom:')) {
         const parts = rep.split(':');
         const n = Math.max(1, Number(parts[1]) || 1);
         const unit = parts[2] || 'day';
-        if (unit === 'day') {
-          return dateISO >= startISO && (daysBetweenISO(startISO, dateISO) % n === 0);
-        }
-        if (unit === 'week') {
-          const span = n * 7;
-          return dateISO >= startISO && (daysBetweenISO(startISO, dateISO) % span === 0);
-        }
+        if (unit === 'day') return dateISO >= startISO && (daysBetweenISO(startISO, dateISO) % n === 0);
+        if (unit === 'week') return dateISO >= startISO && (daysBetweenISO(startISO, dateISO) % (n * 7) === 0);
         if (unit === 'month') {
           const sD = new Date(startISO + 'T12:00:00');
           const cD = new Date(dateISO + 'T12:00:00');
@@ -1020,10 +1008,8 @@
             canvas.width = Math.round((img.width || maxWidth) * scale);
             canvas.height = Math.round((img.height || maxWidth) * scale);
             const ctx = canvas.getContext('2d');
-            if (ctx) {
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            } else resolve(String(reader.result));
+            if (ctx) { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL('image/jpeg', quality)); }
+            else resolve(String(reader.result));
           };
           img.onerror = () => resolve(String(reader.result));
           img.src = String(reader.result);
@@ -1037,17 +1023,12 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLeanStorageSnapshot()));
         localStorage.removeItem('parsa_farnia_os_v8');
         localStorage.removeItem('parsa_farnia_os_v7');
-      } catch (e) {
-        showToast('Browser storage full — export JSON backup.');
-      }
-      if (pushRemote && state.githubToken && state.syncUrl) {
-        pushStateToGithubJSON(true);
-      }
+      } catch (e) { showToast('Browser storage full — export JSON backup.'); }
+      if (pushRemote && state.githubToken && state.syncUrl) pushStateToGithubJSON(true);
     }
 
     function saveGithubToken() {
-      const el = document.getElementById('github-pat-input');
-      state.githubToken = (el?.value || '').trim();
+      state.githubToken = (document.getElementById('github-pat-input')?.value || '').trim();
       saveState();
       showToast(state.githubToken ? '2-way GitHub push enabled!' : '2-way push token cleared.');
     }
@@ -1060,11 +1041,7 @@
       if (!m) return;
       const [, owner, repo, branch, filePath] = m;
       const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      };
+      const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
       try {
         let sha = null;
         const getRes = await fetch(`${apiUrl}?ref=${branch}&t=${Date.now()}`, { headers, cache: 'no-store' });
@@ -1083,10 +1060,7 @@
           uniExams: state.uniExams,
           challenges: state.challenges,
           notes: state.notes,
-          money: {
-            ...lean.money,
-            syncUrl: state.money?.syncUrl || ''
-          },
+          money: { ...lean.money, syncUrl: state.money?.syncUrl || '' },
           fitness: lean.fitness
         };
         const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
@@ -1094,9 +1068,7 @@
         if (sha) body.sha = sha;
         const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
         if (putRes.ok && !silent) showToast('Pushed changes to GitHub JSON!');
-      } catch (e) {
-        if (!silent) showToast('Could not push to GitHub.');
-      }
+      } catch (e) { if (!silent) showToast('Could not push to GitHub.'); }
     }
 
     function showToast(msg) {
@@ -1109,24 +1081,13 @@
     }
 
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach(el => {
-        el.classList.add('hidden');
-        el.classList.remove('panel-enter');
-      });
+      document.querySelectorAll('.tab-panel').forEach(el => { el.classList.add('hidden'); el.classList.remove('panel-enter'); });
       const target = document.getElementById('tab-' + tabName);
-      if (target) {
-        target.classList.remove('hidden');
-        void target.offsetWidth;
-        target.classList.add('panel-enter');
-      }
+      if (target) { target.classList.remove('hidden'); void target.offsetWidth; target.classList.add('panel-enter'); }
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
@@ -1136,9 +1097,7 @@
       renderAll();
     }
 
-    function toggleHostingDrawer() {
-      document.getElementById('hosting-drawer')?.classList.toggle('hidden');
-    }
+    function toggleHostingDrawer() { document.getElementById('hosting-drawer')?.classList.toggle('hidden'); }
 
     function cleanRemoteJsonUrl(rawUrl) {
       let url = String(rawUrl || '').trim();
@@ -1149,7 +1108,7 @@
       return url;
     }
 
-    // --- CUSTOM CATEGORIES (delegated, quote-safe) ---
+    // --- CUSTOM CATEGORIES ---
     function handleAddCustomCategory(event) {
       event.preventDefault();
       const input = document.getElementById('new-custom-cat-input');
@@ -1168,13 +1127,11 @@
       const pillsEl = document.getElementById('overview-category-pills');
       const selectEl = document.getElementById('new-task-section');
       const cats = state.customCategories || DEFAULT_STATE.customCategories;
-
       if (pillsEl) {
         const allBtn = `<button type="button" data-filter-section="ALL" class="rounded-lg px-2.5 py-1 ${state.filterSection === 'ALL' ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">All</button>`;
         const catBtns = cats.map(c => `<button type="button" data-filter-section="${escapeHtml(c)}" class="rounded-lg px-2.5 py-1 ${state.filterSection === c ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${escapeHtml(c)}</button>`).join('');
         pillsEl.innerHTML = allBtn + catBtns;
       }
-
       if (selectEl) {
         const prev = selectEl.value;
         selectEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
@@ -1190,86 +1147,48 @@
       if (!secEl || !subEl) return;
       const tracks = state.productivityTracks || DEFAULT_STATE.productivityTracks;
       subEl.innerHTML = tracks.map(tr => `<option value="${escapeHtml(tr.name)}">${escapeHtml(tr.icon)} ${escapeHtml(tr.name)}</option>`).join('');
-      if (secEl.value === 'Productivity') {
-        subEl.classList.remove('hidden');
-        titleEl?.classList.remove('sm:col-span-3');
-        titleEl?.classList.add('sm:col-span-2');
-      } else {
-        subEl.classList.add('hidden');
-        titleEl?.classList.remove('sm:col-span-2');
-        titleEl?.classList.add('sm:col-span-3');
-      }
+      if (secEl.value === 'Productivity') { subEl.classList.remove('hidden'); titleEl?.classList.remove('sm:col-span-3'); titleEl?.classList.add('sm:col-span-2'); }
+      else { subEl.classList.add('hidden'); titleEl?.classList.remove('sm:col-span-2'); titleEl?.classList.add('sm:col-span-3'); }
     }
 
     function toggleCustomRepeatInput() {
-      const rep = document.getElementById('new-task-repeat')?.value;
-      document.getElementById('custom-repeat-row')?.classList.toggle('hidden', rep !== 'Custom...');
+      document.getElementById('custom-repeat-row')?.classList.toggle('hidden', document.getElementById('new-task-repeat')?.value !== 'Custom...');
     }
 
-    // --- OVERVIEW NAVIGATOR & DAILY COMPLETION + DAY REPORT ---
+    // --- OVERVIEW NAVIGATOR ---
     function shiftOverviewDay(delta) {
       state.selectedOverviewDate = addDaysISO(state.selectedOverviewDate || todayISO(), delta);
       state.selectedCalendarDate = state.selectedOverviewDate;
       saveState();
       renderAll();
     }
-
-    function selectOverviewDate(iso) {
-      state.selectedOverviewDate = iso;
-      state.selectedCalendarDate = iso;
-      saveState();
-      renderAll();
-    }
-
-    function resetOverviewToToday() {
-      const t = todayISO();
-      state.selectedOverviewDate = t;
-      state.selectedCalendarDate = t;
-      saveState();
-      renderAll();
-    }
+    function selectOverviewDate(iso) { state.selectedOverviewDate = iso; state.selectedCalendarDate = iso; saveState(); renderAll(); }
+    function resetOverviewToToday() { const t = todayISO(); state.selectedOverviewDate = t; state.selectedCalendarDate = t; saveState(); renderAll(); }
 
     function renderOverviewNavigator() {
       const selISO = state.selectedOverviewDate || todayISO();
       const today = todayISO();
       const d = new Date(selISO + 'T12:00:00');
-      const titleEl = document.getElementById('overview-day-title');
-      const badgeEl = document.getElementById('overview-day-badge');
-      const subEl = document.getElementById('overview-day-subtitle');
+      document.getElementById('overview-day-title').textContent = d.toLocaleDateString('en-US', { weekday: 'long' });
+      document.getElementById('overview-day-subtitle').textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' • Daily Execution & Hydration';
+      document.getElementById('overview-day-badge').textContent = selISO === today ? 'Today' : (selISO < today ? 'Past Day' : 'Planned Day');
       const stripEl = document.getElementById('overview-week-strip');
-
-      if (titleEl) titleEl.textContent = d.toLocaleDateString('en-US', { weekday: 'long' });
-      if (subEl) subEl.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' • Daily Execution & Hydration';
-      if (badgeEl) {
-        badgeEl.textContent = selISO === today ? 'Today' : (selISO < today ? 'Past Day' : 'Planned Day');
-      }
-
       if (!stripEl) return;
       const monday = new Date(d);
       monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
       let html = '';
       for (let i = 0; i < 7; i++) {
-        const cur = new Date(monday);
-        cur.setDate(monday.getDate() + i);
+        const cur = new Date(monday); cur.setDate(monday.getDate() + i);
         const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
-        const isSelected = iso === selISO;
         const glasses = Number(state.waterByDate[iso]) || 0;
-        html += `
-          <button type="button" onclick="selectOverviewDate('${iso}')"
-            class="rounded-xl border p-2 text-center transition ${isSelected ? 'border-sky-400 bg-sky-500/20 text-white' : 'border-slate-800 bg-[#070c18] text-slate-400 hover:border-slate-600 hover:text-white'}">
-            <div class="text-[10px] font-bold uppercase">${cur.toLocaleDateString('en-US', { weekday: 'short' })}</div>
-            <div class="mt-0.5 text-sm font-extrabold ${iso === today ? 'text-sky-300' : ''}">${cur.getDate()}</div>
-            <div class="mt-1 text-[9px] text-sky-300/80">💧${glasses}/8</div>
-          </button>
-        `;
+        html += `<button type="button" onclick="selectOverviewDate('${iso}')" class="rounded-xl border p-2 text-center transition ${iso === selISO ? 'border-sky-400 bg-sky-500/20 text-white' : 'border-slate-800 bg-[#070c18] text-slate-400 hover:border-slate-600 hover:text-white'}"><div class="text-[10px] font-bold uppercase">${cur.toLocaleDateString('en-US', { weekday: 'short' })}</div><div class="mt-0.5 text-sm font-extrabold ${iso === today ? 'text-sky-300' : ''}">${cur.getDate()}</div><div class="mt-1 text-[9px] text-sky-300/80">💧${glasses}/8</div></button>`;
       }
       stripEl.innerHTML = html;
     }
 
     function adjustWaterGlasses(delta) {
       const dateKey = state.selectedOverviewDate || todayISO();
-      const cur = Number(state.waterByDate[dateKey]) || 0;
-      const next = Math.max(0, Math.min(16, cur + delta));
+      const next = Math.max(0, Math.min(16, (Number(state.waterByDate[dateKey]) || 0) + delta));
       state.waterByDate[dateKey] = next;
       saveState(true);
       renderHydrationAndCompletion();
@@ -1283,10 +1202,7 @@
       const waterRatio = Math.min(1, (Number(state.waterByDate[dateISO]) || 0) / Math.max(1, state.waterGoal));
       if (!dueTasks.length) return Math.round(waterRatio * 100);
       let sum = waterRatio;
-      dueTasks.forEach(t => {
-        const target = Math.max(1, Number(t.target_count) || 1);
-        sum += Math.min(1, getTaskDoneForDate(t, dateISO) / target);
-      });
+      dueTasks.forEach(t => { sum += Math.min(1, getTaskDoneForDate(t, dateISO) / Math.max(1, Number(t.target_count) || 1)); });
       return Math.round((sum / (dueTasks.length + 1)) * 100);
     }
 
@@ -1296,26 +1212,15 @@
       const glasses = Number(state.waterByDate[dateKey]) || 0;
       const pct = Math.min(100, Math.round((glasses / goal) * 100));
       const dailyPct = computeDailyCompletionPct(dateKey);
-
-      const fillEl = document.getElementById('water-glass-fill');
-      const countEl = document.getElementById('water-glass-count');
-      const subEl = document.getElementById('water-liters-sub');
-      const pillEl = document.getElementById('water-status-pill');
-      const segEl = document.getElementById('water-segments');
-      const compPill = document.getElementById('daily-completion-pill');
-      const scorePill = document.getElementById('overall-score-pill');
-
-      if (fillEl) fillEl.style.height = pct + '%';
-      if (countEl) countEl.textContent = String(glasses);
-      if (subEl) subEl.textContent = `${(glasses * 0.25).toFixed(2)} of ${(goal * 0.25).toFixed(2)} L (${goal} glasses)`;
-      if (pillEl) pillEl.textContent = `💧 ${glasses}/${goal}`;
-      if (compPill) compPill.textContent = `${dailyPct}% Done`;
-      if (scorePill) scorePill.textContent = `${dailyPct}% Today`;
-      if (segEl) {
-        let segs = '';
-        for (let i = 1; i <= goal; i++) segs += `<div class="h-2 rounded-full ${i <= glasses ? 'bg-sky-400' : 'bg-slate-800'}"></div>`;
-        segEl.innerHTML = segs;
-      }
+      document.getElementById('water-glass-fill').style.height = pct + '%';
+      document.getElementById('water-glass-count').textContent = String(glasses);
+      document.getElementById('water-liters-sub').textContent = `${(glasses * 0.25).toFixed(2)} of ${(goal * 0.25).toFixed(2)} L (${goal} glasses)`;
+      document.getElementById('water-status-pill').textContent = `💧 ${glasses}/${goal}`;
+      document.getElementById('daily-completion-pill').textContent = `${dailyPct}% Done`;
+      document.getElementById('overall-score-pill').textContent = `${dailyPct}% Today`;
+      let segs = '';
+      for (let i = 1; i <= goal; i++) segs += `<div class="h-2 rounded-full ${i <= glasses ? 'bg-sky-400' : 'bg-slate-800'}"></div>`;
+      document.getElementById('water-segments').innerHTML = segs;
     }
 
     function renderDayReport() {
@@ -1323,30 +1228,16 @@
       const heading = document.getElementById('day-report-heading');
       const body = document.getElementById('day-report-body');
       if (!heading || !body) return;
-
       const dueTasks = state.tasks.filter(t => isTaskDueOnDate(t, dateISO));
       const doneTasks = dueTasks.filter(t => getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1));
       const events = entriesOnDate(dateISO);
       const glasses = Number(state.waterByDate[dateISO]) || 0;
       const pct = computeDailyCompletionPct(dateISO);
-
       heading.textContent = `📋 Report — ${formatLineDate(dateISO)}`;
-      body.innerHTML = `
-        <div class="flex flex-wrap gap-2">
-          <span class="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-bold text-emerald-300">${pct}% Completion</span>
-          <span class="rounded-lg bg-sky-500/15 border border-sky-500/30 px-2.5 py-1 font-bold text-sky-300">💧 ${glasses}/${state.waterGoal}</span>
-          <span class="rounded-lg bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 font-bold text-purple-300">Tasks: ${doneTasks.length}/${dueTasks.length}</span>
-        </div>
-        ${events.length ? `<div class="text-amber-300 font-semibold">Events: ${events.map(e => escapeHtml(e.title)).join(', ')}</div>` : ''}
-        <div class="max-h-28 overflow-y-auto space-y-1">
-          ${dueTasks.length
-            ? dueTasks.map(t => `<div class="flex items-center justify-between text-[11px]"><span class="${getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1) ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(t.title)}</span><span class="text-slate-400">${escapeHtml(normalizeRepeatLabel(t.repeat || t.frequency))}</span></div>`).join('')
-            : '<div class="text-slate-500">No tasks scheduled for this date.</div>'}
-        </div>
-      `;
+      body.innerHTML = `<div class="flex flex-wrap gap-2"><span class="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-bold text-emerald-300">${pct}% Completion</span><span class="rounded-lg bg-sky-500/15 border border-sky-500/30 px-2.5 py-1 font-bold text-sky-300">💧 ${glasses}/${state.waterGoal}</span><span class="rounded-lg bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 font-bold text-purple-300">Tasks: ${doneTasks.length}/${dueTasks.length}</span></div>${events.length ? `<div class="text-amber-300 font-semibold">Events: ${events.map(e => escapeHtml(e.title)).join(', ')}</div>` : ''}`;
     }
 
-    // --- TASKS ---
+    // --- TASKS (TASK 3: PHOTO OPTION REMOVED FROM OVERVIEW TASKS ONLY) ---
     function handleAddTask(event) {
       event.preventDefault();
       const title = document.getElementById('new-task-title')?.value.trim();
@@ -1357,38 +1248,19 @@
       const remind_time = document.getElementById('new-task-remind')?.value || '11:00';
       const target = Math.max(1, Number(document.getElementById('new-task-target')?.value) || 1);
       if (!title) return;
-
       let repeat = repeatSel;
       if (repeatSel === 'Custom...') {
         const n = Math.max(1, Number(document.getElementById('custom-repeat-interval')?.value) || 1);
         const unit = document.getElementById('custom-repeat-unit')?.value || 'day';
         repeat = `Custom:${n}:${unit}`;
       }
-
       const taskKey = `${title.toLowerCase()}::${section.toLowerCase()}`;
       state.deletedTaskKeys = (state.deletedTaskKeys || []).filter(k => k.toLowerCase() !== taskKey);
-
       state.tasks.unshift({
-        id: Date.now(),
-        origin: 'web',
-        title,
-        section,
-        subModule: section === 'Productivity' ? chosenTrack : section,
-        repeat,
-        frequency: repeat,
-        scheduled_date,
-        last_completed_date: '',
-        completed_dates: [],
-        completions_by_date: {},
-        importance: 'HIGH',
-        target_count: target,
-        done_today: 0,
-        done_week: 0,
-        done_month: 0,
-        remind_time,
-        last_reminded_date: '',
-        photo_data: '',
-        has_photo: false
+        id: Date.now(), origin: 'web', title, section, subModule: section === 'Productivity' ? chosenTrack : section,
+        repeat, frequency: repeat, scheduled_date, last_completed_date: '', completed_dates: [], completions_by_date: {},
+        importance: 'HIGH', target_count: target, done_today: 0, done_week: 0, done_month: 0,
+        remind_time, last_reminded_date: '', photo_data: '', has_photo: false
       });
       saveState(true);
       document.getElementById('new-task-title').value = '';
@@ -1400,8 +1272,7 @@
       const t = state.tasks.find(item => item.id === id);
       if (!t) return;
       const dateISO = state.selectedOverviewDate || todayISO();
-      const nextCount = getTaskDoneForDate(t, dateISO) + 1;
-      setTaskDoneForDate(t, dateISO, nextCount);
+      setTaskDoneForDate(t, dateISO, getTaskDoneForDate(t, dateISO) + 1);
       t.done_week = (Number(t.done_week) || 0) + 1;
       t.done_month = (Number(t.done_month) || 0) + 1;
       saveState(true);
@@ -1412,9 +1283,9 @@
       const t = state.tasks.find(item => item.id === id);
       if (!t) return;
       const dateISO = state.selectedOverviewDate || todayISO();
-      const prevCount = getTaskDoneForDate(t, dateISO);
-      if (prevCount <= 0) return;
-      setTaskDoneForDate(t, dateISO, prevCount - 1);
+      const prev = getTaskDoneForDate(t, dateISO);
+      if (prev <= 0) return;
+      setTaskDoneForDate(t, dateISO, prev - 1);
       t.done_week = Math.max(0, (Number(t.done_week) || 0) - 1);
       t.done_month = Math.max(0, (Number(t.done_month) || 0) - 1);
       saveState(true);
@@ -1423,53 +1294,21 @@
 
     function toggleFocus(id) {
       const idx = state.focusedTaskIds.indexOf(id);
-      if (idx >= 0) state.focusedTaskIds.splice(idx, 1);
-      else state.focusedTaskIds.push(id);
-      saveState(true);
-      renderAll();
+      if (idx >= 0) state.focusedTaskIds.splice(idx, 1); else state.focusedTaskIds.push(id);
+      saveState(true); renderAll();
     }
 
-    function clearAllFocus() {
-      state.focusedTaskIds = [];
-      saveState(true);
-      renderAll();
-    }
+    function clearAllFocus() { state.focusedTaskIds = []; saveState(true); renderAll(); }
 
     async function deleteTask(id) {
       const victim = state.tasks.find(t => t.id === id);
-      if (victim) {
-        state.deletedTaskKeys.push(`${String(victim.title || '').trim().toLowerCase()}::${String(victim.section || 'General').trim().toLowerCase()}`);
-      }
+      if (victim) state.deletedTaskKeys.push(`${String(victim.title || '').trim().toLowerCase()}::${String(victim.section || 'General').trim().toLowerCase()}`);
       state.tasks = state.tasks.filter(t => t.id !== id);
       state.focusedTaskIds = state.focusedTaskIds.filter(fid => fid !== id);
-      const key = `task:${id}`;
-      photoCache.delete(key);
-      await idbDelete(STORE_PHOTOS, key);
-      saveState(true);
-      renderAll();
+      saveState(true); renderAll();
     }
 
-    function filterTasksBySection(sec) {
-      state.filterSection = sec;
-      renderTasks();
-    }
-
-    async function uploadTaskPhoto(id, event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const t = state.tasks.find(item => item.id === id);
-      if (t) {
-        const dataUrl = await compressImageDataUrl(file, 720, 0.72);
-        const key = `task:${id}`;
-        photoCache.set(key, dataUrl);
-        await idbPut(STORE_PHOTOS, key, dataUrl);
-        t.has_photo = true;
-        t.photo_data = '';
-        saveState(true);
-        renderTasks();
-        showToast('Photo saved to IndexedDB.');
-      }
-    }
+    function filterTasksBySection(sec) { state.filterSection = sec; renderTasks(); }
 
     function buildTaskCardHTML(t, isDoneForDate = false, dateISO = state.selectedOverviewDate || todayISO()) {
       const isFocused = state.focusedTaskIds.includes(t.id);
@@ -1477,30 +1316,23 @@
       const doneForDate = getTaskDoneForDate(t, dateISO);
       const pct = Math.min(100, Math.round((doneForDate / targetCount) * 100));
       const repLabel = normalizeRepeatLabel(t.repeat || t.frequency);
-      const photoKey = `task:${t.id}`;
-      const thumbUrl = photoCache.get(photoKey) || '';
       return `
         <div class="rounded-xl border ${isDoneForDate ? 'border-emerald-500/25 bg-[#060a14]' : isFocused ? 'border-sky-400/70 bg-sky-950/20' : 'border-slate-800 bg-[#070c18]'} p-3.5 transition">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              ${thumbUrl ? `<img src="${thumbUrl}" alt="Task photo" class="h-11 w-11 rounded-lg object-cover border border-slate-700 shrink-0" />` : ''}
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-bold ${isDoneForDate ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</span>
-                  <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">${escapeHtml(t.section)}</span>
-                  <span class="rounded-full bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-[10px] text-purple-300">${escapeHtml(repLabel)}</span>
-                  ${t.remind_time ? `<span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-300">⏰ ${escapeHtml(t.remind_time)}</span>` : ''}
-                  ${t.has_photo ? `<span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-300">📷</span>` : ''}
-                </div>
-                <div class="mt-1 text-xs text-slate-400">${dateISO === todayISO() ? 'Today' : escapeHtml(dateISO)}: <strong class="text-white">${doneForDate}/${targetCount}</strong></div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold ${isDoneForDate ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</span>
+                <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">${escapeHtml(t.section)}</span>
+                <span class="rounded-full bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-[10px] text-purple-300">${escapeHtml(repLabel)}</span>
+                ${t.remind_time ? `<span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-300">⏰ ${escapeHtml(t.remind_time)}</span>` : ''}
               </div>
+              <div class="mt-1 text-xs text-slate-400">${dateISO === todayISO() ? 'Today' : escapeHtml(dateISO)}: <strong class="text-white">${doneForDate}/${targetCount}</strong></div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${isDoneForDate
                 ? `<button onclick="undoStepTask(${t.id})" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300">↺ Undo</button>`
                 : `<button onclick="stepTask(${t.id})" class="rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 px-2.5 py-1.5 text-xs font-semibold text-emerald-300">+1 Done</button>`}
               <button onclick="toggleFocus(${t.id})" class="rounded-lg ${isFocused ? 'bg-sky-500 text-slate-950 font-bold' : 'bg-sky-600/20 border border-sky-500/40 text-sky-300'} px-2.5 py-1.5 text-xs font-semibold">${isFocused ? '★' : '☆'}</button>
-              <label class="cursor-pointer rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs text-slate-300">📷<input type="file" accept="image/*" class="hidden" onchange="uploadTaskPhoto(${t.id}, event)" /></label>
               <button onclick="deleteTask(${t.id})" class="rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/50 px-2.5 py-1.5 text-xs text-rose-300">✕</button>
             </div>
           </div>
@@ -1525,16 +1357,7 @@
       if (focusBanner && focusBannerList) {
         if (focusedTasks.length) {
           focusBanner.classList.remove('hidden');
-          focusBannerList.innerHTML = focusedTasks.map(ft => {
-            const doneCount = getTaskDoneForDate(ft, dateISO);
-            return `
-              <div class="flex items-center gap-2 rounded-xl border border-sky-500/40 bg-slate-950/70 px-3 py-1.5 text-xs">
-                <span class="font-bold text-white">${escapeHtml(ft.title)}</span>
-                <span class="text-sky-300">${doneCount}/${ft.target_count}</span>
-                <button onclick="stepTask(${ft.id})" class="rounded bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950">+1</button>
-              </div>
-            `;
-          }).join('');
+          focusBannerList.innerHTML = focusedTasks.map(ft => `<div class="flex items-center gap-2 rounded-xl border border-sky-500/40 bg-slate-950/70 px-3 py-1.5 text-xs"><span class="font-bold text-white">${escapeHtml(ft.title)}</span><span class="text-sky-300">${getTaskDoneForDate(ft, dateISO)}/${ft.target_count}</span><button onclick="stepTask(${ft.id})" class="rounded bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950">+1</button></div>`).join('');
         } else focusBanner.classList.add('hidden');
       }
 
@@ -1571,10 +1394,8 @@
         if ((isBday && md === today.slice(5, 10)) || entry.date === today) alerts.push(`🎂 TODAY: ${entry.title}`);
         else if ((isBday && md === tmr.slice(5, 10)) || entry.date === tmr) alerts.push(`⏰ 1-DAY REMINDER: Tomorrow is ${entry.title}`);
       });
-      if (alerts.length) {
-        textEl.textContent = alerts.join('   •   ');
-        banner.classList.remove('hidden');
-      } else banner.classList.add('hidden');
+      if (alerts.length) { textEl.textContent = alerts.join('   •   '); banner.classList.remove('hidden'); }
+      else banner.classList.add('hidden');
     }
 
     function handleAddCalendarEntry(event) {
@@ -1585,29 +1406,11 @@
       const note = document.getElementById('cal-entry-note')?.value.trim() || '';
       if (!title || !date) return;
       state.calendarEntries.push({ id: Date.now(), title, date, kind, note });
-      saveState(true);
-      event.target.reset();
-      renderUpcoming();
-      showToast('Saved event to Upcoming.');
+      saveState(true); event.target.reset(); renderUpcoming(); showToast('Saved event to Upcoming.');
     }
 
-    function deleteCalendarEntry(id) {
-      state.deletedCalendarIds.push(id);
-      state.calendarEntries = state.calendarEntries.filter(e => e.id !== id);
-      saveState(true);
-      renderUpcoming();
-    }
-
-    function setCalendarView(view) {
-      state.calendarView = view;
-      ['day', 'week', 'month', 'year'].forEach(v => {
-        const btn = document.getElementById('cal-btn-' + v);
-        if (!btn) return;
-        btn.className = v === view ? 'rounded-lg bg-sky-500/20 px-2.5 py-1 text-xs font-semibold text-sky-300' : 'rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white';
-      });
-      renderUpcoming();
-    }
-
+    function deleteCalendarEntry(id) { state.deletedCalendarIds.push(id); state.calendarEntries = state.calendarEntries.filter(e => e.id !== id); saveState(true); renderUpcoming(); }
+    function setCalendarView(view) { state.calendarView = view; renderUpcoming(); }
     function shiftCalendar(delta) {
       const cur = new Date((state.calendarCursor || todayISO()) + 'T12:00:00');
       if (state.calendarView === 'day') cur.setDate(cur.getDate() + delta);
@@ -1617,120 +1420,36 @@
       state.calendarCursor = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
       renderUpcoming();
     }
-
-    function jumpCalendarToToday() {
-      const t = todayISO();
-      state.calendarCursor = t;
-      state.selectedCalendarDate = t;
-      renderUpcoming();
-      renderDayReport();
-    }
-
-    function openSpecificDate(iso) {
-      if (!iso) return;
-      state.calendarCursor = iso;
-      state.selectedCalendarDate = iso;
-      saveState();
-      renderUpcoming();
-      renderDayReport();
-    }
-
-    function openSelectedDateInOverview() {
-      state.selectedOverviewDate = state.selectedCalendarDate || todayISO();
-      saveState();
-      switchTab('overview');
-    }
-
-    function entriesOnDate(iso) {
-      const md = iso.slice(5, 10);
-      return state.calendarEntries.filter(e => e.date === iso || (e.kind === 'Birthday' && (e.date || '').slice(5, 10) === md));
-    }
+    function jumpCalendarToToday() { const t = todayISO(); state.calendarCursor = t; state.selectedCalendarDate = t; renderUpcoming(); renderDayReport(); }
+    function openSpecificDate(iso) { if (!iso) return; state.calendarCursor = iso; state.selectedCalendarDate = iso; saveState(); renderUpcoming(); renderDayReport(); }
+    function openSelectedDateInOverview() { state.selectedOverviewDate = state.selectedCalendarDate || todayISO(); saveState(); switchTab('overview'); }
+    function entriesOnDate(iso) { const md = iso.slice(5, 10); return state.calendarEntries.filter(e => e.date === iso || (e.kind === 'Birthday' && (e.date || '').slice(5, 10) === md)); }
 
     function renderUpcoming() {
       checkBirthdayAlerts();
       const jumpInput = document.getElementById('calendar-jump-date');
       if (jumpInput) jumpInput.value = state.selectedCalendarDate || todayISO();
-
       const listEl = document.getElementById('calendar-entries-list');
-      if (listEl) {
-        listEl.innerHTML = state.calendarEntries.map(e => `
-          <div class="flex items-start justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs">
-            <div>
-              <div class="font-bold text-white">${e.kind === 'Birthday' ? '🎂' : '📌'} ${escapeHtml(e.title)}</div>
-              <div class="text-[10px] text-amber-300">${escapeHtml(e.date)} • ${escapeHtml(e.kind)}</div>
-            </div>
-            <button onclick="deleteCalendarEntry(${e.id})" class="rounded-lg bg-slate-800 px-2 py-1 text-slate-400 hover:text-rose-300">✕</button>
-          </div>
-        `).join('');
-      }
-
+      if (listEl) listEl.innerHTML = state.calendarEntries.map(e => `<div class="flex items-start justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs"><div><div class="font-bold text-white">${e.kind === 'Birthday' ? '🎂' : '📌'} ${escapeHtml(e.title)}</div><div class="text-[10px] text-amber-300">${escapeHtml(e.date)} • ${escapeHtml(e.kind)}</div></div><button onclick="deleteCalendarEntry(${e.id})" class="rounded-lg bg-slate-800 px-2 py-1 text-slate-400 hover:text-rose-300">✕</button></div>`).join('');
       const area = document.getElementById('calendar-render-area');
       const heading = document.getElementById('calendar-heading');
       if (!area || !heading) return;
-
       const cursor = new Date((state.calendarCursor || todayISO()) + 'T12:00:00');
       const todayStr = todayISO();
       const selDate = state.selectedCalendarDate || todayStr;
-
-      if (state.calendarView === 'day') {
-        const iso = state.calendarCursor || todayStr;
-        heading.textContent = formatLineDate(iso);
-        const items = entriesOnDate(iso);
-        area.innerHTML = `<div class="rounded-xl border border-sky-500/40 bg-[#070c18] p-4 text-xs space-y-2">
-          <div class="font-bold text-white">${formatLineDate(iso)}</div>
-          ${items.length ? items.map(it => `<div class="text-amber-200">• ${escapeHtml(it.title)} (${escapeHtml(it.kind)})</div>`).join('') : '<div class="text-slate-400">No special events on this date.</div>'}
-        </div>`;
-      } else if (state.calendarView === 'week') {
-        const monday = new Date(cursor);
-        monday.setDate(cursor.getDate() - ((cursor.getDay() + 6) % 7));
-        heading.textContent = `Week of ${monday.toISOString().slice(0, 10)}`;
-        let html = '<div class="grid gap-2 sm:grid-cols-7">';
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(monday);
-          d.setDate(monday.getDate() + i);
-          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          const tCount = state.tasks.filter(t => isTaskDueOnDate(t, iso)).length;
-          html += `<button type="button" onclick="openSpecificDate('${iso}')" class="rounded-xl border ${iso === selDate ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-2.5 text-left">
-            <div class="text-[11px] font-bold text-white">${d.toLocaleDateString('en-US', { weekday: 'short' })} ${d.getDate()}</div>
-            <div class="mt-1 text-[10px] text-sky-300">${tCount} tasks</div>
-          </button>`;
-        }
-        area.innerHTML = html + '</div>';
-      } else if (state.calendarView === 'month') {
-        const year = cursor.getFullYear();
-        const month = cursor.getMonth();
-        heading.textContent = cursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-        const startOffset = (new Date(year, month, 1).getDay() + 6) % 7;
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        let html = '<div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 mb-1.5">' + dayNames.map(n => `<div>${n}</div>`).join('') + '</div><div class="grid grid-cols-7 gap-1.5">';
-        for (let b = 0; b < startOffset; b++) html += '<div class="h-14 rounded-lg bg-[#070c18]/40"></div>';
-        for (let d = 1; d <= daysInMonth; d++) {
-          const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const tCount = state.tasks.filter(t => isTaskDueOnDate(t, iso)).length;
-          const evCount = entriesOnDate(iso).length;
-          html += `<button type="button" onclick="openSpecificDate('${iso}')" class="h-14 rounded-lg border ${iso === selDate ? 'border-sky-400 bg-sky-950/35' : iso === todayStr ? 'border-emerald-500/50 bg-[#070c18]' : 'border-slate-800 bg-[#070c18] hover:border-slate-600'} p-1.5 text-left flex flex-col justify-between">
-            <span class="text-[11px] font-bold text-white">${d}</span>
-            <span class="text-[9px] text-sky-300">${tCount ? tCount + 't' : ''}${evCount ? ' 🎂' : ''}</span>
-          </button>`;
-        }
-        area.innerHTML = html + '</div>';
-      } else {
-        const year = cursor.getFullYear();
-        heading.textContent = `Year — ${year}`;
-        let html = '<div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">';
-        for (let m = 0; m < 12; m++) {
-          const mStr = String(m + 1).padStart(2, '0');
-          const mName = new Date(year, m, 1).toLocaleDateString('en-US', { month: 'long' });
-          const mEvents = state.calendarEntries.filter(e => (e.date || '').slice(5, 7) === mStr);
-          html += `<button type="button" onclick="openSpecificDate('${year}-${mStr}-01')" class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-left hover:border-sky-500/50">
-            <div class="text-xs font-extrabold text-white">${mName}</div>
-            <div class="mt-1 text-[10px] text-amber-300">${mEvents.length} events</div>
-          </button>`;
-        }
-        area.innerHTML = html + '</div>';
+      const year = cursor.getFullYear(), month = cursor.getMonth();
+      heading.textContent = cursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const startOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let html = '<div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 mb-1.5">' + ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(n => `<div>${n}</div>`).join('') + '</div><div class="grid grid-cols-7 gap-1.5">';
+      for (let b = 0; b < startOffset; b++) html += '<div class="h-14 rounded-lg bg-[#070c18]/40"></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const tCount = state.tasks.filter(t => isTaskDueOnDate(t, iso)).length;
+        const evCount = entriesOnDate(iso).length;
+        html += `<button type="button" onclick="openSpecificDate('${iso}')" class="h-14 rounded-lg border ${iso === selDate ? 'border-sky-400 bg-sky-950/35' : iso === todayStr ? 'border-emerald-500/50 bg-[#070c18]' : 'border-slate-800 bg-[#070c18] hover:border-slate-600'} p-1.5 text-left flex flex-col justify-between"><span class="text-[11px] font-bold text-white">${d}</span><span class="text-[9px] text-sky-300">${tCount ? tCount + 't' : ''}${evCount ? ' 🎂' : ''}</span></button>`;
       }
-
+      area.innerHTML = html + '</div>';
       const selTitle = document.getElementById('selected-date-title');
       const selTasksEl = document.getElementById('selected-date-tasks');
       if (selTitle) selTitle.textContent = formatLineDate(selDate);
@@ -1739,43 +1458,14 @@
         const dayEvents = entriesOnDate(selDate);
         const rows = [
           ...dayEvents.map(ev => `<div class="py-2 flex items-center justify-between text-xs"><span class="text-amber-300 font-semibold">🎂 ${escapeHtml(ev.title)}</span><span class="text-slate-400">${escapeHtml(ev.kind)}</span></div>`),
-          ...dayTasks.map(t => {
-            const done = getTaskDoneForDate(t, selDate) >= Math.max(1, Number(t.target_count) || 1);
-            return `<div class="py-2 flex items-center justify-between text-xs"><span class="${done ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(t.title)}</span><span class="text-slate-400">${escapeHtml(t.section)} • ${escapeHtml(normalizeRepeatLabel(t.repeat || t.frequency))}</span></div>`;
-          })
+          ...dayTasks.map(t => `<div class="py-2 flex items-center justify-between text-xs"><span class="${getTaskDoneForDate(t, selDate) >= Math.max(1, Number(t.target_count) || 1) ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(t.title)}</span><span class="text-slate-400">${escapeHtml(t.section)}</span></div>`)
         ];
         selTasksEl.innerHTML = rows.length ? rows.join('') : '<div class="py-2 text-xs text-slate-500">No tasks or events on this date.</div>';
       }
-
-      const feedEl = document.getElementById('upcoming-feed-list');
-      if (feedEl) {
-        let feedHtml = '';
-        for (let i = 0; i < 14; i++) {
-          const iso = addDaysISO(todayStr, i);
-          const dayTasks = state.tasks.filter(t => isTaskDueOnDate(t, iso));
-          const dayEvents = entriesOnDate(iso);
-          if (!dayTasks.length && !dayEvents.length) continue;
-          const names = [
-            ...dayEvents.map(e => `🎂 ${e.title}`),
-            ...dayTasks.map(t => t.title)
-          ];
-          feedHtml += `<button type="button" onclick="openSpecificDate('${iso}')" class="w-full py-2.5 text-left hover:bg-slate-900/50 px-2 rounded-lg transition">
-            <div class="text-xs font-bold text-sky-300">${escapeHtml(formatLineDate(iso))}</div>
-            <div class="mt-0.5 text-xs text-slate-200">${escapeHtml(names.join(' • '))}</div>
-          </button>`;
-        }
-        feedEl.innerHTML = feedHtml || '<div class="py-2 text-xs text-slate-500">No upcoming tasks in the next 14 days.</div>';
-      }
     }
 
-    // --- NOTEBOOK ---
-    function createNewNotePage() {
-      const nextId = Date.now();
-      state.notes.unshift({ id: nextId, title: 'Untitled Page', tag: 'Daily Reflection', updatedAt: todayISO(), body: '' });
-      state.activeNoteId = nextId;
-      saveState(true);
-      renderNotebook();
-    }
+    // --- NOTEBOOK & MONEY ---
+    function createNewNotePage() { const nextId = Date.now(); state.notes.unshift({ id: nextId, title: 'Untitled Page', tag: 'Daily Reflection', updatedAt: todayISO(), body: '' }); state.activeNoteId = nextId; saveState(true); renderNotebook(); }
     function selectNotePage(id) { state.activeNoteId = id; saveState(); renderNotebook(); }
     function updateCurrentNote() {
       const note = state.notes.find(n => n.id === state.activeNoteId);
@@ -1785,23 +1475,11 @@
       note.body = document.getElementById('note-editor-body')?.value || '';
       note.updatedAt = todayISO();
       saveState(true);
-      renderNotebookSidebarOnly();
     }
-    function deleteCurrentNotePage() {
-      if (state.notes.length <= 1) return;
-      state.deletedNoteIds.push(state.activeNoteId);
-      state.notes = state.notes.filter(n => n.id !== state.activeNoteId);
-      state.activeNoteId = state.notes[0].id;
-      saveState(true);
-      renderNotebook();
-    }
-    function renderNotebookSidebarOnly() {
-      const listEl = document.getElementById('notebook-pages-list');
-      if (!listEl) return;
-      listEl.innerHTML = state.notes.map(n => `<button type="button" onclick="selectNotePage(${n.id})" class="w-full text-left rounded-xl border ${n.id === state.activeNoteId ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3"><div class="text-xs font-bold text-white">${escapeHtml(n.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(n.updatedAt)}</div></button>`).join('');
-    }
+    function deleteCurrentNotePage() { if (state.notes.length <= 1) return; state.deletedNoteIds.push(state.activeNoteId); state.notes = state.notes.filter(n => n.id !== state.activeNoteId); state.activeNoteId = state.notes[0].id; saveState(true); renderNotebook(); }
     function renderNotebook() {
-      renderNotebookSidebarOnly();
+      const listEl = document.getElementById('notebook-pages-list');
+      if (listEl) listEl.innerHTML = state.notes.map(n => `<button type="button" onclick="selectNotePage(${n.id})" class="w-full text-left rounded-xl border ${n.id === state.activeNoteId ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3"><div class="text-xs font-bold text-white">${escapeHtml(n.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(n.updatedAt)}</div></button>`).join('');
       const note = state.notes.find(n => n.id === state.activeNoteId) || state.notes[0];
       if (!note) return;
       state.activeNoteId = note.id;
@@ -1810,28 +1488,9 @@
       document.getElementById('note-editor-body').value = note.body;
     }
 
-    // --- MONEY ---
-    function handleAddFixedCost(e) {
-      e.preventDefault();
-      const title = document.getElementById('fixed-title-input')?.value.trim();
-      const amount = parseFloat(document.getElementById('fixed-amount-input')?.value) || 0;
-      if (!title || amount <= 0) return;
-      state.money.fixedCosts.push({ id: Date.now(), title, amount });
-      saveState(true);
-      e.target.reset();
-      renderMoney();
-    }
+    function handleAddFixedCost(e) { e.preventDefault(); const title = document.getElementById('fixed-title-input')?.value.trim(); const amount = parseFloat(document.getElementById('fixed-amount-input')?.value) || 0; if (!title || amount <= 0) return; state.money.fixedCosts.push({ id: Date.now(), title, amount }); saveState(true); e.target.reset(); renderMoney(); }
     function deleteFixedCost(id) { state.money.fixedCosts = state.money.fixedCosts.filter(f => f.id !== id); saveState(true); renderMoney(); }
-    function handleAddMoneyCategory(e) {
-      e.preventDefault();
-      const input = document.getElementById('new-money-cat-input');
-      const val = input?.value.trim();
-      if (!val) return;
-      if (!state.money.expenseCategories.some(c => c.toLowerCase() === val.toLowerCase())) state.money.expenseCategories.push(val);
-      saveState(true);
-      input.value = '';
-      renderMoney();
-    }
+    function handleAddMoneyCategory(e) { e.preventDefault(); const input = document.getElementById('new-money-cat-input'); const val = input?.value.trim(); if (!val) return; if (!state.money.expenseCategories.some(c => c.toLowerCase() === val.toLowerCase())) state.money.expenseCategories.push(val); saveState(true); input.value = ''; renderMoney(); }
     function deleteMoneyCategory(catName) { state.money.expenseCategories = state.money.expenseCategories.filter(c => c !== catName); saveState(true); renderMoney(); }
     function syncTxCategoryOptions() {
       const type = document.getElementById('tx-type')?.value || 'expense';
@@ -1850,91 +1509,27 @@
       const date = document.getElementById('tx-date')?.value || todayISO();
       if (!title || amount <= 0) return;
       state.money.transactions.unshift({ id: Date.now(), origin: 'web', type, title, amount, category, date });
-      saveState(true);
-      e.target.reset();
-      syncTxCategoryOptions();
-      renderMoney();
+      saveState(true); e.target.reset(); syncTxCategoryOptions(); renderMoney();
     }
-
     function applyImportedMoneyPayload(data, mergeLocal = false) {
       const root = data?.money && typeof data.money === 'object' ? data.money : data;
-      const rawTxs = Array.isArray(root?.transactions) ? root.transactions : (Array.isArray(root?.records) ? root.records : null);
+      const rawTxs = Array.isArray(root?.transactions) ? root.transactions : null;
       if (rawTxs) {
-        const mapped = rawTxs.map((t, idx) => ({
-          id: t.id ?? null,
-          type: String(t.type || 'expense').toLowerCase(),
-          title: String(t.title || t.description || t.note || 'Bot Entry'),
-          amount: Math.abs(Number(t.amount ?? 0)),
-          category: String(t.category || 'Other'),
-          date: String(t.date || todayISO()).slice(0, 10),
-          _idx: idx
-        }));
-        if (mergeLocal) {
-          const existing = state.money.transactions || [];
-          const existingOcc = new Map();
-          const existingIds = new Set(existing.filter(x => x.id != null).map(x => String(x.id)));
-          existing.forEach(x => {
-            if (x.id == null) {
-              const base = `${String(x.title || '').trim().toLowerCase()}::${Number(x.amount || 0)}::${String(x.date || '').slice(0, 10)}::${String(x.type || 'expense').toLowerCase()}`;
-              existingOcc.set(base, (existingOcc.get(base) || 0) + 1);
-            }
-          });
-          const incomingOcc = new Map();
-          const additions = mapped
-            .filter(x => {
-              if (x.id != null) {
-                if (existingIds.has(String(x.id))) return false;
-                existingIds.add(String(x.id));
-                return true;
-              }
-              const base = `${String(x.title || '').trim().toLowerCase()}::${Number(x.amount || 0)}::${String(x.date || '').slice(0, 10)}::${String(x.type || 'expense').toLowerCase()}`;
-              const nextN = (incomingOcc.get(base) || 0) + 1;
-              incomingOcc.set(base, nextN);
-              return nextN > (existingOcc.get(base) || 0);
-            })
-            .map((x, i) => ({ ...x, id: x.id ?? `bot_${Date.now()}_${i}` }));
-          state.money.transactions = [...additions, ...existing];
-        } else {
-          state.money.transactions = mapped.map((x, i) => ({ ...x, id: x.id ?? `bot_${i + 1}` }));
-        }
+        const mapped = rawTxs.map((t, i) => ({ id: t.id ?? `bot_${i + 1}`, type: String(t.type || 'expense').toLowerCase(), title: String(t.title || 'Bot Entry'), amount: Math.abs(Number(t.amount ?? 0)), category: String(t.category || 'Other'), date: String(t.date || todayISO()).slice(0, 10) }));
+        state.money.transactions = mergeLocal ? [...mapped, ...(state.money.transactions || [])] : mapped;
       }
       if (Array.isArray(root?.fixedCosts)) state.money.fixedCosts = root.fixedCosts;
-      if (root?.syncUrl && !state.money.syncUrl) state.money.syncUrl = cleanRemoteJsonUrl(root.syncUrl);
     }
-
-    function importMoneyBotJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try { applyImportedMoneyPayload(JSON.parse(String(reader.result)), true); saveState(); renderMoney(); showToast('Money Bot imported.'); }
-        catch (e) { showToast('Invalid JSON.'); }
-      };
-      reader.readAsText(file);
-    }
+    function importMoneyBotJSON(event) { const f = event.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { applyImportedMoneyPayload(JSON.parse(String(r.result)), true); saveState(); renderMoney(); } catch (e) {} }; r.readAsText(f); }
     async function syncMoneyFromRemoteJSON(silent = false) {
-      const input = document.getElementById('money-sync-url-input');
-      const statusEl = document.getElementById('money-sync-status');
-      const url = cleanRemoteJsonUrl(input?.value || state.money.syncUrl || '');
+      const url = cleanRemoteJsonUrl(document.getElementById('money-sync-url-input')?.value || state.money.syncUrl || '');
       if (!url) return;
-      state.money.syncUrl = url;
-      saveState();
-      try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) { if (statusEl) statusEl.textContent = `HTTP ${res.status}`; return; }
-        applyImportedMoneyPayload(await res.json(), true);
-        saveState();
-        renderMoney();
-        if (statusEl) statusEl.textContent = 'Synced ' + new Date().toLocaleTimeString();
-        if (!silent) showToast('Money Bot synced!');
-      } catch (e) { if (statusEl) statusEl.textContent = 'Fetch blocked'; }
+      state.money.syncUrl = url; saveState();
+      try { const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' }); if (res.ok) { applyImportedMoneyPayload(await res.json(), true); saveState(); renderMoney(); } } catch (e) {}
     }
     function renderMoney() {
       syncTxCategoryOptions();
-      const urlInput = document.getElementById('money-sync-url-input');
-      if (urlInput && state.money.syncUrl && !urlInput.value) urlInput.value = state.money.syncUrl;
-      const txs = state.money.transactions || [];
-      const fixed = state.money.fixedCosts || [];
+      const txs = state.money.transactions || [], fixed = state.money.fixedCosts || [];
       const income = txs.filter(t => t.type === 'income').reduce((a, t) => a + Number(t.amount || 0), 0);
       const saved = txs.filter(t => t.type === 'saving' || t.category === 'Saving').reduce((a, t) => a + Number(t.amount || 0), 0);
       const expenses = txs.filter(t => t.type === 'expense' && t.category !== 'Saving').reduce((a, t) => a + Number(t.amount || 0), 0);
@@ -1945,355 +1540,200 @@
       document.getElementById('fixed-costs-total').textContent = '$' + fixedTotal.toLocaleString() + '/mo';
       document.getElementById('money-summary-sub').textContent = `Income $${income.toLocaleString()} − Fixed $${fixedTotal.toLocaleString()} − Expenses $${expenses.toLocaleString()} − Saved $${saved.toLocaleString()}`;
       document.getElementById('money-fixed-list').innerHTML = fixed.map(f => `<div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs"><span class="font-bold text-white">${escapeHtml(f.title)}</span><div class="flex items-center gap-2"><span class="text-purple-300">$${Number(f.amount).toLocaleString()}</span><button type="button" onclick="deleteFixedCost(${f.id})" class="text-slate-500 hover:text-rose-300">✕</button></div></div>`).join('');
-
-      const chipsEl = document.getElementById('money-categories-chips');
-      if (chipsEl) {
-        chipsEl.innerHTML = (state.money.expenseCategories || []).map((c, idx) =>
-          `<span class="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[11px] text-slate-200">${escapeHtml(c)}<button type="button" data-money-cat-index="${idx}" class="text-slate-400 hover:text-rose-400 ml-0.5">✕</button></span>`
-        ).join('');
-      }
+      document.getElementById('money-categories-chips').innerHTML = (state.money.expenseCategories || []).map((c, idx) => `<span class="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[11px] text-slate-200">${escapeHtml(c)}<button type="button" data-money-cat-index="${idx}" class="text-slate-400 hover:text-rose-400 ml-0.5">✕</button></span>`).join('');
       document.getElementById('money-tx-list').innerHTML = txs.map(t => `<div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs"><div><div class="font-bold text-white">${escapeHtml(t.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(t.category)} • ${escapeHtml(t.date)}</div></div><span class="font-extrabold ${t.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">$${Number(t.amount).toLocaleString()}</span></div>`).join('');
     }
 
-    // --- 30-DAY CHALLENGES ---
+    // --- TASK 2: 30-DAY CHALLENGES WITH REAL CALENDAR DATES & 3 STATES ---
+    function getChallengeStatusMap(ch) {
+      if (!ch.statusByDate || typeof ch.statusByDate !== 'object') ch.statusByDate = {};
+      const startISO = ch.startDate || todayISO();
+      if (Array.isArray(ch.completedDays) && ch.completedDays.length) {
+        ch.completedDays.forEach(dayNum => {
+          const n = Number(dayNum);
+          if (n >= 1 && n <= (Number(ch.targetDays) || 30)) {
+            const iso = addDaysISO(startISO, n - 1);
+            if (!ch.statusByDate[iso]) ch.statusByDate[iso] = 'completed';
+          }
+        });
+        delete ch.completedDays;
+      }
+      return ch.statusByDate;
+    }
+
     function handleAddChallenge(e) {
       e.preventDefault();
       const title = document.getElementById('chal-title')?.value.trim();
       const icon = document.getElementById('chal-icon')?.value.trim() || '🔥';
+      const startDate = document.getElementById('chal-start-date')?.value || todayISO();
       const targetDays = Math.max(7, Math.min(365, Number(document.getElementById('chal-days')?.value) || 30));
       if (!title) return;
-      state.challenges.unshift({ id: Date.now(), title, icon, targetDays, startDate: todayISO(), completedDays: [] });
-      saveState(true);
-      e.target.reset();
+      state.challenges.unshift({ id: Date.now(), title, icon, targetDays, startDate, statusByDate: {} });
+      saveState(true); e.target.reset();
+      const sd = document.getElementById('chal-start-date');
+      if (sd) sd.value = todayISO();
       renderChallenges();
     }
-    function toggleChallengeToday(id) {
+
+    function setChallengeDayStatus(id, dateISO, status) {
       const ch = state.challenges.find(c => c.id === id);
       if (!ch) return;
-      if (!Array.isArray(ch.completedDays)) ch.completedDays = [];
-      const nextDay = Math.min(ch.targetDays, ch.completedDays.length + 1);
-      const idx = ch.completedDays.indexOf(nextDay);
-      if (idx >= 0) ch.completedDays.splice(idx, 1);
-      else ch.completedDays.push(nextDay);
+      const map = getChallengeStatusMap(ch);
+      if (!status || status === 'neutral') delete map[dateISO];
+      else map[dateISO] = status;
       saveState(true);
       renderChallenges();
     }
-    function toggleChallengeDaySlot(id, dayNum) {
+
+    function cycleChallengeDayStatus(id, dateISO) {
       const ch = state.challenges.find(c => c.id === id);
       if (!ch) return;
-      if (!Array.isArray(ch.completedDays)) ch.completedDays = [];
-      const idx = ch.completedDays.indexOf(dayNum);
-      if (idx >= 0) ch.completedDays.splice(idx, 1);
-      else ch.completedDays.push(dayNum);
+      const map = getChallengeStatusMap(ch);
+      const cur = map[dateISO] || 'neutral';
+      if (cur === 'neutral') map[dateISO] = 'completed';
+      else if (cur === 'completed') map[dateISO] = 'missed';
+      else delete map[dateISO];
       saveState(true);
       renderChallenges();
     }
+
     function deleteChallenge(id) { state.challenges = state.challenges.filter(c => c.id !== id); saveState(true); renderChallenges(); }
+
     function renderChallenges() {
       const grid = document.getElementById('challenges-grid');
       if (!grid) return;
+      const todayStr = todayISO();
       grid.innerHTML = state.challenges.map(ch => {
-        const doneSet = new Set(Array.isArray(ch.completedDays) ? ch.completedDays : []);
-        const doneCount = doneSet.size;
-        const pct = Math.min(100, Math.round((doneCount / Math.max(1, ch.targetDays)) * 100));
-        let boxesHtml = '';
-        for (let dayNum = 1; dayNum <= ch.targetDays; dayNum++) {
-          const active = doneSet.has(dayNum);
-          boxesHtml += `<button type="button" onclick="toggleChallengeDaySlot(${ch.id}, ${dayNum})" class="h-6 w-6 rounded-md text-[10px] font-bold transition ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}">${dayNum}</button>`;
+        const totalDays = Math.max(1, Number(ch.targetDays) || 30);
+        const startISO = ch.startDate || todayStr;
+        ch.startDate = startISO;
+        const map = getChallengeStatusMap(ch);
+        let doneCount = 0, missedCount = 0, tiles = '';
+        for (let i = 0; i < totalDays; i++) {
+          const iso = addDaysISO(startISO, i);
+          const status = map[iso] || 'neutral';
+          if (status === 'completed') doneCount++;
+          if (status === 'missed') missedCount++;
+          const isToday = iso === todayStr;
+          const isFuture = iso > todayStr;
+          const dateLabel = new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          const colorCls = status === 'completed'
+            ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200'
+            : status === 'missed'
+              ? 'border-rose-400 bg-rose-500/25 text-rose-200'
+              : isFuture
+                ? 'border-slate-800/70 bg-[#060a14] text-slate-500'
+                : 'border-slate-700 bg-slate-900 text-slate-300';
+          tiles += `<div class="rounded-lg border ${colorCls} ${isToday ? 'ring-2 ring-sky-400' : ''} p-1.5 space-y-1" title="Day ${i + 1} — ${escapeHtml(formatLineDate(iso))}">
+            <button type="button" onclick="cycleChallengeDayStatus(${ch.id}, '${iso}')" class="w-full text-left">
+              <div class="flex justify-between text-[10px] font-extrabold"><span>Day ${i + 1}</span><span>${isToday ? '●' : ''}</span></div>
+              <div class="text-[10px] truncate">${escapeHtml(dateLabel)}</div>
+            </button>
+            <div class="flex gap-1">
+              <button type="button" onclick="setChallengeDayStatus(${ch.id}, '${iso}', 'completed')" class="flex-1 rounded bg-emerald-500/30 py-0.5 text-[9px] font-bold text-emerald-200">✓</button>
+              <button type="button" onclick="setChallengeDayStatus(${ch.id}, '${iso}', 'missed')" class="flex-1 rounded bg-rose-500/30 py-0.5 text-[9px] font-bold text-rose-200">✕</button>
+              <button type="button" onclick="setChallengeDayStatus(${ch.id}, '${iso}', 'neutral')" class="rounded bg-slate-800 px-1 py-0.5 text-[9px] text-slate-300">·</button>
+            </div>
+          </div>`;
         }
+        const pct = Math.min(100, Math.round((doneCount / totalDays) * 100));
         return `<div class="rounded-2xl border border-slate-800 bg-[#0b1222] p-5 space-y-3">
           <div class="flex items-start justify-between gap-2">
-            <div><div class="text-base font-extrabold text-white">${escapeHtml(ch.icon)} ${escapeHtml(ch.title)}</div><div class="text-xs text-slate-400">Progress: <strong class="text-emerald-300">${doneCount}/${ch.targetDays} days</strong> (${pct}%)</div></div>
+            <div>
+              <div class="text-base font-extrabold text-white">${escapeHtml(ch.icon)} ${escapeHtml(ch.title)}</div>
+              <div class="text-xs text-slate-400">Start: <strong class="text-slate-200">${escapeHtml(formatLineDate(startISO))}</strong> • <strong class="text-emerald-300">${doneCount} done</strong> • <strong class="text-rose-300">${missedCount} missed</strong> (${pct}%)</div>
+            </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="toggleChallengeToday(${ch.id})" class="rounded-xl bg-sky-500/20 border border-sky-500/40 px-3 py-1.5 text-xs font-bold text-sky-300">Tick Today</button>
+              <button type="button" onclick="setChallengeDayStatus(${ch.id}, '${todayStr}', 'completed')" class="rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1.5 text-xs font-bold text-emerald-300">Today ✓</button>
+              <button type="button" onclick="setChallengeDayStatus(${ch.id}, '${todayStr}', 'missed')" class="rounded-xl bg-rose-500/20 border border-rose-500/40 px-2.5 py-1.5 text-xs font-bold text-rose-300">Today ✕</button>
               <button type="button" onclick="deleteChallenge(${ch.id})" class="rounded-lg bg-slate-800 px-2 py-1.5 text-xs text-slate-400 hover:text-rose-300">✕</button>
             </div>
           </div>
-          <div class="flex flex-wrap gap-1.5">${boxesHtml}</div>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">${tiles}</div>
         </div>`;
       }).join('');
     }
 
-    // --- UNIVERSITY & PRODUCTIVITY ---
+    // --- UNIVERSITY, PRODUCTIVITY, FITNESS, BOOKS, MOVIES ---
     function renderUniversitySection() {
       const dateISO = state.selectedOverviewDate || todayISO();
       const grid = document.getElementById('uni-exams-grid');
       if (grid) {
-        const exams = state.uniExams || [];
         const todayStart = new Date(todayISO() + 'T00:00:00');
-        grid.innerHTML = exams.length ? exams.map(ex => {
+        grid.innerHTML = (state.uniExams || []).map(ex => {
           const diff = Math.ceil((new Date(ex.date + 'T00:00:00') - todayStart) / 86400000);
           return `<div class="rounded-2xl border border-sky-500/30 bg-[#070c18] p-4"><div class="flex justify-between text-xs text-sky-300 font-bold"><span>${escapeHtml(ex.title)}</span><button type="button" onclick="deleteUniExam(${ex.id})" class="text-slate-500 hover:text-rose-300">✕</button></div><div class="mt-1 text-2xl font-extrabold text-white">${diff >= 0 ? diff + 'd' : Math.abs(diff) + 'd ago'}</div></div>`;
-        }).join('') : '<p class="text-xs text-slate-400">No exams added yet.</p>';
+        }).join('') || '<p class="text-xs text-slate-400">No exams added yet.</p>';
       }
-      const list = document.getElementById('uni-tasks-list');
-      if (list) list.innerHTML = state.tasks.filter(t => t.section === 'University').map(t => buildTaskCardHTML(t, getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1), dateISO)).join('');
+      document.getElementById('uni-tasks-list').innerHTML = state.tasks.filter(t => t.section === 'University').map(t => buildTaskCardHTML(t, getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1), dateISO)).join('');
     }
-    function handleAddUniExam(e) {
-      e.preventDefault();
-      const title = document.getElementById('uni-exam-title')?.value.trim();
-      const date = document.getElementById('uni-exam-date')?.value;
-      const note = document.getElementById('uni-exam-note')?.value.trim() || '';
-      if (!title || !date) return;
-      state.uniExams.push({ id: Date.now(), title, date, note });
-      saveState(true);
-      e.target.reset();
-      renderUniversitySection();
-    }
+    function handleAddUniExam(e) { e.preventDefault(); const title = document.getElementById('uni-exam-title')?.value.trim(); const date = document.getElementById('uni-exam-date')?.value; const note = document.getElementById('uni-exam-note')?.value.trim() || ''; if (!title || !date) return; state.uniExams.push({ id: Date.now(), title, date, note }); saveState(true); e.target.reset(); renderUniversitySection(); }
     function deleteUniExam(id) { state.uniExams = state.uniExams.filter(e => e.id !== id); saveState(true); renderUniversitySection(); }
     function openProductivitySubmodule(sub) { state.prodSubmoduleFilter = sub; renderProductivitySection(); }
-    function handleAddProdTrack(e) {
-      e.preventDefault();
-      const icon = document.getElementById('new-prod-track-icon')?.value.trim() || '⚡';
-      const name = document.getElementById('new-prod-track-name')?.value.trim();
-      const desc = document.getElementById('new-prod-track-desc')?.value.trim() || '';
-      if (!name) return;
-      state.productivityTracks.push({ name, icon, desc });
-      saveState(true);
-      e.target.reset();
-      renderAll();
-    }
+    function handleAddProdTrack(e) { e.preventDefault(); const icon = document.getElementById('new-prod-track-icon')?.value.trim() || '⚡'; const name = document.getElementById('new-prod-track-name')?.value.trim(); const desc = document.getElementById('new-prod-track-desc')?.value.trim() || ''; if (!name) return; state.productivityTracks.push({ name, icon, desc }); saveState(true); e.target.reset(); renderAll(); }
     function renderProductivitySection() {
       const dateISO = state.selectedOverviewDate || todayISO();
-      const cardsEl = document.getElementById('prod-submodules');
-      const listEl = document.getElementById('prod-tasks-list');
-      if (!cardsEl || !listEl) return;
-      cardsEl.innerHTML = state.productivityTracks.map((s, idx) => `<button type="button" data-prod-track-index="${idx}" class="rounded-xl border ${state.prodSubmoduleFilter === s.name ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3.5 text-left"><div class="text-lg">${escapeHtml(s.icon)}</div><div class="mt-1 text-xs font-bold text-white">${escapeHtml(s.name)}</div></button>`).join('');
-      const tasks = state.tasks.filter(t => t.section === 'Productivity' && (state.prodSubmoduleFilter === 'ALL' || t.subModule === state.prodSubmoduleFilter));
-      listEl.innerHTML = tasks.map(t => buildTaskCardHTML(t, getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1), dateISO)).join('');
+      document.getElementById('prod-submodules').innerHTML = state.productivityTracks.map((s, idx) => `<button type="button" data-prod-track-index="${idx}" class="rounded-xl border ${state.prodSubmoduleFilter === s.name ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3.5 text-left"><div class="text-lg">${escapeHtml(s.icon)}</div><div class="mt-1 text-xs font-bold text-white">${escapeHtml(s.name)}</div></button>`).join('');
+      document.getElementById('prod-tasks-list').innerHTML = state.tasks.filter(t => t.section === 'Productivity' && (state.prodSubmoduleFilter === 'ALL' || t.subModule === state.prodSubmoduleFilter)).map(t => buildTaskCardHTML(t, getTaskDoneForDate(t, dateISO) >= Math.max(1, Number(t.target_count) || 1), dateISO)).join('');
     }
-
-    // --- FITNESS (IndexedDB photos) ---
-    function calculateBMIInfo(w, h) {
-      const weight = Number(w), hM = Number(h) / 100;
-      if (!weight || !hM) return { bmi: null, label: '—' };
-      const bmi = Number((weight / (hM * hM)).toFixed(1));
-      return { bmi, label: bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Overweight' : 'Obese' };
-    }
-    function updateLiveBMIPreview() {
-      const info = calculateBMIInfo(document.getElementById('fit-weight')?.value, document.getElementById('fit-height')?.value);
-      const badge = document.getElementById('fit-live-bmi-badge');
-      if (badge) badge.textContent = info.bmi ? `BMI: ${info.bmi} (${info.label})` : 'BMI: —';
-    }
-    async function saveFitnessProfile(e) {
-      e.preventDefault();
-      const date = document.getElementById('fit-date')?.value || todayISO();
-      const weight = Number(document.getElementById('fit-weight')?.value) || 0;
-      const height = Number(document.getElementById('fit-height')?.value) || 0;
-      const waist = Number(document.getElementById('fit-waist')?.value) || 0;
-      const chest = Number(document.getElementById('fit-chest')?.value) || 0;
-      const outcome = document.getElementById('fit-outcome')?.value.trim() || '';
-      const bmiInfo = calculateBMIInfo(weight, height);
-      const latestPhoto = photoCache.get('fitness:latest') || '';
-      if (latestPhoto) {
-        await idbPut(STORE_PHOTOS, `fitness:log:${date}`, latestPhoto);
-        photoCache.set(`fitness:log:${date}`, latestPhoto);
-      }
-      const entry = { id: Date.now(), date, weight, height, waist, chest, bmi: bmiInfo.bmi, outcome, photo: '', has_photo: Boolean(latestPhoto) };
-      state.fitness.logs = [entry, ...(state.fitness.logs || []).filter(l => l.date !== date)].sort((a, b) => b.date.localeCompare(a.date));
-      Object.assign(state.fitness, { weight, height, waist, chest, outcome });
-      saveState(true);
-      renderFitness();
-    }
-    async function deleteFitnessLog(id) {
-      const victim = (state.fitness.logs || []).find(l => l.id === id);
-      if (victim) {
-        const key = `fitness:log:${victim.date}`;
-        photoCache.delete(key);
-        await idbDelete(STORE_PHOTOS, key);
-      }
-      state.fitness.logs = (state.fitness.logs || []).filter(l => l.id !== id);
-      saveState(true);
-      renderFitness();
-    }
-    async function uploadFitnessPhoto(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const dataUrl = await compressImageDataUrl(file, 720, 0.72);
-      photoCache.set('fitness:latest', dataUrl);
-      await idbPut(STORE_PHOTOS, 'fitness:latest', dataUrl);
-      state.fitness.photo = '';
-      state.fitness.has_photo = true;
-      saveState(true);
-      renderFitness();
-      showToast('Progress photo saved to IndexedDB.');
-    }
+    function calculateBMIInfo(w, h) { const weight = Number(w), hM = Number(h) / 100; if (!weight || !hM) return { bmi: null, label: '—' }; const bmi = Number((weight / (hM * hM)).toFixed(1)); return { bmi, label: bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Overweight' : 'Obese' }; }
+    function updateLiveBMIPreview() { const info = calculateBMIInfo(document.getElementById('fit-weight')?.value, document.getElementById('fit-height')?.value); document.getElementById('fit-live-bmi-badge').textContent = info.bmi ? `BMI: ${info.bmi} (${info.label})` : 'BMI: —'; }
+    async function saveFitnessProfile(e) { e.preventDefault(); const date = document.getElementById('fit-date')?.value || todayISO(); const weight = Number(document.getElementById('fit-weight')?.value) || 0; const height = Number(document.getElementById('fit-height')?.value) || 0; const waist = Number(document.getElementById('fit-waist')?.value) || 0; const chest = Number(document.getElementById('fit-chest')?.value) || 0; const outcome = document.getElementById('fit-outcome')?.value.trim() || ''; const bmiInfo = calculateBMIInfo(weight, height); const latestPhoto = photoCache.get('fitness:latest') || ''; if (latestPhoto) { await idbPut(STORE_PHOTOS, `fitness:log:${date}`, latestPhoto); photoCache.set(`fitness:log:${date}`, latestPhoto); } const entry = { id: Date.now(), date, weight, height, waist, chest, bmi: bmiInfo.bmi, outcome, photo: '', has_photo: Boolean(latestPhoto) }; state.fitness.logs = [entry, ...(state.fitness.logs || []).filter(l => l.date !== date)].sort((a, b) => b.date.localeCompare(a.date)); Object.assign(state.fitness, { weight, height, waist, chest, outcome }); saveState(true); renderFitness(); }
+    async function deleteFitnessLog(id) { const victim = (state.fitness.logs || []).find(l => l.id === id); if (victim) { photoCache.delete(`fitness:log:${victim.date}`); await idbDelete(STORE_PHOTOS, `fitness:log:${victim.date}`); } state.fitness.logs = (state.fitness.logs || []).filter(l => l.id !== id); saveState(true); renderFitness(); }
+    async function uploadFitnessPhoto(event) { const file = event.target.files?.[0]; if (!file) return; const dataUrl = await compressImageDataUrl(file, 720, 0.72); photoCache.set('fitness:latest', dataUrl); await idbPut(STORE_PHOTOS, 'fitness:latest', dataUrl); state.fitness.photo = ''; state.fitness.has_photo = true; saveState(true); renderFitness(); }
     function renderFitness() {
       const f = state.fitness || {};
-      const dateInput = document.getElementById('fit-date');
-      if (dateInput && !dateInput.value) dateInput.value = todayISO();
-      const latestPhoto = photoCache.get('fitness:latest') || f.photo || '';
-      if (latestPhoto) document.getElementById('fit-photo-preview').src = latestPhoto;
+      const dateInput = document.getElementById('fit-date'); if (dateInput && !dateInput.value) dateInput.value = todayISO();
+      const latestPhoto = photoCache.get('fitness:latest') || f.photo || ''; if (latestPhoto) document.getElementById('fit-photo-preview').src = latestPhoto;
       updateLiveBMIPreview();
       const logs = f.logs || [];
       document.getElementById('fit-history-count').textContent = `${logs.length} check-ins`;
-      document.getElementById('fitness-history-grid').innerHTML = logs.map(l => {
-        const logPhoto = photoCache.get(`fitness:log:${l.date}`) || '';
-        return `<div class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-xs space-y-1.5">
-          <div class="flex justify-between font-bold text-white"><span>${escapeHtml(l.date)}</span><button type="button" onclick="deleteFitnessLog(${l.id})" class="text-slate-500 hover:text-rose-300">✕</button></div>
-          ${logPhoto ? `<img src="${logPhoto}" alt="Check-in photo" class="h-28 w-full rounded-lg object-cover border border-slate-800" />` : ''}
-          <div class="text-slate-300">${l.weight} kg • BMI ${l.bmi ?? '—'}</div>
-          ${l.outcome ? `<div class="text-slate-400">${escapeHtml(l.outcome)}</div>` : ''}
-        </div>`;
-      }).join('');
+      document.getElementById('fitness-history-grid').innerHTML = logs.map(l => `<div class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-xs space-y-1.5"><div class="flex justify-between font-bold text-white"><span>${escapeHtml(l.date)}</span><button type="button" onclick="deleteFitnessLog(${l.id})" class="text-slate-500 hover:text-rose-300">✕</button></div><div class="text-slate-300">${l.weight} kg • BMI ${l.bmi ?? '—'}</div></div>`).join('');
     }
-
-    // --- BOOKS & MOVIES AUTO-SYNC (IndexedDB catalog cache, not localStorage) ---
-    function isBookFinished(b) {
-      const s = String(b.status || '').trim().toLowerCase();
-      return ['finished', 'read', 'completed', 'done'].includes(s) || Number(b.progress) >= 100;
-    }
-    function normalizeAndApplyBooksData(data) {
-      const list = Array.isArray(data) ? data : (Array.isArray(data?.books) ? data.books : (Array.isArray(data?.items) ? data.items : null));
-      if (!list) return false;
-      state.books = list.map(b => ({
-        title: String(b.title || b.name || 'Untitled'),
-        author: String(b.author || b.writer || 'Unknown'),
-        status: String(b.status || 'Finished'),
-        progress: Number(b.progress ?? (isBookFinished(b) ? 100 : 0))
-      }));
-      idbPut(STORE_CATALOGS, 'books', state.books);
-      return true;
-    }
-    function normalizeAndApplyMoviesData(data) {
-      const list = Array.isArray(data) ? data : (Array.isArray(data?.movies) ? data.movies : (Array.isArray(data?.items) ? data.items : null));
-      if (!list) return false;
-      state.movies = list.map(m => ({
-        title: String(m.title || m.name || 'Untitled'),
-        type: String(m.type || 'Movie'),
-        status: String(m.status || 'Watched'),
-        rating: m.rating ?? ''
-      }));
-      idbPut(STORE_CATALOGS, 'movies', state.movies);
-      return true;
-    }
-    async function syncBooksFromRemoteJSON(silent = false) {
-      const input = document.getElementById('books-sync-url-input');
-      const statusEl = document.getElementById('books-sync-status');
-      const url = cleanRemoteJsonUrl(input?.value || state.booksSyncUrl || '');
-      if (!url) return;
-      state.booksSyncUrl = url;
-      saveState();
-      try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) { if (statusEl) statusEl.textContent = `HTTP ${res.status}`; return; }
-        if (normalizeAndApplyBooksData(await res.json())) {
-          renderBooks();
-          if (statusEl) statusEl.textContent = 'Synced ' + new Date().toLocaleTimeString();
-          if (!silent) showToast('Books Bot synced!');
-        }
-      } catch (e) { if (statusEl) statusEl.textContent = 'Fetch blocked'; }
-    }
-    async function syncMoviesFromRemoteJSON(silent = false) {
-      const input = document.getElementById('movies-sync-url-input');
-      const statusEl = document.getElementById('movies-sync-status');
-      const url = cleanRemoteJsonUrl(input?.value || state.moviesSyncUrl || '');
-      if (!url) return;
-      state.moviesSyncUrl = url;
-      saveState();
-      try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) { if (statusEl) statusEl.textContent = `HTTP ${res.status}`; return; }
-        if (normalizeAndApplyMoviesData(await res.json())) {
-          renderMovies();
-          if (statusEl) statusEl.textContent = 'Synced ' + new Date().toLocaleTimeString();
-          if (!silent) showToast('Movies Bot synced!');
-        }
-      } catch (e) { if (statusEl) statusEl.textContent = 'Fetch blocked'; }
-    }
+    function isBookFinished(b) { const s = String(b.status || '').trim().toLowerCase(); return ['finished', 'read', 'completed', 'done'].includes(s) || Number(b.progress) >= 100; }
+    function normalizeAndApplyBooksData(data) { const list = Array.isArray(data) ? data : (Array.isArray(data?.books) ? data.books : null); if (!list) return false; state.books = list.map(b => ({ title: String(b.title || 'Untitled'), author: String(b.author || 'Unknown'), status: String(b.status || 'Finished'), progress: Number(b.progress ?? (isBookFinished(b) ? 100 : 0)) })); idbPut(STORE_CATALOGS, 'books', state.books); return true; }
+    function normalizeAndApplyMoviesData(data) { const list = Array.isArray(data) ? data : (Array.isArray(data?.movies) ? data.movies : null); if (!list) return false; state.movies = list.map(m => ({ title: String(m.title || 'Untitled'), type: String(m.type || 'Movie'), status: String(m.status || 'Watched'), rating: m.rating ?? '' })); idbPut(STORE_CATALOGS, 'movies', state.movies); return true; }
+    async function syncBooksFromRemoteJSON(silent = false) { const url = cleanRemoteJsonUrl(document.getElementById('books-sync-url-input')?.value || state.booksSyncUrl || ''); if (!url) return; state.booksSyncUrl = url; saveState(); try { const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' }); if (res.ok && normalizeAndApplyBooksData(await res.json())) renderBooks(); } catch (e) {} }
+    async function syncMoviesFromRemoteJSON(silent = false) { const url = cleanRemoteJsonUrl(document.getElementById('movies-sync-url-input')?.value || state.moviesSyncUrl || ''); if (!url) return; state.moviesSyncUrl = url; saveState(); try { const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' }); if (res.ok && normalizeAndApplyMoviesData(await res.json())) renderMovies(); } catch (e) {} }
     function setBookFilter(s) { state.bookStatusFilter = s; renderBooks(); }
     function setMovieTypeFilter(t) { state.movieTypeFilter = t; renderMovies(); }
     function renderBooks() {
-      const input = document.getElementById('books-sync-url-input');
-      if (input && state.booksSyncUrl && !input.value) input.value = state.booksSyncUrl;
       const q = (document.getElementById('books-search')?.value || '').toLowerCase();
-      const filtered = state.books.filter(b => {
-        const fin = isBookFinished(b);
-        return (state.bookStatusFilter === 'ALL' || (state.bookStatusFilter === 'Finished' && fin) || (state.bookStatusFilter === 'Reading' && !fin))
-          && (!q || String(b.title).toLowerCase().includes(q) || String(b.author).toLowerCase().includes(q));
-      });
+      const filtered = state.books.filter(b => { const fin = isBookFinished(b); return (state.bookStatusFilter === 'ALL' || (state.bookStatusFilter === 'Finished' && fin) || (state.bookStatusFilter === 'Reading' && !fin)) && (!q || String(b.title).toLowerCase().includes(q) || String(b.author).toLowerCase().includes(q)); });
       document.getElementById('books-count-badge').textContent = `${filtered.length} / ${state.books.length} books`;
       document.getElementById('books-table-body').innerHTML = filtered.map(b => `<tr class="border-b border-slate-800/80"><td class="py-2.5 pr-3 font-semibold text-white">${escapeHtml(b.title)}</td><td class="py-2.5 pr-3 text-slate-400">${escapeHtml(b.author)}</td><td class="py-2.5 pr-3 text-emerald-300">${escapeHtml(b.status)}</td><td class="py-2.5 text-slate-300">${Number(b.progress) || 0}%</td></tr>`).join('');
     }
     function renderMovies() {
-      const input = document.getElementById('movies-sync-url-input');
-      if (input && state.moviesSyncUrl && !input.value) input.value = state.moviesSyncUrl;
       const q = (document.getElementById('movies-search')?.value || '').toLowerCase();
       const filtered = state.movies.filter(m => (state.movieTypeFilter === 'ALL' || String(m.type).toLowerCase() === state.movieTypeFilter.toLowerCase()) && (!q || String(m.title).toLowerCase().includes(q)));
       document.getElementById('movies-count-badge').textContent = `${filtered.length} / ${state.movies.length} titles`;
       document.getElementById('movies-table-body').innerHTML = filtered.map(m => `<tr class="border-b border-slate-800/80"><td class="py-2.5 pr-3 font-semibold text-white">${escapeHtml(m.title)}</td><td class="py-2.5 pr-3 text-slate-300">${escapeHtml(m.type)}</td><td class="py-2.5 pr-3 text-sky-300">${escapeHtml(m.status)}</td><td class="py-2.5 font-extrabold text-amber-300">${escapeHtml(m.rating || '—')}</td></tr>`).join('');
     }
     async function handleExcelUpload(kind, event) {
-      const file = event.target.files?.[0];
-      if (!file || typeof XLSX === 'undefined') return;
+      const file = event.target.files?.[0]; if (!file || typeof XLSX === 'undefined') return;
       const reader = new FileReader();
       reader.onload = async e => {
         const wb = XLSX.read(e.target.result, { type: 'array' });
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-        if (kind === 'books') {
-          state.books = rows.map(r => ({ title: String(r.Title || r.Book || 'Untitled'), author: String(r.Author || 'Unknown'), status: String(r.Status || 'Finished'), progress: Number(r.Progress ?? 100) }));
-          await idbPut(STORE_CATALOGS, 'books', state.books);
-          renderBooks();
-        } else {
-          state.movies = rows.map(r => ({ title: String(r.Title || r.Movie || 'Untitled'), type: String(r.Type || 'Movie'), status: String(r.Status || 'Watched'), rating: r.Rating ?? '' }));
-          await idbPut(STORE_CATALOGS, 'movies', state.movies);
-          renderMovies();
-        }
+        if (kind === 'books') { state.books = rows.map(r => ({ title: String(r.Title || r.Book || 'Untitled'), author: String(r.Author || 'Unknown'), status: String(r.Status || 'Finished'), progress: Number(r.Progress ?? 100) })); await idbPut(STORE_CATALOGS, 'books', state.books); renderBooks(); }
+        else { state.movies = rows.map(r => ({ title: String(r.Title || r.Movie || 'Untitled'), type: String(r.Type || 'Movie'), status: String(r.Status || 'Watched'), rating: r.Rating ?? '' })); await idbPut(STORE_CATALOGS, 'movies', state.movies); renderMovies(); }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // --- BACKUP & CONSOLIDATED VISIBILITY-AWARE SYNC ---
     async function exportBackupJSON() {
-      const fullTasks = [];
-      for (const t of state.tasks || []) {
-        const photo = photoCache.get(`task:${t.id}`) ?? (t.has_photo ? await idbGet(STORE_PHOTOS, `task:${t.id}`) : '');
-        fullTasks.push({ ...t, photo_data: photo || '' });
-      }
-      const latestFitPhoto = photoCache.get('fitness:latest') ?? (state.fitness?.has_photo ? await idbGet(STORE_PHOTOS, 'fitness:latest') : '');
-      const fullLogs = [];
-      for (const l of state.fitness?.logs || []) {
-        const photo = photoCache.get(`fitness:log:${l.date}`) ?? (l.has_photo ? await idbGet(STORE_PHOTOS, `fitness:log:${l.date}`) : '');
-        fullLogs.push({ ...l, photo: photo || '' });
-      }
-      const backup = {
-        ...state,
-        tasks: fullTasks,
-        fitness: { ...(state.fitness || {}), photo: latestFitPhoto || '', logs: fullLogs }
-      };
+      const backup = { ...state, fitness: { ...(state.fitness || {}), photo: photoCache.get('fitness:latest') || '' } };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'parsa_farnia_backup.json'; a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = 'parsa_farnia_backup.json'; a.click(); URL.revokeObjectURL(url);
     }
-
-    function importBackupJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const incoming = JSON.parse(String(reader.result));
-          state = { ...state, ...incoming };
-          if (Array.isArray(incoming.books)) await idbPut(STORE_CATALOGS, 'books', incoming.books);
-          if (Array.isArray(incoming.movies)) await idbPut(STORE_CATALOGS, 'movies', incoming.movies);
-          await hydrateFromIndexedDB();
-          saveState();
-          renderAll();
-          showToast('Loaded JSON backup.');
-        } catch (e) { showToast('Invalid JSON.'); }
-      };
-      reader.readAsText(file);
-    }
+    function importBackupJSON(event) { const f = event.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { try { state = { ...state, ...JSON.parse(String(r.result)) }; await hydrateFromIndexedDB(); saveState(); renderAll(); } catch (e) {} }; r.readAsText(f); }
 
     async function runConsolidatedSyncTick(silent = true) {
       if (document.hidden) return;
       runDailyRolloverIfNeeded();
+      checkDueTaskAndEventNotifications();
       if (state.syncUrl) await syncFromRemoteJSON(silent);
-      if (state.money?.syncUrl) await syncMoneyFromRemoteJSON(silent);
-      if (state.booksSyncUrl) await syncBooksFromRemoteJSON(silent);
-      if (state.moviesSyncUrl) await syncMoviesFromRemoteJSON(silent);
     }
 
     function configureLiveSync() {
@@ -2302,112 +1742,30 @@
       if (urlInput) state.syncUrl = urlInput.value.trim();
       if (intervalSel) state.syncIntervalMs = Number(intervalSel.value) || 0;
       saveState();
-      if (pollTimerId) {
-        clearInterval(pollTimerId);
-        pollTimerId = null;
-      }
-      if (state.syncIntervalMs > 0) {
-        pollTimerId = setInterval(() => {
-          runConsolidatedSyncTick(true);
-        }, state.syncIntervalMs);
-      }
+      if (pollTimerId) { clearInterval(pollTimerId); pollTimerId = null; }
+      if (state.syncIntervalMs > 0) pollTimerId = setInterval(() => runConsolidatedSyncTick(true), state.syncIntervalMs);
     }
 
     async function syncFromRemoteJSON(silent = false) {
-      const urlInput = document.getElementById('sync-url-input');
-      let url = cleanRemoteJsonUrl(urlInput?.value || state.syncUrl || '');
+      const url = cleanRemoteJsonUrl(document.getElementById('sync-url-input')?.value || state.syncUrl || '');
       const statusBadge = document.getElementById('sync-status-badge');
-
-      if (!url && window.location.hostname.endsWith('.github.io')) {
-        const ghUser = window.location.hostname.split('.')[0];
-        const ghRepo = window.location.pathname.split('/').filter(Boolean)[0] || '';
-        if (ghUser && ghRepo) {
-          url = `https://raw.githubusercontent.com/${ghUser}/${ghRepo}/main/parsa_farnia_backup.json`;
-          if (urlInput) urlInput.value = url;
-        }
-      }
       if (!url) { if (!silent) showToast('Paste your Raw GitHub JSON URL first.'); return; }
-      state.syncUrl = url;
-      saveState();
-
+      state.syncUrl = url; saveState();
       try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) { if (statusBadge) statusBadge.textContent = `HTTP ${res.status}`; return; }
         const data = await res.json();
-
-        if (!state.booksSyncUrl && data.booksSyncUrl) state.booksSyncUrl = cleanRemoteJsonUrl(data.booksSyncUrl);
-        if (!state.moviesSyncUrl && data.moviesSyncUrl) state.moviesSyncUrl = cleanRemoteJsonUrl(data.moviesSyncUrl);
-        if (!state.money?.syncUrl && data.money?.syncUrl) state.money.syncUrl = cleanRemoteJsonUrl(data.money.syncUrl);
-
-        if (Array.isArray(data.tasks)) {
-          const deletedSet = new Set((state.deletedTaskKeys || []).map(k => k.toLowerCase()));
-          const keyOf = t => `${String(t.title || '').trim().toLowerCase()}::${String(t.section || 'General').trim().toLowerCase()}`;
-          const map = new Map();
-          state.tasks.forEach(lt => { if (!deletedSet.has(keyOf(lt))) map.set(keyOf(lt), lt); });
-          data.tasks.forEach(rt => {
-            const k = keyOf(rt);
-            if (deletedSet.has(k)) return;
-            const prev = map.get(k);
-            if (!prev) {
-              const mergedMap = rt.completions_by_date && typeof rt.completions_by_date === 'object'
-                ? { ...rt.completions_by_date }
-                : (Number(rt.done_today) > 0 ? { [todayISO()]: Number(rt.done_today) } : {});
-              map.set(k, { ...rt, photo_data: '', id: rt.id || Date.now() + Math.random(), completions_by_date: mergedMap });
-              return;
-            }
-            const mergedMap = {
-              ...(rt.completions_by_date && typeof rt.completions_by_date === 'object' ? rt.completions_by_date : {}),
-              ...(prev.completions_by_date && typeof prev.completions_by_date === 'object' ? prev.completions_by_date : {})
-            };
-            if (rt.completions_by_date && typeof rt.completions_by_date === 'object') {
-              Object.entries(rt.completions_by_date).forEach(([d, c]) => {
-                mergedMap[d] = Math.max(Number(mergedMap[d] || 0), Number(c || 0));
-              });
-            }
-            const tKey = todayISO();
-            const mergedToday = Math.max(
-              Number(mergedMap[tKey] || 0),
-              Number(prev.done_today || 0),
-              Number(rt.done_today || 0)
-            );
-            if (mergedToday > 0) mergedMap[tKey] = mergedToday;
-            map.set(k, {
-              ...rt,
-              ...prev,
-              photo_data: '',
-              completions_by_date: mergedMap,
-              done_today: mergedToday
-            });
-          });
-          state.tasks = Array.from(map.values());
-        }
-        if (Array.isArray(data.calendarEntries)) {
-          const delCal = new Set(state.deletedCalendarIds || []);
-          const keys = new Set(state.calendarEntries.map(e => `${e.title}::${e.date}`));
-          data.calendarEntries.forEach(e => { if (!delCal.has(e.id) && !keys.has(`${e.title}::${e.date}`)) state.calendarEntries.push(e); });
-        }
-        if (Array.isArray(data.notes)) {
-          const delNotes = new Set(state.deletedNoteIds || []);
-          const ids = new Set(state.notes.map(n => n.id));
-          data.notes.forEach(n => { if (!delNotes.has(n.id) && !ids.has(n.id)) state.notes.push(n); });
-        }
+        if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+        if (Array.isArray(data.calendarEntries)) state.calendarEntries = data.calendarEntries;
+        if (Array.isArray(data.notes)) state.notes = data.notes;
         if (data.money) applyImportedMoneyPayload(data.money, true);
-        if (data.fitness?.logs) {
-          const dates = new Set((state.fitness.logs || []).map(l => l.date));
-          data.fitness.logs.forEach(l => { if (l?.date && !dates.has(l.date)) state.fitness.logs.push({ ...l, photo: '' }); });
-          state.fitness.logs.sort((a, b) => b.date.localeCompare(a.date));
-        }
-
-        runDailyRolloverIfNeeded();
         if (statusBadge) statusBadge.textContent = 'Synced ' + new Date().toLocaleTimeString();
-        saveState();
-        renderAll();
-      } catch (e) {
-        if (statusBadge) statusBadge.textContent = 'Fetch blocked';
-      }
+        saveState(); renderAll();
+      } catch (e) { if (statusBadge) statusBadge.textContent = 'Fetch blocked'; }
     }
 
     function renderAll() {
+      updateNotificationButtons();
       checkBirthdayAlerts();
       renderOverviewNavigator();
       renderHydrationAndCompletion();
@@ -2424,44 +1782,24 @@
 
     document.addEventListener('click', (event) => {
       const catBtn = event.target.closest('[data-filter-section]');
-      if (catBtn) {
-        filterTasksBySection(catBtn.dataset.filterSection || 'ALL');
-        return;
-      }
+      if (catBtn) { filterTasksBySection(catBtn.dataset.filterSection || 'ALL'); return; }
       const trackBtn = event.target.closest('[data-prod-track-index]');
-      if (trackBtn) {
-        const idx = Number(trackBtn.dataset.prodTrackIndex);
-        const track = state.productivityTracks?.[idx];
-        if (track) openProductivitySubmodule(track.name);
-        return;
-      }
+      if (trackBtn) { const tr = state.productivityTracks?.[Number(trackBtn.dataset.prodTrackIndex)]; if (tr) openProductivitySubmodule(tr.name); return; }
       const moneyCatBtn = event.target.closest('[data-money-cat-index]');
-      if (moneyCatBtn) {
-        const idx = Number(moneyCatBtn.dataset.moneyCatIndex);
-        const cat = state.money?.expenseCategories?.[idx];
-        if (cat !== undefined) deleteMoneyCategory(cat);
-      }
+      if (moneyCatBtn) { const cat = state.money?.expenseCategories?.[Number(moneyCatBtn.dataset.moneyCatIndex)]; if (cat !== undefined) deleteMoneyCategory(cat); }
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        runConsolidatedSyncTick(true);
-      }
-    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) runConsolidatedSyncTick(true); });
 
     window.addEventListener('DOMContentLoaded', async () => {
       runDailyRolloverIfNeeded();
       await hydrateFromIndexedDB();
-      const dateInput = document.getElementById('new-task-date');
-      if (dateInput) dateInput.value = todayISO();
-      const urlInput = document.getElementById('sync-url-input');
-      const intervalSel = document.getElementById('sync-interval-select');
-      const patInput = document.getElementById('github-pat-input');
-      if (urlInput && state.syncUrl) urlInput.value = state.syncUrl;
-      if (patInput && state.githubToken) patInput.value = state.githubToken;
-      if (intervalSel) intervalSel.value = String(state.syncIntervalMs ?? 15000);
+      const dateInput = document.getElementById('new-task-date'); if (dateInput) dateInput.value = todayISO();
+      const chalDateInput = document.getElementById('chal-start-date'); if (chalDateInput) chalDateInput.value = todayISO();
+      const urlInput = document.getElementById('sync-url-input'); if (urlInput && state.syncUrl) urlInput.value = state.syncUrl;
+      const intervalSel = document.getElementById('sync-interval-select'); if (intervalSel) intervalSel.value = String(state.syncIntervalMs ?? 15000);
       configureLiveSync();
-      runConsolidatedSyncTick(true);
+      checkDueTaskAndEventNotifications();
       renderAll();
     });
   </script>
