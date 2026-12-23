@@ -1,3 +1,5 @@
+import asyncio
+import base64
 import calendar
 import datetime
 import io
@@ -5,15 +7,15 @@ import json
 import logging
 import os
 import sqlite3
-import urllib.error
 import urllib.request
-import base64
 from zoneinfo import ZoneInfo
 
 try:
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     HAS_MATPLOTLIB = True
 except ImportError:
     matplotlib = None
@@ -47,18 +49,6 @@ GITHUB_REPO = os.environ.get("GITHUB_REPO", "")
 GITHUB_FILE_PATH = os.environ.get("GITHUB_FILE_PATH", "parsa_farnia_backup.json")
 
 TZ = ZoneInfo(TIMEZONE_STR)
-
-SECTIONS = [
-    "Books",
-    "Movies",
-    "Fitness",
-    "University",
-    "Productivity",
-    "Self-Care",
-    "Groceries",
-    "Money",
-    "General",
-]
 
 SECTION_EMOJI = {
     "Books": "📚",
@@ -150,6 +140,7 @@ def init_db() -> None:
         conn.execute("INSERT OR IGNORE INTO state (key, value) VALUES ('focused_task_id', NULL)")
         conn.execute("INSERT OR IGNORE INTO state (key, value) VALUES ('water_today', '0')")
         conn.execute("INSERT OR IGNORE INTO state (key, value) VALUES ('last_daily_msg_id', NULL)")
+        conn.execute("INSERT OR IGNORE INTO state (key, value) VALUES ('sent_reminders', '{}')")
         conn.commit()
 
 
@@ -166,6 +157,43 @@ def set_state(key: str, value: str | None) -> None:
             (key, value),
         )
         conn.commit()
+
+
+def get_focused_task() -> dict | None:
+    fid = get_state("focused_task_id")
+    if not fid:
+        return None
+    try:
+        tid = int(fid)
+    except ValueError:
+        return None
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM tasks WHERE id = ?", (tid,)).fetchone()
+        return dict(row) if row else None
+
+
+def step_task_progress(task_id: int, amount: int = 1) -> dict | None:
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+        if not row:
+            return None
+        done_today = int(row["done_today"]) + amount
+        done_week = int(row["done_week"]) + amount
+        done_month = int(row["done_month"]) + amount
+        done_total = int(row["done_total"]) + amount
+        conn.execute(
+            """
+            UPDATE tasks
+            SET done_today = ?, done_week = ?, done_month = ?, done_total = ?
+            WHERE id = ?
+            """,
+            (done_today, done_week, done_month, done_total, task_id),
+        )
+        conn.commit()
+        updated = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+        return dict(updated) if updated else None
 
 
 def detect_section(title: str) -> str:
@@ -199,7 +227,6 @@ def is_authorized(update: Update) -> bool:
 
 
 async def retry_call(coro_factory, retries: int = 4, base_delay: float = 1.0):
-    import asyncio
     last_exc = None
     for attempt in range(retries):
         try:
@@ -210,7 +237,7 @@ async def retry_call(coro_factory, retries: int = 4, base_delay: float = 1.0):
         except (NetworkError, TimedOut) as exc:
             last_exc = exc
             if attempt < retries - 1:
-                await asyncio.sleep(base_delay * (2 ** attempt))
+                await asyncio.sleep(base_delay * (2**attempt))
     raise last_exc
 
 
@@ -241,6 +268,8 @@ def list_tasks() -> list[dict]:
         tasks = [dict(r) for r in rows]
     tasks.sort(key=lambda t: (-IMPORTANCE_LEVELS.get(t["importance"], ("", 0))[1], t["id"]))
     return tasks
+
+
 def push_backup_to_github(json_text: str) -> None:
     if not GITHUB_TOKEN or not GITHUB_REPO:
         return
@@ -307,6 +336,8 @@ def export_backup_json() -> str:
 
 
 def render_circle_diagram_png(day_pct: float, week_pct: float, month_pct: float) -> io.BytesIO:
+    if not HAS_MATPLOTLIB:
+        raise RuntimeError("matplotlib is not installed.")
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.4), dpi=160)
     fig.patch.set_facecolor("#0f172a")
     items = [
@@ -432,6 +463,24 @@ async def refresh_bottom_daily_list(bot, chat_id: int) -> None:
         set_state("last_daily_msg_id", str(sent.message_id))
 
 
+def was_reminder_sent(key: str) -> bool:
+    try:
+        data = json.loads(get_state("sent_reminders") or "{}")
+        return bool(data.get(key))
+    except Exception:
+        return False
+
+
+def mark_reminder_sent(key: str, date_prefix: str) -> None:
+    try:
+        data = json.loads(get_state("sent_reminders") or "{}")
+    except Exception:
+        data = {}
+    data = {k: v for k, v in data.items() if str(k).startswith(date_prefix)}
+    data[key] = True
+    set_state("sent_reminders", json.dumps(data))
+
+
 async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not is_authorized(update):
         return
@@ -534,6 +583,10 @@ async def status_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
 async def circles_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not is_authorized(update):
+        return
+    if not HAS_MATPLOTLIB:
+        day_p, wk_p, mo_p = compute_completion_percentages()
+        await safe_reply(update, f"🔵 Today: <b>{day_p:.1f}%</b> | Week: <b>{wk_p:.1f}%</b> | Month: <b>{mo_p:.1f}%</b>")
         return
     day_p, wk_p, mo_p = compute_completion_percentages()
     png = render_circle_diagram_png(day_p, wk_p, mo_p)
@@ -653,10 +706,12 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
             draft["remind_time"] = None if text.lower() == "none" else text
             draft["stage"] = "awaiting_photo_choice"
             kb = InlineKeyboardMarkup(
-                [[
-                    InlineKeyboardButton("🖼 Add Photo", callback_data="draft_pic:yes"),
-                    InlineKeyboardButton("⏭ Skip Photo", callback_data="draft_pic:no"),
-                ]]
+                [
+                    [
+                        InlineKeyboardButton("🖼 Add Photo", callback_data="draft_pic:yes"),
+                        InlineKeyboardButton("⏭ Skip Photo", callback_data="draft_pic:no"),
+                    ]
+                ]
             )
             await safe_reply(update, "📸 Attach a picture to this task?", reply_markup=kb)
             return
@@ -746,8 +801,11 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         await refresh_bottom_daily_list(context.bot, chat_id)
     elif data == "menu:circles":
         day_p, wk_p, mo_p = compute_completion_percentages()
-        png = render_circle_diagram_png(day_p, wk_p, mo_p)
-        await safe_send_photo(context.bot, chat_id, png, caption=f"🔵 Day: <b>{day_p:.1f}%</b> | Week: <b>{wk_p:.1f}%</b> | Month: <b>{mo_p:.1f}%</b>")
+        if HAS_MATPLOTLIB:
+            png = render_circle_diagram_png(day_p, wk_p, mo_p)
+            await safe_send_photo(context.bot, chat_id, png, caption=f"🔵 Day: <b>{day_p:.1f}%</b> | Week: <b>{wk_p:.1f}%</b> | Month: <b>{mo_p:.1f}%</b>")
+        else:
+            await safe_send_message(context.bot, chat_id, f"🔵 Day: <b>{day_p:.1f}%</b> | Week: <b>{wk_p:.1f}%</b> | Month: <b>{mo_p:.1f}%</b>")
     elif data == "menu:backup":
         path = export_backup_json()
         with open(path, "rb") as f:
@@ -807,31 +865,42 @@ async def job_morning_6am(context: ContextTypes.DEFAULT_TYPE) -> None:
     if ALLOWED_USER_ID == 0:
         return
     now = datetime.datetime.now(TZ)
+    today_str = now.date().isoformat()
     tomorrow_md = (now.date() + datetime.timedelta(days=1)).strftime("%m-%d")
     with sqlite3.connect(DB_PATH) as conn:
-        rows = conn.execute("SELECT title, event_date, note FROM calendar_events").fetchall()
-    for title, ev_date, note in rows:
+        rows = conn.execute("SELECT id, title, event_date, note FROM calendar_events").fetchall()
+    for ev_id, title, ev_date, note in rows:
         if ev_date.endswith(tomorrow_md):
+            key = f"{today_str}:bday:{ev_id}"
+            if was_reminder_sent(key):
+                continue
             await safe_send_message(
                 context.bot,
                 ALLOWED_USER_ID,
                 f"🎂 <b>1-DAY BIRTHDAY / DATE ALERT:</b> Tomorrow is <b>{title}</b> ({ev_date})! {note}",
             )
+            mark_reminder_sent(key, today_str)
     await refresh_bottom_daily_list(context.bot, ALLOWED_USER_ID)
 
 
 async def job_timed_reminders(context: ContextTypes.DEFAULT_TYPE) -> None:
     if ALLOWED_USER_ID == 0 or get_focused_task():
         return
-    hhmm = datetime.datetime.now(TZ).strftime("%H:%M")
+    now = datetime.datetime.now(TZ)
+    today_str = now.date().isoformat()
+    hhmm = now.strftime("%H:%M")
     for t in list_tasks():
         if t.get("remind_time") == hhmm and t["done_today"] < t["target_count"]:
+            key = f"{today_str}:task:{t['id']}:{hhmm}"
+            if was_reminder_sent(key):
+                continue
             kb = InlineKeyboardMarkup([[InlineKeyboardButton(f"➕ Step #{t['id']}", callback_data=f"step:{t['id']}")]])
             caption = f"⏰ <b>Reminder:</b> #{t['id']} {t['title']} ({t['done_today']}/{t['target_count']})"
             if t.get("photo_file_id"):
                 await safe_send_photo(context.bot, ALLOWED_USER_ID, t["photo_file_id"], caption=caption, reply_markup=kb)
             else:
                 await safe_send_message(context.bot, ALLOWED_USER_ID, caption, reply_markup=kb)
+            mark_reminder_sent(key, today_str)
 
 
 async def job_daily_reset(context: ContextTypes.DEFAULT_TYPE) -> None:
