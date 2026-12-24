@@ -47,6 +47,12 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="notif-perm-btn" type="button" onclick="requestAlarmPermissionsAndAudio()" class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-300 hover:bg-amber-500/25">
+          🔔 Enable Alerts
+        </button>
+        <button id="alarm-sound-toggle-btn" type="button" onclick="toggleAlarmSound()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-white">
+          🔊 Sound: ON
+        </button>
         <button onclick="exportBackupJSON()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-sky-500/50 hover:text-white">
           💾 Export JSON
         </button>
@@ -596,6 +602,25 @@
     </section>
   </main>
 
+  <!-- Alarm Modal (Snooze / Stop / Mark Done) -->
+  <div id="alarm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-amber-400/50 bg-[#0b1222] p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="rounded-full bg-amber-500/20 border border-amber-500/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">⏰ Reminder Alarm</span>
+          <h3 id="alarm-modal-title" class="mt-2 text-lg font-extrabold text-white">Task Due</h3>
+          <p id="alarm-modal-meta" class="text-xs text-slate-400"></p>
+        </div>
+        <span id="alarm-queue-badge" class="rounded-lg bg-slate-800 px-2 py-1 text-[11px] font-bold text-sky-300">1</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <button type="button" onclick="snoozeCurrentAlarm(5)" class="rounded-xl border border-amber-500/40 bg-amber-500/15 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/25">💤 Snooze 5m</button>
+        <button type="button" onclick="completeCurrentAlarmTask()" class="rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400">✓ +1 Done</button>
+        <button type="button" onclick="dismissCurrentAlarm()" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700">⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl border border-sky-500/40 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl"></div>
 
   <script>
@@ -660,6 +685,11 @@
     function todayISO() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function currentHHMM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     }
 
     function addDaysISO(baseISO, deltaDays) {
@@ -734,11 +764,239 @@
       tasks: [],
       books: [],
       movies: [],
-      fitness: { weight: '', height: '', waist: '', chest: '', outcome: '', photo: '', has_photo: false, logs: [] }
+      fitness: { weight: '', height: '', waist: '', chest: '', outcome: '', photo: '', has_photo: false, logs: [] },
+      notificationSound: true,
+      alarmSnoozes: {}
     };
 
     let state = loadState();
     let pollTimerId = null;
+    let alarmTickId = null;
+
+    // --- ALARM & NOTIFICATION ENGINE ---
+    let audioCtx = null;
+    let alarmBeepTimer = null;
+    const alarmQueue = [];
+    let activeAlarm = null;
+    const triggeredThisSession = new Set();
+
+    function unlockAudioContext() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playAlarmChime() {
+      if (!state.notificationSound) return;
+      const ctx = unlockAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [880, 1174.66, 880];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.18 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.18);
+        osc.stop(now + idx * 0.18 + 0.17);
+      });
+    }
+
+    function startAlarmSoundLoop() {
+      stopAlarmSoundLoop();
+      playAlarmChime();
+      alarmBeepTimer = setInterval(playAlarmChime, 2400);
+    }
+
+    function stopAlarmSoundLoop() {
+      if (alarmBeepTimer) {
+        clearInterval(alarmBeepTimer);
+        alarmBeepTimer = null;
+      }
+    }
+
+    function renderAlarmHeaderControls() {
+      const soundBtn = document.getElementById('alarm-sound-toggle-btn');
+      if (soundBtn) {
+        soundBtn.textContent = state.notificationSound ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      }
+      const permBtn = document.getElementById('notif-perm-btn');
+      if (permBtn) {
+        if (!('Notification' in window)) {
+          permBtn.textContent = '🔕 Alerts Unsupported';
+        } else if (Notification.permission === 'granted') {
+          permBtn.textContent = '🔔 Alerts: ON';
+        } else if (Notification.permission === 'denied') {
+          permBtn.textContent = '🚫 Alerts Blocked';
+        } else {
+          permBtn.textContent = '🔔 Enable Alerts';
+        }
+      }
+    }
+
+    function toggleAlarmSound() {
+      state.notificationSound = !state.notificationSound;
+      if (state.notificationSound) unlockAudioContext();
+      else stopAlarmSoundLoop();
+      saveState();
+      renderAlarmHeaderControls();
+      showToast(state.notificationSound ? 'Alarm sound enabled.' : 'Alarm sound muted.');
+    }
+
+    async function requestAlarmPermissionsAndAudio() {
+      unlockAudioContext();
+      if (!('Notification' in window)) {
+        renderAlarmHeaderControls();
+        showToast('Browser Notifications unsupported — using in-app alarms.');
+        return;
+      }
+      if (Notification.permission === 'default') {
+        try {
+          const res = await Notification.requestPermission();
+          showToast(res === 'granted' ? 'Notifications enabled!' : 'Notifications not granted.');
+        } catch (e) {
+          showToast('Could not request notification permission.');
+        }
+      } else if (Notification.permission === 'denied') {
+        showToast('Notifications blocked in browser settings.');
+      } else {
+        playAlarmChime();
+        showToast('Notifications & sound active.');
+      }
+      renderAlarmHeaderControls();
+    }
+
+    function dispatchOSNotification(task, remindTime) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        const n = new Notification(`⏰ ${task.title}`, {
+          body: `${task.section} • Scheduled ${remindTime}`,
+          tag: `pf-task-${task.id}-${todayISO()}-${remindTime}`,
+          renotify: true
+        });
+        n.onclick = () => {
+          window.focus();
+          n.close();
+        };
+      } catch (e) {
+        // Fallback handled by in-app Alarm Modal
+      }
+    }
+
+    function enqueueAlarm(item) {
+      const exists = (activeAlarm && activeAlarm.key === item.key) || alarmQueue.some(q => q.key === item.key);
+      if (exists) return;
+      if (!activeAlarm) {
+        activeAlarm = item;
+        renderAlarmModal();
+        startAlarmSoundLoop();
+      } else {
+        alarmQueue.push(item);
+        renderAlarmModal();
+      }
+    }
+
+    function renderAlarmModal() {
+      const modal = document.getElementById('alarm-modal');
+      if (!modal) return;
+      if (!activeAlarm) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        stopAlarmSoundLoop();
+        return;
+      }
+      document.getElementById('alarm-modal-title').textContent = activeAlarm.title;
+      document.getElementById('alarm-modal-meta').textContent = `${activeAlarm.section} • ${activeAlarm.remindTime} (${activeAlarm.dateISO})`;
+      const qBadge = document.getElementById('alarm-queue-badge');
+      if (qBadge) qBadge.textContent = alarmQueue.length > 0 ? `+${alarmQueue.length} queued` : 'DUE';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function advanceAlarmQueue() {
+      activeAlarm = alarmQueue.shift() || null;
+      renderAlarmModal();
+      if (activeAlarm) startAlarmSoundLoop();
+    }
+
+    function dismissCurrentAlarm() {
+      if (!activeAlarm) return;
+      const task = state.tasks.find(t => String(t.id) === String(activeAlarm.taskId));
+      if (task) task.last_reminded_date = activeAlarm.dateISO;
+      if (state.alarmSnoozes && Object.prototype.hasOwnProperty.call(state.alarmSnoozes, activeAlarm.taskId)) {
+        delete state.alarmSnoozes[activeAlarm.taskId];
+      }
+      saveState();
+      advanceAlarmQueue();
+    }
+
+    function snoozeCurrentAlarm(minutes = 5) {
+      if (!activeAlarm) return;
+      if (!state.alarmSnoozes || typeof state.alarmSnoozes !== 'object') state.alarmSnoozes = {};
+      state.alarmSnoozes[activeAlarm.taskId] = Date.now() + minutes * 60000;
+      triggeredThisSession.delete(activeAlarm.key);
+      saveState();
+      showToast(`Snoozed "${activeAlarm.title}" for ${minutes} min.`);
+      advanceAlarmQueue();
+    }
+
+    function completeCurrentAlarmTask() {
+      if (!activeAlarm) return;
+      const idNum = Number(activeAlarm.taskId);
+      const targetId = Number.isNaN(idNum) ? activeAlarm.taskId : idNum;
+      stepTask(targetId);
+      dismissCurrentAlarm();
+    }
+
+    function checkDueAlarms() {
+      const today = todayISO();
+      const nowHHMM = currentHHMM();
+      const nowMs = Date.now();
+      const snoozes = state.alarmSnoozes || {};
+
+      for (const task of state.tasks || []) {
+        const remindTime = String(task.remind_time || '').trim();
+        if (!/^\d{2}:\d{2}$/.test(remindTime)) continue;
+        if (!isTaskDueOnDate(task, today)) continue;
+        const targetCount = Math.max(1, Number(task.target_count) || 1);
+        if (getTaskDoneForDate(task, today) >= targetCount) continue;
+
+        const snoozeUntil = Number(snoozes[task.id] || 0);
+        const isSnoozeDue = snoozeUntil > 0 && nowMs >= snoozeUntil;
+        const isTimeDue = nowHHMM >= remindTime;
+        if (!isTimeDue && !isSnoozeDue) continue;
+
+        const key = `${task.id}:${today}:${remindTime}:${isSnoozeDue ? snoozeUntil : 'base'}`;
+        if (triggeredThisSession.has(key)) continue;
+        if (!isSnoozeDue && task.last_reminded_date === today) continue;
+
+        triggeredThisSession.add(key);
+        task.last_reminded_date = today;
+        if (isSnoozeDue) delete snoozes[task.id];
+
+        enqueueAlarm({
+          key,
+          taskId: task.id,
+          title: task.title || 'Reminder',
+          section: task.section || 'Task',
+          remindTime,
+          dateISO: today
+        });
+        dispatchOSNotification(task, remindTime);
+        saveState();
+      }
+    }
 
     function getTaskDoneForDate(task, dateISO = todayISO()) {
       const map = task?.completions_by_date;
@@ -766,6 +1024,8 @@
         const merged = {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
+          notificationSound: parsed.notificationSound !== undefined ? Boolean(parsed.notificationSound) : true,
+          alarmSnoozes: parsed.alarmSnoozes && typeof parsed.alarmSnoozes === 'object' ? { ...parsed.alarmSnoozes } : {},
           selectedCalendarDate: parsed.selectedCalendarDate || parsed.calendarCursor || todayISO(),
           deletedTaskKeys: Array.isArray(parsed.deletedTaskKeys) ? parsed.deletedTaskKeys : [],
           deletedFitnessDates: Array.isArray(parsed.deletedFitnessDates) ? parsed.deletedFitnessDates : [],
@@ -963,6 +1223,7 @@
           brand: 'Parsa_Farnia',
           exported_at: new Date().toISOString(),
           lastActiveDate: state.lastActiveDate,
+          notificationSound: Boolean(state.notificationSound),
           syncUrl: state.syncUrl || '',
           booksSyncUrl: state.booksSyncUrl || '',
           moviesSyncUrl: state.moviesSyncUrl || '',
@@ -1184,9 +1445,10 @@
       body.innerHTML = `<div class="flex flex-wrap gap-2"><span class="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-bold text-emerald-300">${pct}% Completion</span><span class="rounded-lg bg-sky-500/15 border border-sky-500/30 px-2.5 py-1 font-bold text-sky-300">💧 ${glasses}/${state.waterGoal}</span><span class="rounded-lg bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 font-bold text-purple-300">Tasks: ${doneTasks.length}/${dueTasks.length}</span></div>${events.length ? `<div class="text-amber-300 font-semibold">Events: ${events.map(e => escapeHtml(e.title)).join(', ')}</div>` : ''}`;
     }
 
-    // --- TASKS (Task 3: photo option removed from Overview task cards) ---
+    // --- TASKS ---
     function handleAddTask(event) {
       event.preventDefault();
+      unlockAudioContext();
       const title = document.getElementById('new-task-title')?.value.trim();
       const section = document.getElementById('new-task-section')?.value || 'Productivity';
       const chosenTrack = document.getElementById('new-task-submodule')?.value || (state.productivityTracks?.[0]?.name || 'AI Platforms & Bots');
@@ -1212,7 +1474,8 @@
       saveState(true);
       document.getElementById('new-task-title').value = '';
       renderAll();
-      showToast(`Added "${title}" (${repeat})`);
+      checkDueAlarms();
+      showToast(`Added "${title}" (${repeat}, ⏰ ${remind_time})`);
     }
 
     function stepTask(id) {
@@ -1533,7 +1796,7 @@
       document.getElementById('money-tx-list').innerHTML = txs.map(t => `<div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#070c18] p-2.5 text-xs"><div><div class="font-bold text-white">${escapeHtml(t.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(t.category)} • ${escapeHtml(t.date)}</div></div><span class="font-extrabold ${t.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">$${Number(t.amount).toLocaleString()}</span></div>`).join('');
     }
 
-    // --- TASK 2: 30-DAY CHALLENGES WITH REAL CALENDAR DATES & 3 STATES ---
+    // --- 30-DAY CHALLENGES ---
     function getChallengeStatusMap(ch) {
       if (!ch.statusByDate || typeof ch.statusByDate !== 'object') ch.statusByDate = {};
       const startISO = ch.startDate || todayISO();
@@ -1746,9 +2009,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'parsa_farnia_backup.json'; a.click(); URL.revokeObjectURL(url);
     }
-    function importBackupJSON(event) { const f = event.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { try { state = { ...state, ...JSON.parse(String(r.result)) }; await hydrateFromIndexedDB(); saveState(); renderAll(); } catch (e) {} }; r.readAsText(f); }
+    function importBackupJSON(event) { const f = event.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { try { state = { ...state, ...JSON.parse(String(r.result)) }; await hydrateFromIndexedDB(); saveState(); renderAlarmHeaderControls(); renderAll(); } catch (e) {} }; r.readAsText(f); }
 
     async function runConsolidatedSyncTick(silent = true) {
+      checkDueAlarms();
       if (document.hidden) return;
       runDailyRolloverIfNeeded();
       if (state.syncUrl) await syncFromRemoteJSON(silent);
@@ -1767,6 +2031,28 @@
       if (state.syncIntervalMs > 0) pollTimerId = setInterval(() => runConsolidatedSyncTick(true), state.syncIntervalMs);
     }
 
+    function mergeRemoteTasksPreservingLocalState(existing = [], incoming = []) {
+      const byKey = new Map();
+      const keyOf = (t) => t.id != null ? `id:${t.id}` : `sig:${String(t.title || '').toLowerCase()}::${String(t.section || '').toLowerCase()}`;
+      for (const local of existing) byKey.set(keyOf(local), local);
+      for (const rem of incoming) {
+        const k = keyOf(rem);
+        const local = byKey.get(k);
+        if (!local) {
+          byKey.set(k, rem);
+          continue;
+        }
+        const mergedCompletions = { ...(rem.completions_by_date || {}), ...(local.completions_by_date || {}) };
+        byKey.set(k, {
+          ...rem,
+          remind_time: local.remind_time || rem.remind_time || '',
+          last_reminded_date: (local.last_reminded_date || '') > (rem.last_reminded_date || '') ? local.last_reminded_date : (rem.last_reminded_date || ''),
+          completions_by_date: mergedCompletions
+        });
+      }
+      return Array.from(byKey.values());
+    }
+
     async function syncFromRemoteJSON(silent = false) {
       const url = cleanRemoteJsonUrl(document.getElementById('sync-url-input')?.value || state.syncUrl || '');
       const statusBadge = document.getElementById('sync-status-badge');
@@ -1774,7 +2060,7 @@
       state.syncUrl = url; saveState();
       const data = await fetchJsonWithStatus(url, 'sync-status-badge', 'Bot');
       if (!data) return;
-      if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+      if (Array.isArray(data.tasks)) state.tasks = mergeRemoteTasksPreservingLocalState(state.tasks || [], data.tasks);
       if (Array.isArray(data.calendarEntries)) state.calendarEntries = data.calendarEntries;
       if (Array.isArray(data.notes)) state.notes = data.notes;
       if (data.money) applyImportedMoneyPayload(data.money, true);
@@ -1783,6 +2069,7 @@
     }
 
     function renderAll() {
+      renderAlarmHeaderControls();
       checkBirthdayAlerts();
       renderOverviewNavigator();
       renderHydrationAndCompletion();
@@ -1798,6 +2085,7 @@
     }
 
     document.addEventListener('click', (event) => {
+      unlockAudioContext();
       const catBtn = event.target.closest('[data-filter-section]');
       if (catBtn) { filterTasksBySection(catBtn.dataset.filterSection || 'ALL'); return; }
       const trackBtn = event.target.closest('[data-prod-track-index]');
@@ -1821,6 +2109,9 @@
       const intervalSel = document.getElementById('sync-interval-select'); if (intervalSel) intervalSel.value = String(state.syncIntervalMs ?? 15000);
       configureLiveSync();
       renderAll();
+      checkDueAlarms();
+      if (alarmTickId) clearInterval(alarmTickId);
+      alarmTickId = setInterval(checkDueAlarms, 15000);
     });
   </script>
 </body>
