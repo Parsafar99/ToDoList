@@ -48,7 +48,6 @@
   "deletedTaskKeys": [
   ],
   "deletedFitnessDates": [
-    "2026-12-16"
   ],
   "deletedCalendarIds": [
     5,
@@ -62,11 +61,6 @@
   "calendarView": "month",
   "calendarCursor": "2026-12-16",
   "waterByDate": {
-    "2026-12-16": 0,
-    "2026-12-17": 8,
-    "2026-12-18": 5,
-    "2026-12-20": 1,
-    "2026-12-22": 1
   },
   "waterGoal": 8,
   "calendarEntries": [
@@ -101,7 +95,7 @@
     {
       "id": 5,
       "title": "Pegah's Birthday",
-      "date": "1990-03-12",
+      "date": "1990-12-03",
       "kind": "Birthday",
       "note": ""
     },
