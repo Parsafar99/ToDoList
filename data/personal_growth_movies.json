@@ -2449,6 +2449,12 @@
       "rating": 8
     },
     {
+      "title": "And Justice for All",
+      "type": "Movie",
+      "status": "Watched",
+      "rating": null
+    },
+    {
       "title": "The Social Dilemma",
       "type": "Movie",
       "status": "Watchlist",
@@ -2930,12 +2936,6 @@
     },
     {
       "title": "Cast Away",
-      "type": "Movie",
-      "status": "Watchlist",
-      "rating": null
-    },
-    {
-      "title": "And Justice for All",
       "type": "Movie",
       "status": "Watchlist",
       "rating": null
