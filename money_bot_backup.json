@@ -1,26 +1,179 @@
 {
-  "source": "benjies",
-  "exported_at": "2026-12-23T22:30:00",
-  "scope_month": "all",
-  "summary_month": "2026-12",
-  "all_time": {
-    "income_eur": 0.0,
-    "expense_eur": 0.0,
-    "left_eur": 0.0
+  "lastActiveDate": "2026-12-24",
+  "selectedOverviewDate": "2026-12-24",
+  "selectedCalendarDate": "2026-12-24",
+  "focusedTaskIds": [],
+  "filterSection": "ALL",
+  "customCategories": [
+    "University",
+    "Productivity",
+    "Fitness",
+    "Self-Care",
+    "Groceries",
+    "Books",
+    "Movies"
+  ],
+  "productivityTracks": [
+    {
+      "name": "AI Platforms & Bots",
+      "icon": "🤖",
+      "desc": "Telegram bots, LLM agents & automation"
+    },
+    {
+      "name": "Python & ML",
+      "icon": "🐍",
+      "desc": "Python engineering, data & machine learning"
+    },
+    {
+      "name": "Trade & Forex",
+      "icon": "📈",
+      "desc": "Technical setups, journaling & risk rules"
+    },
+    {
+      "name": "Content & Apps",
+      "icon": "🎥",
+      "desc": "YouTube, Instagram & Parsa_Farnia web app"
+    },
+    {
+      "name": "Chess & Podcasts",
+      "icon": "♟️",
+      "desc": "Daily tactics & high-signal audio learning"
+    }
+  ],
+  "syncUrl": "https://raw.githubusercontent.com/Parsafar99/ToDoList/main/parsa_farnia_backup.json",
+  "booksSyncUrl": "https://raw.githubusercontent.com/Parsafar99/ToDoList/main/personal_growth_books.json",
+  "moviesSyncUrl": "https://raw.githubusercontent.com/Parsafar99/ToDoList/main/data/personal_growth_movies.json",
+  "githubToken": "",
+  "syncIntervalMs": 15000,
+  "deletedTaskKeys": [
+  ],
+  "deletedFitnessDates": [
+    "2026-12-16"
+  ],
+  "deletedCalendarIds": [
+    5,
+    5,
+    5
+  ],
+  "deletedNoteIds": [],
+  "prodSubmoduleFilter": "ALL",
+  "bookStatusFilter": "ALL",
+  "movieTypeFilter": "ALL",
+  "calendarView": "month",
+  "calendarCursor": "2026-12-16",
+  "waterByDate": {
+    "2026-12-16": 0,
+    "2026-12-17": 8,
+    "2026-12-18": 5,
+    "2026-12-20": 1,
+    "2026-12-22": 1
   },
-  "monthly": {
-    "month": "2026-12",
-    "income_eur": 0.0,
-    "fixed_eur": 0.0,
-    "variable_eur": 0.0,
-    "left_eur": 0.0,
-    "unallocated_eur": 0.0,
-    "needs_eur": 0.0,
-    "wants_eur": 0.0,
-    "by_category": []
+  "waterGoal": 8,
+  "calendarEntries": [
+    {
+      "id": 1,
+      "title": "Pedram's Birthday",
+      "date": "1998-04-01",
+      "kind": "Birthday",
+      "note": ""
+    },
+    {
+      "id": 2,
+      "title": "Amir's Birthday",
+      "date": "1996-03-21",
+      "kind": "Birthday",
+      "note": ""
+    },
+    {
+      "id": 3,
+      "title": "Mom's Birthday",
+      "date": "1970-08-16",
+      "kind": "Birthday",
+      "note": ""
+    },
+    {
+      "id": 4,
+      "title": "Manouchehr's Birthday",
+      "date": "1965-02-24",
+      "kind": "Birthday",
+      "note": ""
+    },
+    {
+      "id": 5,
+      "title": "Pegah's Birthday",
+      "date": "1990-03-12",
+      "kind": "Birthday",
+      "note": ""
+    },
+    {
+      "id": 6,
+      "title": "Leyli's Birthday",
+      "date": "1997-04-17",
+      "kind": "Birthday",
+      "note": ""
+    },
+    {
+      "id": 7,
+      "title": "Parsa's Birthday",
+      "date": "1999-04-15",
+      "kind": "Birthday",
+      "note": ""
+    },
+    {
+      "id": 8,
+      "title": "Yasna's Birthday",
+      "date": "2004-12-02",
+      "kind": "Birthday",
+      "note": ""
+    }
+  ],
+  "uniExams": [],
+  "activeNoteId": 1,
+  "notes": [
+    {
+      "id": 1,
+      "title": "New Page",
+      "tag": "Daily Reflection",
+      "updatedAt": "2026-12-16",
+      "body": ""
+    }
+  ],
+  "money": {
+    "syncUrl": "https://raw.githubusercontent.com/Parsafar99/ToDoList/main/money_bot_backup.json",
+    "expenseCategories": [
+      "Groceries",
+      "Transport & Gas",
+      "Learning & Tools",
+      "Dining & Coffee",
+      "Health & Care",
+      "Other"
+    ],
+    "fixedCosts": [],
+    "transactions": []
   },
-  "budgets": [],
-  "fixed_costs": [],
-  "boxes": [],
-  "transactions": []
+  "challenges": [
+  ],
+  "tasks": [
+  ],
+  "books": [
+  ],
+  "movies": [
+  ],
+  "fitness": {
+    "logs": [
+      {
+        "id": 1797426416191,
+        "date": "2026-08-22",
+        "weight": 75.6,
+        "height": 174,
+        "waist": 90,
+        "chest": 100,
+        "bmi": 25,
+        "outcome": "",
+        "has_photo": false,
+        "photo": ""
+      }
+    ]
+  },
+  "notificationSound": true
 }
