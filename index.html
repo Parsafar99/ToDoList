@@ -47,12 +47,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <button id="notif-perm-btn" type="button" onclick="requestAlarmPermissionsAndAudio()" class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-300 hover:bg-amber-500/25">
-          🔔 Enable Alerts
-        </button>
-        <button id="alarm-sound-toggle-btn" type="button" onclick="toggleAlarmSound()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-white">
-          🔊 Sound: ON
-        </button>
         <button onclick="exportBackupJSON()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-sky-500/50 hover:text-white">
           💾 Export JSON
         </button>
@@ -60,6 +54,9 @@
           📂 Load JSON
           <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
         </label>
+        <button onclick="restoreLatestSnapshot()" class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-300 hover:bg-amber-500/25">
+          🛡️ Restore Snapshot
+        </button>
         <button onclick="toggleHostingDrawer()" class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 font-semibold text-sky-300 hover:bg-sky-500/25">
           ☁️ Auto-Sync Guide
         </button>
@@ -336,6 +333,7 @@
             <button onclick="deleteCurrentNotePage()" class="rounded-xl border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/50">Delete</button>
           </div>
           <textarea id="note-editor-body" oninput="updateCurrentNote()" rows="14" placeholder="Write your journal, ideas, or reflections..." class="w-full rounded-xl border border-slate-800 bg-[#060b16] p-4 text-xs leading-relaxed text-slate-200 focus:border-sky-500 focus:outline-none"></textarea>
+          <div id="note-save-indicator" class="text-[11px] text-slate-400">Protected by local save + IndexedDB snapshots</div>
         </div>
       </div>
     </section>
@@ -602,36 +600,19 @@
     </section>
   </main>
 
-  <!-- Alarm Modal (Snooze / Stop / Mark Done) -->
-  <div id="alarm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-2xl border border-amber-400/50 bg-[#0b1222] p-5 shadow-2xl space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <span class="rounded-full bg-amber-500/20 border border-amber-500/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">⏰ Reminder Alarm</span>
-          <h3 id="alarm-modal-title" class="mt-2 text-lg font-extrabold text-white">Task Due</h3>
-          <p id="alarm-modal-meta" class="text-xs text-slate-400"></p>
-        </div>
-        <span id="alarm-queue-badge" class="rounded-lg bg-slate-800 px-2 py-1 text-[11px] font-bold text-sky-300">1</span>
-      </div>
-      <div class="grid grid-cols-3 gap-2 pt-1">
-        <button type="button" onclick="snoozeCurrentAlarm(5)" class="rounded-xl border border-amber-500/40 bg-amber-500/15 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/25">💤 Snooze 5m</button>
-        <button type="button" onclick="completeCurrentAlarmTask()" class="rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400">✓ +1 Done</button>
-        <button type="button" onclick="dismissCurrentAlarm()" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-white hover:bg-slate-700">⏹ Stop</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl border border-sky-500/40 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl"></div>
 
   <script>
     const STORAGE_KEY = 'parsa_farnia_os_v9';
     const IDB_NAME = 'parsa_farnia_media_db_v1';
-    const IDB_VERSION = 1;
+    const IDB_VERSION = 2;
     const STORE_PHOTOS = 'photos';
     const STORE_CATALOGS = 'catalogs';
+    const STORE_SNAPSHOTS = 'snapshots';
 
     let idbPromise = null;
     const photoCache = new Map();
+    let notePushTimerId = null;
 
     function openMediaDB() {
       if (idbPromise) return idbPromise;
@@ -642,6 +623,7 @@
           const db = event.target.result;
           if (!db.objectStoreNames.contains(STORE_PHOTOS)) db.createObjectStore(STORE_PHOTOS);
           if (!db.objectStoreNames.contains(STORE_CATALOGS)) db.createObjectStore(STORE_CATALOGS);
+          if (!db.objectStoreNames.contains(STORE_SNAPSHOTS)) db.createObjectStore(STORE_SNAPSHOTS);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
@@ -651,7 +633,7 @@
 
     async function idbPut(storeName, key, value) {
       const db = await openMediaDB();
-      if (!db) return;
+      if (!db) return false;
       return new Promise((resolve) => {
         const tx = db.transaction(storeName, 'readwrite');
         tx.objectStore(storeName).put(value, key);
@@ -673,7 +655,7 @@
 
     async function idbDelete(storeName, key) {
       const db = await openMediaDB();
-      if (!db) return;
+      if (!db) return false;
       return new Promise((resolve) => {
         const tx = db.transaction(storeName, 'readwrite');
         tx.objectStore(storeName).delete(key);
@@ -682,14 +664,32 @@
       });
     }
 
+    async function saveSnapshot(reason = 'auto') {
+      const snap = {
+        reason,
+        savedAt: new Date().toISOString(),
+        state: buildLeanStorageSnapshot()
+      };
+      await idbPut(STORE_SNAPSHOTS, 'latest', snap);
+      await idbPut(STORE_SNAPSHOTS, `snap:${Date.now()}`, snap);
+    }
+
+    async function restoreLatestSnapshot() {
+      const snap = await idbGet(STORE_SNAPSHOTS, 'latest');
+      if (!snap || !snap.state) {
+        showToast('No IndexedDB snapshot available yet.');
+        return;
+      }
+      state = normalizeIncomingState(snap.state);
+      await hydrateFromIndexedDB();
+      saveState(false);
+      renderAll();
+      showToast(`Restored snapshot from ${new Date(snap.savedAt).toLocaleString()} (${snap.reason}).`);
+    }
+
     function todayISO() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    }
-
-    function currentHHMM() {
-      const now = new Date();
-      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     }
 
     function addDaysISO(baseISO, deltaDays) {
@@ -753,7 +753,7 @@
       calendarEntries: [],
       uniExams: [],
       activeNoteId: 1,
-      notes: [{ id: 1, title: 'New Page', tag: 'Daily Reflection', updatedAt: todayISO(), body: '' }],
+      notes: [{ id: 1, title: 'New Page', tag: 'Daily Reflection', updatedAt: new Date().toISOString(), rev: 1, body: '' }],
       money: {
         syncUrl: '',
         expenseCategories: ['Groceries', 'Transport & Gas', 'Learning & Tools', 'Dining & Coffee', 'Health & Care', 'Other'],
@@ -764,239 +764,73 @@
       tasks: [],
       books: [],
       movies: [],
-      fitness: { weight: '', height: '', waist: '', chest: '', outcome: '', photo: '', has_photo: false, logs: [] },
-      notificationSound: true,
-      alarmSnoozes: {}
+      fitness: { weight: '', height: '', waist: '', chest: '', outcome: '', photo: '', has_photo: false, logs: [] }
     };
+
+    function normalizeIncomingState(parsed) {
+      const base = structuredClone(DEFAULT_STATE);
+      const src = parsed && typeof parsed === 'object' ? parsed : {};
+      const notes = Array.isArray(src.notes) && src.notes.length
+        ? src.notes.map((n, idx) => ({
+            id: n?.id ?? (idx + 1),
+            title: String(n?.title ?? 'Untitled Page'),
+            tag: String(n?.tag ?? 'Daily Reflection'),
+            updatedAt: n?.updatedAt || new Date().toISOString(),
+            rev: Number(n?.rev) || 1,
+            body: String(n?.body ?? '')
+          }))
+        : base.notes;
+
+      return {
+        ...base,
+        ...src,
+        selectedCalendarDate: src.selectedCalendarDate || src.calendarCursor || todayISO(),
+        deletedTaskKeys: Array.isArray(src.deletedTaskKeys) ? src.deletedTaskKeys : [],
+        deletedFitnessDates: Array.isArray(src.deletedFitnessDates) ? src.deletedFitnessDates : [],
+        deletedCalendarIds: Array.isArray(src.deletedCalendarIds) ? src.deletedCalendarIds : [],
+        deletedNoteIds: Array.isArray(src.deletedNoteIds) ? src.deletedNoteIds : [],
+        notes,
+        activeNoteId: notes.some(n => String(n.id) === String(src.activeNoteId)) ? src.activeNoteId : notes[0].id,
+        focusedTaskIds: Array.isArray(src.focusedTaskIds) ? src.focusedTaskIds : [],
+        fitness: {
+          ...base.fitness,
+          ...(src.fitness || {}),
+          photo: '',
+          has_photo: Boolean(src.fitness?.has_photo || src.fitness?.photo),
+          logs: (Array.isArray(src.fitness?.logs) ? src.fitness.logs : []).map(l => ({
+            ...l,
+            photo: '',
+            has_photo: Boolean(l?.has_photo || l?.photo)
+          }))
+        },
+        money: {
+          ...base.money,
+          ...(src.money || {}),
+          expenseCategories: Array.isArray(src.money?.expenseCategories) && src.money.expenseCategories.length
+            ? src.money.expenseCategories
+            : base.money.expenseCategories,
+          fixedCosts: Array.isArray(src.money?.fixedCosts) ? src.money.fixedCosts : [],
+          transactions: Array.isArray(src.money?.transactions) ? src.money.transactions : []
+        },
+        books: Array.isArray(src.books) ? src.books : [],
+        movies: Array.isArray(src.movies) ? src.movies : [],
+        tasks: (Array.isArray(src.tasks) ? src.tasks : []).map(t => ({
+          ...t,
+          repeat: normalizeRepeatLabel(t.repeat || t.frequency),
+          scheduled_date: t.scheduled_date || todayISO(),
+          last_completed_date: t.last_completed_date || '',
+          completed_dates: Array.isArray(t.completed_dates) ? t.completed_dates : [],
+          has_photo: Boolean(t.has_photo || t.photo_data),
+          photo_data: '',
+          completions_by_date: t.completions_by_date && typeof t.completions_by_date === 'object'
+            ? { ...t.completions_by_date }
+            : (Number(t.done_today) > 0 ? { [todayISO()]: Number(t.done_today) } : {})
+        }))
+      };
+    }
 
     let state = loadState();
     let pollTimerId = null;
-    let alarmTickId = null;
-
-    // --- ALARM & NOTIFICATION ENGINE ---
-    let audioCtx = null;
-    let alarmBeepTimer = null;
-    const alarmQueue = [];
-    let activeAlarm = null;
-    const triggeredThisSession = new Set();
-
-    function unlockAudioContext() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        return audioCtx;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function playAlarmChime() {
-      if (!state.notificationSound) return;
-      const ctx = unlockAudioContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const notes = [880, 1174.66, 880];
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.18);
-        gain.gain.setValueAtTime(0.001, now + idx * 0.18);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.18 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 0.16);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.18);
-        osc.stop(now + idx * 0.18 + 0.17);
-      });
-    }
-
-    function startAlarmSoundLoop() {
-      stopAlarmSoundLoop();
-      playAlarmChime();
-      alarmBeepTimer = setInterval(playAlarmChime, 2400);
-    }
-
-    function stopAlarmSoundLoop() {
-      if (alarmBeepTimer) {
-        clearInterval(alarmBeepTimer);
-        alarmBeepTimer = null;
-      }
-    }
-
-    function renderAlarmHeaderControls() {
-      const soundBtn = document.getElementById('alarm-sound-toggle-btn');
-      if (soundBtn) {
-        soundBtn.textContent = state.notificationSound ? '🔊 Sound: ON' : '🔇 Sound: OFF';
-      }
-      const permBtn = document.getElementById('notif-perm-btn');
-      if (permBtn) {
-        if (!('Notification' in window)) {
-          permBtn.textContent = '🔕 Alerts Unsupported';
-        } else if (Notification.permission === 'granted') {
-          permBtn.textContent = '🔔 Alerts: ON';
-        } else if (Notification.permission === 'denied') {
-          permBtn.textContent = '🚫 Alerts Blocked';
-        } else {
-          permBtn.textContent = '🔔 Enable Alerts';
-        }
-      }
-    }
-
-    function toggleAlarmSound() {
-      state.notificationSound = !state.notificationSound;
-      if (state.notificationSound) unlockAudioContext();
-      else stopAlarmSoundLoop();
-      saveState();
-      renderAlarmHeaderControls();
-      showToast(state.notificationSound ? 'Alarm sound enabled.' : 'Alarm sound muted.');
-    }
-
-    async function requestAlarmPermissionsAndAudio() {
-      unlockAudioContext();
-      if (!('Notification' in window)) {
-        renderAlarmHeaderControls();
-        showToast('Browser Notifications unsupported — using in-app alarms.');
-        return;
-      }
-      if (Notification.permission === 'default') {
-        try {
-          const res = await Notification.requestPermission();
-          showToast(res === 'granted' ? 'Notifications enabled!' : 'Notifications not granted.');
-        } catch (e) {
-          showToast('Could not request notification permission.');
-        }
-      } else if (Notification.permission === 'denied') {
-        showToast('Notifications blocked in browser settings.');
-      } else {
-        playAlarmChime();
-        showToast('Notifications & sound active.');
-      }
-      renderAlarmHeaderControls();
-    }
-
-    function dispatchOSNotification(task, remindTime) {
-      if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      try {
-        const n = new Notification(`⏰ ${task.title}`, {
-          body: `${task.section} • Scheduled ${remindTime}`,
-          tag: `pf-task-${task.id}-${todayISO()}-${remindTime}`,
-          renotify: true
-        });
-        n.onclick = () => {
-          window.focus();
-          n.close();
-        };
-      } catch (e) {
-        // Fallback handled by in-app Alarm Modal
-      }
-    }
-
-    function enqueueAlarm(item) {
-      const exists = (activeAlarm && activeAlarm.key === item.key) || alarmQueue.some(q => q.key === item.key);
-      if (exists) return;
-      if (!activeAlarm) {
-        activeAlarm = item;
-        renderAlarmModal();
-        startAlarmSoundLoop();
-      } else {
-        alarmQueue.push(item);
-        renderAlarmModal();
-      }
-    }
-
-    function renderAlarmModal() {
-      const modal = document.getElementById('alarm-modal');
-      if (!modal) return;
-      if (!activeAlarm) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        stopAlarmSoundLoop();
-        return;
-      }
-      document.getElementById('alarm-modal-title').textContent = activeAlarm.title;
-      document.getElementById('alarm-modal-meta').textContent = `${activeAlarm.section} • ${activeAlarm.remindTime} (${activeAlarm.dateISO})`;
-      const qBadge = document.getElementById('alarm-queue-badge');
-      if (qBadge) qBadge.textContent = alarmQueue.length > 0 ? `+${alarmQueue.length} queued` : 'DUE';
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function advanceAlarmQueue() {
-      activeAlarm = alarmQueue.shift() || null;
-      renderAlarmModal();
-      if (activeAlarm) startAlarmSoundLoop();
-    }
-
-    function dismissCurrentAlarm() {
-      if (!activeAlarm) return;
-      const task = state.tasks.find(t => String(t.id) === String(activeAlarm.taskId));
-      if (task) task.last_reminded_date = activeAlarm.dateISO;
-      if (state.alarmSnoozes && Object.prototype.hasOwnProperty.call(state.alarmSnoozes, activeAlarm.taskId)) {
-        delete state.alarmSnoozes[activeAlarm.taskId];
-      }
-      saveState();
-      advanceAlarmQueue();
-    }
-
-    function snoozeCurrentAlarm(minutes = 5) {
-      if (!activeAlarm) return;
-      if (!state.alarmSnoozes || typeof state.alarmSnoozes !== 'object') state.alarmSnoozes = {};
-      state.alarmSnoozes[activeAlarm.taskId] = Date.now() + minutes * 60000;
-      triggeredThisSession.delete(activeAlarm.key);
-      saveState();
-      showToast(`Snoozed "${activeAlarm.title}" for ${minutes} min.`);
-      advanceAlarmQueue();
-    }
-
-    function completeCurrentAlarmTask() {
-      if (!activeAlarm) return;
-      const idNum = Number(activeAlarm.taskId);
-      const targetId = Number.isNaN(idNum) ? activeAlarm.taskId : idNum;
-      stepTask(targetId);
-      dismissCurrentAlarm();
-    }
-
-    function checkDueAlarms() {
-      const today = todayISO();
-      const nowHHMM = currentHHMM();
-      const nowMs = Date.now();
-      const snoozes = state.alarmSnoozes || {};
-
-      for (const task of state.tasks || []) {
-        const remindTime = String(task.remind_time || '').trim();
-        if (!/^\d{2}:\d{2}$/.test(remindTime)) continue;
-        if (!isTaskDueOnDate(task, today)) continue;
-        const targetCount = Math.max(1, Number(task.target_count) || 1);
-        if (getTaskDoneForDate(task, today) >= targetCount) continue;
-
-        const snoozeUntil = Number(snoozes[task.id] || 0);
-        const isSnoozeDue = snoozeUntil > 0 && nowMs >= snoozeUntil;
-        const isTimeDue = nowHHMM >= remindTime;
-        if (!isTimeDue && !isSnoozeDue) continue;
-
-        const key = `${task.id}:${today}:${remindTime}:${isSnoozeDue ? snoozeUntil : 'base'}`;
-        if (triggeredThisSession.has(key)) continue;
-        if (!isSnoozeDue && task.last_reminded_date === today) continue;
-
-        triggeredThisSession.add(key);
-        task.last_reminded_date = today;
-        if (isSnoozeDue) delete snoozes[task.id];
-
-        enqueueAlarm({
-          key,
-          taskId: task.id,
-          title: task.title || 'Reminder',
-          section: task.section || 'Task',
-          remindTime,
-          dateISO: today
-        });
-        dispatchOSNotification(task, remindTime);
-        saveState();
-      }
-    }
 
     function getTaskDoneForDate(task, dateISO = todayISO()) {
       const map = task?.completions_by_date;
@@ -1020,46 +854,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('parsa_farnia_os_v8') || localStorage.getItem('parsa_farnia_os_v7');
         if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        const merged = {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          notificationSound: parsed.notificationSound !== undefined ? Boolean(parsed.notificationSound) : true,
-          alarmSnoozes: parsed.alarmSnoozes && typeof parsed.alarmSnoozes === 'object' ? { ...parsed.alarmSnoozes } : {},
-          selectedCalendarDate: parsed.selectedCalendarDate || parsed.calendarCursor || todayISO(),
-          deletedTaskKeys: Array.isArray(parsed.deletedTaskKeys) ? parsed.deletedTaskKeys : [],
-          deletedFitnessDates: Array.isArray(parsed.deletedFitnessDates) ? parsed.deletedFitnessDates : [],
-          deletedCalendarIds: Array.isArray(parsed.deletedCalendarIds) ? parsed.deletedCalendarIds : [],
-          deletedNoteIds: Array.isArray(parsed.deletedNoteIds) ? parsed.deletedNoteIds : [],
-          fitness: {
-            ...DEFAULT_STATE.fitness,
-            ...(parsed.fitness || {}),
-            photo: '',
-            has_photo: Boolean(parsed.fitness?.has_photo || parsed.fitness?.photo),
-            logs: (Array.isArray(parsed.fitness?.logs) ? parsed.fitness.logs : []).map(l => ({ ...l, photo: '', has_photo: Boolean(l?.has_photo || l?.photo) }))
-          },
-          money: {
-            ...DEFAULT_STATE.money,
-            ...(parsed.money || {}),
-            expenseCategories: parsed.money?.expenseCategories || structuredClone(DEFAULT_STATE.money.expenseCategories),
-            fixedCosts: parsed.money?.fixedCosts || [],
-            transactions: parsed.money?.transactions || []
-          },
-          books: [],
-          movies: [],
-          tasks: (Array.isArray(parsed.tasks) ? parsed.tasks : []).map(t => ({
-            ...t,
-            repeat: normalizeRepeatLabel(t.repeat || t.frequency),
-            scheduled_date: t.scheduled_date || todayISO(),
-            last_completed_date: t.last_completed_date || '',
-            completed_dates: Array.isArray(t.completed_dates) ? t.completed_dates : [],
-            has_photo: Boolean(t.has_photo || t.photo_data),
-            photo_data: '',
-            completions_by_date: t.completions_by_date && typeof t.completions_by_date === 'object' ? { ...t.completions_by_date } : (Number(t.done_today) > 0 ? { [todayISO()]: Number(t.done_today) } : {})
-          }))
-        };
-        if (!Array.isArray(merged.focusedTaskIds)) merged.focusedTaskIds = [];
-        return merged;
+        return normalizeIncomingState(JSON.parse(raw));
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
@@ -1105,11 +900,11 @@
       }
       if (!state.books.length) {
         const cachedBooks = await idbGet(STORE_CATALOGS, 'books');
-        if (Array.isArray(cachedBooks)) state.books = cachedBooks;
+        if (Array.isArray(cachedBooks) && cachedBooks.length) state.books = cachedBooks;
       }
       if (!state.movies.length) {
         const cachedMovies = await idbGet(STORE_CATALOGS, 'movies');
-        if (Array.isArray(cachedMovies)) state.movies = cachedMovies;
+        if (Array.isArray(cachedMovies) && cachedMovies.length) state.movies = cachedMovies;
       }
       if (migrated) saveState(false);
     }
@@ -1196,7 +991,12 @@
         localStorage.removeItem('parsa_farnia_os_v8');
         localStorage.removeItem('parsa_farnia_os_v7');
       } catch (e) { showToast('Browser storage full — export JSON backup.'); }
-      if (pushRemote && state.githubToken && state.syncUrl) pushStateToGithubJSON(true);
+      if (pushRemote && state.githubToken && state.syncUrl) scheduleGithubPush(1200);
+    }
+
+    function scheduleGithubPush(delayMs = 1500) {
+      clearTimeout(notePushTimerId);
+      notePushTimerId = setTimeout(() => { pushStateToGithubJSON(true); }, delayMs);
     }
 
     function saveGithubToken() {
@@ -1208,9 +1008,9 @@
     async function pushStateToGithubJSON(silent = false) {
       const token = (state.githubToken || '').trim();
       const rawUrl = cleanRemoteJsonUrl(state.syncUrl || '');
-      if (!token || !rawUrl) return;
+      if (!token || !rawUrl) return false;
       const m = rawUrl.match(/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+?)(?:\?|$)/);
-      if (!m) return;
+      if (!m) return false;
       const [, owner, repo, branch, filePath] = m;
       const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
       const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
@@ -1223,7 +1023,6 @@
           brand: 'Parsa_Farnia',
           exported_at: new Date().toISOString(),
           lastActiveDate: state.lastActiveDate,
-          notificationSound: Boolean(state.notificationSound),
           syncUrl: state.syncUrl || '',
           booksSyncUrl: state.booksSyncUrl || '',
           moviesSyncUrl: state.moviesSyncUrl || '',
@@ -1233,6 +1032,9 @@
           uniExams: state.uniExams,
           challenges: state.challenges,
           notes: state.notes,
+          deletedNoteIds: state.deletedNoteIds || [],
+          deletedTaskKeys: state.deletedTaskKeys || [],
+          deletedCalendarIds: state.deletedCalendarIds || [],
           money: { ...lean.money, syncUrl: state.money?.syncUrl || '' },
           fitness: lean.fitness
         };
@@ -1240,8 +1042,16 @@
         const body = { message: 'Sync from Parsa_Farnia Web OS', content: b64, branch };
         if (sha) body.sha = sha;
         const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
-        if (putRes.ok && !silent) showToast('Pushed changes to GitHub JSON!');
-      } catch (e) { if (!silent) showToast('Could not push to GitHub.'); }
+        if (!putRes.ok) {
+          if (!silent) showToast(`GitHub push failed: HTTP ${putRes.status}`);
+          return false;
+        }
+        if (!silent) showToast('Pushed changes to GitHub JSON!');
+        return true;
+      } catch (e) {
+        if (!silent) showToast('Could not push to GitHub.');
+        return false;
+      }
     }
 
     function showToast(msg) {
@@ -1306,7 +1116,6 @@
           return null;
         }
         const data = await res.json();
-        if (statusEl) statusEl.textContent = `Synced ${new Date().toLocaleTimeString()}`;
         return data;
       } catch (err) {
         const msg = err?.message || 'Fetch/CORS error';
@@ -1314,6 +1123,81 @@
         showToast(`${label} sync error: ${msg}`);
         return null;
       }
+    }
+
+    // --- SAFE MERGE HELPERS ---
+    function mergeNotesSafe(localNotes = [], remoteNotes = [], deletedIds = []) {
+      const deletedSet = new Set((deletedIds || []).map(String));
+      const map = new Map();
+      for (const n of Array.isArray(localNotes) ? localNotes : []) {
+        if (!n || n.id == null || deletedSet.has(String(n.id))) continue;
+        map.set(String(n.id), { ...n });
+      }
+      if (Array.isArray(remoteNotes) && remoteNotes.length > 0) {
+        for (const r of remoteNotes) {
+          if (!r || r.id == null || deletedSet.has(String(r.id))) continue;
+          const key = String(r.id);
+          const cur = map.get(key);
+          if (!cur) {
+            map.set(key, { ...r });
+            continue;
+          }
+          const rRev = Number(r.rev) || 0;
+          const lRev = Number(cur.rev) || 0;
+          const rTs = Date.parse(r.updatedAt || 0) || 0;
+          const lTs = Date.parse(cur.updatedAt || 0) || 0;
+          const rBody = String(r.body || '');
+          const lBody = String(cur.body || '');
+          const remoteIsNewer = (rRev > lRev) || (rRev === lRev && rTs > lTs);
+          if (remoteIsNewer && (rBody.length > 0 || lBody.length === 0)) {
+            map.set(key, { ...cur, ...r });
+          }
+        }
+      }
+      const merged = Array.from(map.values());
+      return merged.length ? merged : [{ id: 1, title: 'New Page', tag: 'Daily Reflection', updatedAt: new Date().toISOString(), rev: 1, body: '' }];
+    }
+
+    function mergeTasksSafe(localTasks = [], remoteTasks = [], deletedKeys = []) {
+      const deletedSet = new Set((deletedKeys || []).map(k => String(k).toLowerCase()));
+      const byKey = new Map();
+      const makeKey = (t) => `${String(t.title || '').trim().toLowerCase()}::${String(t.section || 'General').trim().toLowerCase()}`;
+      for (const t of Array.isArray(localTasks) ? localTasks : []) {
+        const k = makeKey(t);
+        if (deletedSet.has(k)) continue;
+        byKey.set(k, { ...t });
+      }
+      if (Array.isArray(remoteTasks) && remoteTasks.length > 0) {
+        for (const r of remoteTasks) {
+          const k = makeKey(r);
+          if (deletedSet.has(k)) continue;
+          const cur = byKey.get(k);
+          if (!cur) {
+            byKey.set(k, { ...r });
+          } else {
+            const mergedCompletions = { ...(r.completions_by_date || {}), ...(cur.completions_by_date || {}) };
+            byKey.set(k, { ...r, ...cur, completions_by_date: mergedCompletions });
+          }
+        }
+      }
+      return Array.from(byKey.values());
+    }
+
+    function mergeCalendarSafe(localEntries = [], remoteEntries = [], deletedIds = []) {
+      const deletedSet = new Set((deletedIds || []).map(String));
+      const map = new Map();
+      for (const e of Array.isArray(localEntries) ? localEntries : []) {
+        if (!e || e.id == null || deletedSet.has(String(e.id))) continue;
+        map.set(String(e.id), { ...e });
+      }
+      if (Array.isArray(remoteEntries) && remoteEntries.length > 0) {
+        for (const r of remoteEntries) {
+          if (!r || r.id == null || deletedSet.has(String(r.id))) continue;
+          const key = String(r.id);
+          if (!map.has(key)) map.set(key, { ...r });
+        }
+      }
+      return Array.from(map.values());
     }
 
     // --- CUSTOM CATEGORIES ---
@@ -1448,7 +1332,6 @@
     // --- TASKS ---
     function handleAddTask(event) {
       event.preventDefault();
-      unlockAudioContext();
       const title = document.getElementById('new-task-title')?.value.trim();
       const section = document.getElementById('new-task-section')?.value || 'Productivity';
       const chosenTrack = document.getElementById('new-task-submodule')?.value || (state.productivityTracks?.[0]?.name || 'AI Platforms & Bots');
@@ -1474,8 +1357,7 @@
       saveState(true);
       document.getElementById('new-task-title').value = '';
       renderAll();
-      checkDueAlarms();
-      showToast(`Added "${title}" (${repeat}, ⏰ ${remind_time})`);
+      showToast(`Added "${title}" (${repeat})`);
     }
 
     function stepTask(id) {
@@ -1674,30 +1556,48 @@
       }
     }
 
-    // --- NOTEBOOK & MONEY ---
-    function createNewNotePage() { const nextId = Date.now(); state.notes.unshift({ id: nextId, title: 'Untitled Page', tag: 'Daily Reflection', updatedAt: todayISO(), body: '' }); state.activeNoteId = nextId; saveState(true); renderNotebook(); }
+    // --- NOTEBOOK / JOURNAL ---
+    function createNewNotePage() {
+      const nextId = Date.now();
+      state.notes.unshift({ id: nextId, title: 'Untitled Page', tag: 'Daily Reflection', updatedAt: new Date().toISOString(), rev: 1, body: '' });
+      state.activeNoteId = nextId;
+      saveState(true);
+      renderNotebook();
+    }
     function selectNotePage(id) { state.activeNoteId = id; saveState(); renderNotebook(); }
     function updateCurrentNote() {
-      const note = state.notes.find(n => n.id === state.activeNoteId);
+      const note = state.notes.find(n => String(n.id) === String(state.activeNoteId));
       if (!note) return;
       note.title = document.getElementById('note-editor-title')?.value || 'Untitled';
       note.tag = document.getElementById('note-editor-tag')?.value || 'Daily Reflection';
       note.body = document.getElementById('note-editor-body')?.value || '';
-      note.updatedAt = todayISO();
-      saveState(true);
+      note.updatedAt = new Date().toISOString();
+      note.rev = (Number(note.rev) || 1) + 1;
+      saveState(false);
+      scheduleGithubPush(1500);
+      const ind = document.getElementById('note-save-indicator');
+      if (ind) ind.textContent = `Saved locally at ${new Date().toLocaleTimeString()} (rev ${note.rev})`;
     }
-    function deleteCurrentNotePage() { if (state.notes.length <= 1) return; state.deletedNoteIds.push(state.activeNoteId); state.notes = state.notes.filter(n => n.id !== state.activeNoteId); state.activeNoteId = state.notes[0].id; saveState(true); renderNotebook(); }
+    function deleteCurrentNotePage() {
+      if (state.notes.length <= 1) { showToast('At least one journal page must remain.'); return; }
+      state.deletedNoteIds.push(state.activeNoteId);
+      state.notes = state.notes.filter(n => String(n.id) !== String(state.activeNoteId));
+      state.activeNoteId = state.notes[0].id;
+      saveState(true);
+      renderNotebook();
+    }
     function renderNotebook() {
       const listEl = document.getElementById('notebook-pages-list');
-      if (listEl) listEl.innerHTML = state.notes.map(n => `<button type="button" onclick="selectNotePage(${n.id})" class="w-full text-left rounded-xl border ${n.id === state.activeNoteId ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3"><div class="text-xs font-bold text-white">${escapeHtml(n.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(n.updatedAt)}</div></button>`).join('');
-      const note = state.notes.find(n => n.id === state.activeNoteId) || state.notes[0];
+      if (listEl) listEl.innerHTML = state.notes.map(n => `<button type="button" onclick="selectNotePage(${JSON.stringify(n.id)})" class="w-full text-left rounded-xl border ${String(n.id) === String(state.activeNoteId) ? 'border-sky-400 bg-sky-950/30' : 'border-slate-800 bg-[#070c18]'} p-3"><div class="text-xs font-bold text-white">${escapeHtml(n.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(String(n.updatedAt || '').slice(0, 10))} • rev ${Number(n.rev) || 1}</div></button>`).join('');
+      const note = state.notes.find(n => String(n.id) === String(state.activeNoteId)) || state.notes[0];
       if (!note) return;
       state.activeNoteId = note.id;
-      document.getElementById('note-editor-title').value = note.title;
-      document.getElementById('note-editor-tag').value = note.tag;
-      document.getElementById('note-editor-body').value = note.body;
+      document.getElementById('note-editor-title').value = note.title || '';
+      document.getElementById('note-editor-tag').value = note.tag || 'Daily Reflection';
+      document.getElementById('note-editor-body').value = note.body || '';
     }
 
+    // --- MONEY ---
     function handleAddFixedCost(e) { e.preventDefault(); const title = document.getElementById('fixed-title-input')?.value.trim(); const amount = parseFloat(document.getElementById('fixed-amount-input')?.value) || 0; if (!title || amount <= 0) return; state.money.fixedCosts.push({ id: Date.now(), title, amount }); saveState(true); e.target.reset(); renderMoney(); }
     function deleteFixedCost(id) { state.money.fixedCosts = state.money.fixedCosts.filter(f => f.id !== id); saveState(true); renderMoney(); }
     function handleAddMoneyCategory(e) { e.preventDefault(); const input = document.getElementById('new-money-cat-input'); const val = input?.value.trim(); if (!val) return; if (!state.money.expenseCategories.some(c => c.toLowerCase() === val.toLowerCase())) state.money.expenseCategories.push(val); saveState(true); input.value = ''; renderMoney(); }
@@ -1736,10 +1636,10 @@
       return out;
     }
 
-    function applyImportedMoneyPayload(data, mergeLocal = false) {
+    function applyImportedMoneyPayload(data, mergeLocal = true) {
       const root = data?.money && typeof data.money === 'object' ? data.money : data;
       const rawTxs = Array.isArray(root?.transactions) ? root.transactions : (Array.isArray(root?.records) ? root.records : null);
-      if (rawTxs) {
+      if (rawTxs && rawTxs.length > 0) {
         const mapped = rawTxs.map((t, i) => ({
           id: t.id ?? `bot_${i + 1}`,
           type: String(t.type || 'expense').toLowerCase(),
@@ -1752,16 +1652,23 @@
           ? mergeTransactionsDeduped(state.money.transactions || [], mapped)
           : mergeTransactionsDeduped([], mapped);
       }
-      if (Array.isArray(root?.fixedCosts)) state.money.fixedCosts = root.fixedCosts;
+      if (Array.isArray(root?.fixedCosts) && root.fixedCosts.length > 0) {
+        state.money.fixedCosts = root.fixedCosts;
+      }
     }
 
     function importMoneyBotJSON(event) {
       const f = event.target.files?.[0];
       if (!f) return;
       const r = new FileReader();
-      r.onload = () => {
-        try { applyImportedMoneyPayload(JSON.parse(String(r.result)), true); saveState(); renderMoney(); showToast('Money Bot JSON imported.'); }
-        catch (e) { showToast('Invalid Money JSON.'); }
+      r.onload = async () => {
+        try {
+          await saveSnapshot('pre-money-import');
+          applyImportedMoneyPayload(JSON.parse(String(r.result)), true);
+          saveState();
+          renderMoney();
+          showToast('Money Bot JSON imported safely.');
+        } catch (e) { showToast('Invalid Money JSON.'); }
       };
       r.readAsText(f);
     }
@@ -1773,9 +1680,12 @@
       saveState();
       const data = await fetchJsonWithStatus(url, 'money-sync-status', 'Money');
       if (!data) return;
+      await saveSnapshot('pre-money-sync');
       applyImportedMoneyPayload(data, true);
       saveState();
       renderMoney();
+      const statusEl = document.getElementById('money-sync-status');
+      if (statusEl) statusEl.textContent = `Synced ${new Date().toLocaleTimeString()}`;
       if (!silent) showToast('Money synced.');
     }
 
@@ -1944,8 +1854,22 @@
     }
 
     function isBookFinished(b) { const s = String(b.status || '').trim().toLowerCase(); return ['finished', 'read', 'completed', 'done'].includes(s) || Number(b.progress) >= 100; }
-    function normalizeAndApplyBooksData(data) { const list = Array.isArray(data) ? data : (Array.isArray(data?.books) ? data.books : null); if (!list) return false; state.books = list.map(b => ({ title: String(b.title || 'Untitled'), author: String(b.author || 'Unknown'), status: String(b.status || 'Finished'), progress: Number(b.progress ?? (isBookFinished(b) ? 100 : 0)) })); idbPut(STORE_CATALOGS, 'books', state.books); return true; }
-    function normalizeAndApplyMoviesData(data) { const list = Array.isArray(data) ? data : (Array.isArray(data?.movies) ? data.movies : null); if (!list) return false; state.movies = list.map(m => ({ title: String(m.title || 'Untitled'), type: String(m.type || 'Movie'), status: String(m.status || 'Watched'), rating: m.rating ?? '' })); idbPut(STORE_CATALOGS, 'movies', state.movies); return true; }
+    function normalizeAndApplyBooksData(data) {
+      const list = Array.isArray(data) ? data : (Array.isArray(data?.books) ? data.books : null);
+      if (!list) return { ok: false, reason: 'format' };
+      if (list.length === 0 && Array.isArray(state.books) && state.books.length > 0) return { ok: false, reason: 'empty-guarded' };
+      state.books = list.map(b => ({ title: String(b.title || 'Untitled'), author: String(b.author || 'Unknown'), status: String(b.status || 'Finished'), progress: Number(b.progress ?? (isBookFinished(b) ? 100 : 0)) }));
+      idbPut(STORE_CATALOGS, 'books', state.books);
+      return { ok: true };
+    }
+    function normalizeAndApplyMoviesData(data) {
+      const list = Array.isArray(data) ? data : (Array.isArray(data?.movies) ? data.movies : null);
+      if (!list) return { ok: false, reason: 'format' };
+      if (list.length === 0 && Array.isArray(state.movies) && state.movies.length > 0) return { ok: false, reason: 'empty-guarded' };
+      state.movies = list.map(m => ({ title: String(m.title || 'Untitled'), type: String(m.type || 'Movie'), status: String(m.status || 'Watched'), rating: m.rating ?? '' }));
+      idbPut(STORE_CATALOGS, 'movies', state.movies);
+      return { ok: true };
+    }
 
     async function syncBooksFromRemoteJSON(silent = false) {
       const input = document.getElementById('books-sync-url-input');
@@ -1954,11 +1878,15 @@
       saveState();
       const data = await fetchJsonWithStatus(url, 'books-sync-status', 'Books');
       if (!data) return;
-      if (!normalizeAndApplyBooksData(data)) {
-        showToast('Books JSON format unrecognized (expected array or { books: [...] }).');
+      const res = normalizeAndApplyBooksData(data);
+      if (!res.ok) {
+        if (res.reason === 'empty-guarded') showToast('Books remote list was empty — kept existing library.');
+        else showToast('Books JSON format unrecognized.');
         return;
       }
       renderBooks();
+      const statusEl = document.getElementById('books-sync-status');
+      if (statusEl) statusEl.textContent = `Synced ${new Date().toLocaleTimeString()}`;
       if (!silent) showToast('Books synced.');
     }
 
@@ -1969,11 +1897,15 @@
       saveState();
       const data = await fetchJsonWithStatus(url, 'movies-sync-status', 'Movies');
       if (!data) return;
-      if (!normalizeAndApplyMoviesData(data)) {
-        showToast('Movies JSON format unrecognized (expected array or { movies: [...] }).');
+      const res = normalizeAndApplyMoviesData(data);
+      if (!res.ok) {
+        if (res.reason === 'empty-guarded') showToast('Movies remote list was empty — kept existing library.');
+        else showToast('Movies JSON format unrecognized.');
         return;
       }
       renderMovies();
+      const statusEl = document.getElementById('movies-sync-status');
+      if (statusEl) statusEl.textContent = `Synced ${new Date().toLocaleTimeString()}`;
       if (!silent) showToast('Movies synced.');
     }
 
@@ -1993,10 +1925,12 @@
     }
     async function handleExcelUpload(kind, event) {
       const file = event.target.files?.[0]; if (!file || typeof XLSX === 'undefined') return;
+      await saveSnapshot(`pre-excel-${kind}`);
       const reader = new FileReader();
       reader.onload = async e => {
         const wb = XLSX.read(e.target.result, { type: 'array' });
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        if (!rows.length) { showToast('Uploaded sheet is empty — kept existing items.'); return; }
         if (kind === 'books') { state.books = rows.map(r => ({ title: String(r.Title || r.Book || 'Untitled'), author: String(r.Author || 'Unknown'), status: String(r.Status || 'Finished'), progress: Number(r.Progress ?? 100) })); await idbPut(STORE_CATALOGS, 'books', state.books); renderBooks(); }
         else { state.movies = rows.map(r => ({ title: String(r.Title || r.Movie || 'Untitled'), type: String(r.Type || 'Movie'), status: String(r.Status || 'Watched'), rating: r.Rating ?? '' })); await idbPut(STORE_CATALOGS, 'movies', state.movies); renderMovies(); }
       };
@@ -2004,15 +1938,32 @@
     }
 
     async function exportBackupJSON() {
-      const backup = { ...state, fitness: { ...(state.fitness || {}), photo: photoCache.get('fitness:latest') || '' } };
+      const backup = { ...buildLeanStorageSnapshot(), fitness: { ...(state.fitness || {}), photo: photoCache.get('fitness:latest') || '' } };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'parsa_farnia_backup.json'; a.click(); URL.revokeObjectURL(url);
     }
-    function importBackupJSON(event) { const f = event.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { try { state = { ...state, ...JSON.parse(String(r.result)) }; await hydrateFromIndexedDB(); saveState(); renderAlarmHeaderControls(); renderAll(); } catch (e) {} }; r.readAsText(f); }
+    function importBackupJSON(event) {
+      const f = event.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const parsed = JSON.parse(String(r.result));
+          if (!parsed || typeof parsed !== 'object') { showToast('Invalid backup JSON.'); return; }
+          await saveSnapshot('pre-backup-import');
+          const next = normalizeIncomingState({ ...state, ...parsed });
+          next.notes = mergeNotesSafe(state.notes, parsed.notes || [], next.deletedNoteIds);
+          state = next;
+          await hydrateFromIndexedDB();
+          saveState(false);
+          renderAll();
+          showToast('Backup imported safely (snapshot saved).');
+        } catch (e) { showToast('Failed to parse backup JSON.'); }
+      };
+      r.readAsText(f);
+    }
 
     async function runConsolidatedSyncTick(silent = true) {
-      checkDueAlarms();
       if (document.hidden) return;
       runDailyRolloverIfNeeded();
       if (state.syncUrl) await syncFromRemoteJSON(silent);
@@ -2031,45 +1982,43 @@
       if (state.syncIntervalMs > 0) pollTimerId = setInterval(() => runConsolidatedSyncTick(true), state.syncIntervalMs);
     }
 
-    function mergeRemoteTasksPreservingLocalState(existing = [], incoming = []) {
-      const byKey = new Map();
-      const keyOf = (t) => t.id != null ? `id:${t.id}` : `sig:${String(t.title || '').toLowerCase()}::${String(t.section || '').toLowerCase()}`;
-      for (const local of existing) byKey.set(keyOf(local), local);
-      for (const rem of incoming) {
-        const k = keyOf(rem);
-        const local = byKey.get(k);
-        if (!local) {
-          byKey.set(k, rem);
-          continue;
-        }
-        const mergedCompletions = { ...(rem.completions_by_date || {}), ...(local.completions_by_date || {}) };
-        byKey.set(k, {
-          ...rem,
-          remind_time: local.remind_time || rem.remind_time || '',
-          last_reminded_date: (local.last_reminded_date || '') > (rem.last_reminded_date || '') ? local.last_reminded_date : (rem.last_reminded_date || ''),
-          completions_by_date: mergedCompletions
-        });
-      }
-      return Array.from(byKey.values());
-    }
-
     async function syncFromRemoteJSON(silent = false) {
       const url = cleanRemoteJsonUrl(document.getElementById('sync-url-input')?.value || state.syncUrl || '');
       const statusBadge = document.getElementById('sync-status-badge');
       if (!url) { if (!silent) showToast('Paste your Raw GitHub JSON URL first.'); return; }
       state.syncUrl = url; saveState();
       const data = await fetchJsonWithStatus(url, 'sync-status-badge', 'Bot');
-      if (!data) return;
-      if (Array.isArray(data.tasks)) state.tasks = mergeRemoteTasksPreservingLocalState(state.tasks || [], data.tasks);
-      if (Array.isArray(data.calendarEntries)) state.calendarEntries = data.calendarEntries;
-      if (Array.isArray(data.notes)) state.notes = data.notes;
+      if (!data || typeof data !== 'object') return;
+
+      await saveSnapshot('pre-remote-sync');
+
+      const remoteDeletedNotes = Array.isArray(data.deletedNoteIds) ? data.deletedNoteIds : [];
+      const remoteDeletedTasks = Array.isArray(data.deletedTaskKeys) ? data.deletedTaskKeys : [];
+      const remoteDeletedCal = Array.isArray(data.deletedCalendarIds) ? data.deletedCalendarIds : [];
+      state.deletedNoteIds = Array.from(new Set([...(state.deletedNoteIds || []), ...remoteDeletedNotes]));
+      state.deletedTaskKeys = Array.from(new Set([...(state.deletedTaskKeys || []), ...remoteDeletedTasks]));
+      state.deletedCalendarIds = Array.from(new Set([...(state.deletedCalendarIds || []), ...remoteDeletedCal]));
+
+      if (Array.isArray(data.notes) && data.notes.length > 0) {
+        state.notes = mergeNotesSafe(state.notes, data.notes, state.deletedNoteIds);
+        if (!state.notes.some(n => String(n.id) === String(state.activeNoteId))) {
+          state.activeNoteId = state.notes[0].id;
+        }
+      }
+      if (Array.isArray(data.tasks) && data.tasks.length > 0) {
+        state.tasks = mergeTasksSafe(state.tasks, data.tasks, state.deletedTaskKeys);
+      }
+      if (Array.isArray(data.calendarEntries) && data.calendarEntries.length > 0) {
+        state.calendarEntries = mergeCalendarSafe(state.calendarEntries, data.calendarEntries, state.deletedCalendarIds);
+      }
       if (data.money) applyImportedMoneyPayload(data.money, true);
+
       if (statusBadge) statusBadge.textContent = 'Synced ' + new Date().toLocaleTimeString();
-      saveState(); renderAll();
+      saveState(false);
+      renderAll();
     }
 
     function renderAll() {
-      renderAlarmHeaderControls();
       checkBirthdayAlerts();
       renderOverviewNavigator();
       renderHydrationAndCompletion();
@@ -2085,7 +2034,6 @@
     }
 
     document.addEventListener('click', (event) => {
-      unlockAudioContext();
       const catBtn = event.target.closest('[data-filter-section]');
       if (catBtn) { filterTasksBySection(catBtn.dataset.filterSection || 'ALL'); return; }
       const trackBtn = event.target.closest('[data-prod-track-index]');
@@ -2099,6 +2047,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       runDailyRolloverIfNeeded();
       await hydrateFromIndexedDB();
+      await saveSnapshot('startup');
       const dateInput = document.getElementById('new-task-date'); if (dateInput) dateInput.value = todayISO();
       const chalDateInput = document.getElementById('chal-start-date'); if (chalDateInput) chalDateInput.value = todayISO();
       const urlInput = document.getElementById('sync-url-input'); if (urlInput && state.syncUrl) urlInput.value = state.syncUrl;
@@ -2109,9 +2058,6 @@
       const intervalSel = document.getElementById('sync-interval-select'); if (intervalSel) intervalSel.value = String(state.syncIntervalMs ?? 15000);
       configureLiveSync();
       renderAll();
-      checkDueAlarms();
-      if (alarmTickId) clearInterval(alarmTickId);
-      alarmTickId = setInterval(checkDueAlarms, 15000);
     });
   </script>
 </body>
