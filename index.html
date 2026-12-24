@@ -47,12 +47,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <button id="notif-perm-btn" onclick="requestNotificationPermission()" class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-300 hover:bg-amber-500/25">
-          🔔 Alerts: Off
-        </button>
-        <button id="notif-sound-btn" onclick="toggleNotificationSound()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-sky-500/50 hover:text-white">
-          🔊 Sound: On
-        </button>
         <button onclick="exportBackupJSON()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-semibold text-slate-200 hover:border-sky-500/50 hover:text-white">
           💾 Export JSON
         </button>
@@ -90,7 +84,7 @@
     <div id="hosting-drawer" class="hidden border-t border-slate-800 bg-slate-950/95 px-4 py-3 text-xs text-slate-300">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <div class="flex flex-1 flex-wrap items-center gap-2">
-          <span>2-Way GitHub Push Token (syncs phone &amp; laptop edits automatically):</span>
+          <span>GitHub Token (2-way push + private JSON auth):</span>
           <input id="github-pat-input" type="password" placeholder="ghp_... (optional)" onchange="saveGithubToken()"
             class="w-56 rounded-lg border border-slate-800 bg-[#0b1222] px-2.5 py-1 text-xs text-white placeholder-slate-500" />
           <button onclick="pushStateToGithubJSON()" class="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/30">
@@ -606,7 +600,6 @@
 
   <script>
     const STORAGE_KEY = 'parsa_farnia_os_v9';
-    const NOTIF_LOG_KEY = 'parsa_farnia_notified_v1';
     const IDB_NAME = 'parsa_farnia_media_db_v1';
     const IDB_VERSION = 1;
     const STORE_PHOTOS = 'photos';
@@ -697,106 +690,12 @@
       return s || 'Every day';
     }
 
-    // --- TASK 1: BROWSER NOTIFICATIONS (CLIENT-SIDE, DEDUPLICATED, NO SECRETS) ---
-    function playNotificationChime() {
-      if (!state.notificationSound) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 740;
-        gain.gain.value = 0.05;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 180);
-      } catch (e) {}
-    }
-
-    function updateNotificationButtons() {
-      const permBtn = document.getElementById('notif-perm-btn');
-      const soundBtn = document.getElementById('notif-sound-btn');
-      if (permBtn) {
-        if (!('Notification' in window)) {
-          permBtn.textContent = '🔔 Unsupported';
-        } else if (Notification.permission === 'granted') {
-          permBtn.textContent = '🔔 Alerts: On';
-          permBtn.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-300';
-        } else if (Notification.permission === 'denied') {
-          permBtn.textContent = '🔕 Blocked';
-        } else {
-          permBtn.textContent = '🔔 Enable Alerts';
-        }
-      }
-      if (soundBtn) soundBtn.textContent = state.notificationSound ? '🔊 Sound: On' : '🔇 Sound: Off';
-    }
-
-    async function requestNotificationPermission() {
-      if (!('Notification' in window)) return showToast('Browser notifications are not supported here.');
-      const perm = await Notification.requestPermission();
-      updateNotificationButtons();
-      showToast(perm === 'granted' ? 'Browser notifications enabled.' : `Permission: ${perm}`);
-    }
-
-    function toggleNotificationSound() {
-      state.notificationSound = !state.notificationSound;
-      saveState();
-      updateNotificationButtons();
-    }
-
-    function triggerDeduplicatedNotification(dedupKey, title, body) {
-      try {
-        const log = JSON.parse(localStorage.getItem(NOTIF_LOG_KEY) || '{}');
-        if (log[dedupKey]) return;
-        const today = todayISO();
-        const pruned = {};
-        Object.entries(log).forEach(([k, v]) => { if (k.startsWith(today)) pruned[k] = v; });
-        pruned[dedupKey] = Date.now();
-        localStorage.setItem(NOTIF_LOG_KEY, JSON.stringify(pruned));
-      } catch (e) {}
-
-      playNotificationChime();
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification(title, { body, tag: dedupKey, renotify: false });
-        } catch (e) {}
-      }
-    }
-
-    function checkDueTaskAndEventNotifications() {
-      const now = new Date();
-      const today = todayISO();
-      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      (state.tasks || []).forEach(t => {
-        if (!t.remind_time || t.remind_time !== hhmm) return;
-        if (!isTaskDueOnDate(t, today)) return;
-        const done = getTaskDoneForDate(t, today);
-        const target = Math.max(1, Number(t.target_count) || 1);
-        if (done >= target) return;
-        triggerDeduplicatedNotification(`${today}:task:${t.id}:${hhmm}`, `Task Reminder: ${t.title}`, `${done}/${target} completed today.`);
-      });
-
-      const tmr = addDaysISO(today, 1);
-      (state.calendarEntries || []).forEach(entry => {
-        const md = (entry.date || '').slice(5, 10);
-        const isTomorrow = (entry.kind === 'Birthday' && md === tmr.slice(5, 10)) || entry.date === tmr;
-        if (isTomorrow) {
-          triggerDeduplicatedNotification(`${today}:bday:${entry.id}`, `Tomorrow: ${entry.title}`, entry.kind || 'Important Date');
-        }
-      });
-    }
-
     const DEFAULT_STATE = {
       lastActiveDate: todayISO(),
       selectedOverviewDate: todayISO(),
       selectedCalendarDate: todayISO(),
       focusedTaskIds: [],
       filterSection: 'ALL',
-      notificationSound: true,
       customCategories: ['University', 'Productivity', 'Fitness', 'Self-Care', 'Groceries', 'Books', 'Movies'],
       productivityTracks: [
         { name: 'AI Platforms & Bots', icon: '🤖', desc: 'Telegram bots, LLM agents & automation' },
@@ -908,6 +807,19 @@
 
     async function hydrateFromIndexedDB() {
       let migrated = false;
+      for (const t of state.tasks || []) {
+        const key = `task:${t.id}`;
+        if (t.photo_data && String(t.photo_data).startsWith('data:')) {
+          await idbPut(STORE_PHOTOS, key, t.photo_data);
+          photoCache.set(key, t.photo_data);
+          t.photo_data = '';
+          t.has_photo = true;
+          migrated = true;
+        } else if (t.has_photo && !photoCache.has(key)) {
+          const dataUrl = await idbGet(STORE_PHOTOS, key);
+          if (dataUrl) photoCache.set(key, dataUrl);
+        }
+      }
       if (state.fitness?.photo && String(state.fitness.photo).startsWith('data:')) {
         await idbPut(STORE_PHOTOS, 'fitness:latest', state.fitness.photo);
         photoCache.set('fitness:latest', state.fitness.photo);
@@ -1030,7 +942,7 @@
     function saveGithubToken() {
       state.githubToken = (document.getElementById('github-pat-input')?.value || '').trim();
       saveState();
-      showToast(state.githubToken ? '2-way GitHub push enabled!' : '2-way push token cleared.');
+      showToast(state.githubToken ? 'GitHub token saved (2-way push & private JSON auth enabled).' : 'GitHub token cleared.');
     }
 
     async function pushStateToGithubJSON(silent = false) {
@@ -1106,6 +1018,41 @@
         url = url.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
       }
       return url;
+    }
+
+    async function fetchJsonWithStatus(url, statusElId, label) {
+      const statusEl = document.getElementById(statusElId);
+      const cleanUrl = cleanRemoteJsonUrl(url);
+      if (!cleanUrl) {
+        if (statusEl) statusEl.textContent = 'No URL saved';
+        showToast(`Paste a ${label} Raw JSON URL first.`);
+        return null;
+      }
+      if (statusEl) statusEl.textContent = 'Syncing...';
+      const headers = {};
+      const token = (state.githubToken || '').trim();
+      if (token && (cleanUrl.includes('githubusercontent.com') || cleanUrl.includes('api.github.com'))) {
+        headers.Authorization = `Bearer ${token}`;
+        headers.Accept = 'application/vnd.github.v3.raw';
+      }
+      try {
+        const sep = cleanUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${cleanUrl}${sep}t=${Date.now()}`, { cache: 'no-store', headers });
+        if (!res.ok) {
+          const msg = `HTTP ${res.status}`;
+          if (statusEl) statusEl.textContent = msg;
+          showToast(`${label} sync failed: ${msg}`);
+          return null;
+        }
+        const data = await res.json();
+        if (statusEl) statusEl.textContent = `Synced ${new Date().toLocaleTimeString()}`;
+        return data;
+      } catch (err) {
+        const msg = err?.message || 'Fetch/CORS error';
+        if (statusEl) statusEl.textContent = msg;
+        showToast(`${label} sync error: ${msg}`);
+        return null;
+      }
     }
 
     // --- CUSTOM CATEGORIES ---
@@ -1237,7 +1184,7 @@
       body.innerHTML = `<div class="flex flex-wrap gap-2"><span class="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 font-bold text-emerald-300">${pct}% Completion</span><span class="rounded-lg bg-sky-500/15 border border-sky-500/30 px-2.5 py-1 font-bold text-sky-300">💧 ${glasses}/${state.waterGoal}</span><span class="rounded-lg bg-purple-500/15 border border-purple-500/30 px-2.5 py-1 font-bold text-purple-300">Tasks: ${doneTasks.length}/${dueTasks.length}</span></div>${events.length ? `<div class="text-amber-300 font-semibold">Events: ${events.map(e => escapeHtml(e.title)).join(', ')}</div>` : ''}`;
     }
 
-    // --- TASKS (TASK 3: PHOTO OPTION REMOVED FROM OVERVIEW TASKS ONLY) ---
+    // --- TASKS (Task 3: photo option removed from Overview task cards) ---
     function handleAddTask(event) {
       event.preventDefault();
       const title = document.getElementById('new-task-title')?.value.trim();
@@ -1511,22 +1458,64 @@
       state.money.transactions.unshift({ id: Date.now(), origin: 'web', type, title, amount, category, date });
       saveState(true); e.target.reset(); syncTxCategoryOptions(); renderMoney();
     }
+
+    function mergeTransactionsDeduped(existing = [], incoming = []) {
+      const seen = new Set();
+      const out = [];
+      for (const tx of [...incoming, ...existing]) {
+        const key = tx.id != null
+          ? `id:${tx.id}`
+          : `sig:${tx.date}|${tx.type}|${tx.category}|${tx.amount}|${tx.title}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(tx);
+      }
+      return out;
+    }
+
     function applyImportedMoneyPayload(data, mergeLocal = false) {
       const root = data?.money && typeof data.money === 'object' ? data.money : data;
-      const rawTxs = Array.isArray(root?.transactions) ? root.transactions : null;
+      const rawTxs = Array.isArray(root?.transactions) ? root.transactions : (Array.isArray(root?.records) ? root.records : null);
       if (rawTxs) {
-        const mapped = rawTxs.map((t, i) => ({ id: t.id ?? `bot_${i + 1}`, type: String(t.type || 'expense').toLowerCase(), title: String(t.title || 'Bot Entry'), amount: Math.abs(Number(t.amount ?? 0)), category: String(t.category || 'Other'), date: String(t.date || todayISO()).slice(0, 10) }));
-        state.money.transactions = mergeLocal ? [...mapped, ...(state.money.transactions || [])] : mapped;
+        const mapped = rawTxs.map((t, i) => ({
+          id: t.id ?? `bot_${i + 1}`,
+          type: String(t.type || 'expense').toLowerCase(),
+          title: String(t.title || t.description || 'Bot Entry'),
+          amount: Math.abs(Number(t.amount ?? 0)),
+          category: String(t.category || 'Other'),
+          date: String(t.date || todayISO()).slice(0, 10)
+        }));
+        state.money.transactions = mergeLocal
+          ? mergeTransactionsDeduped(state.money.transactions || [], mapped)
+          : mergeTransactionsDeduped([], mapped);
       }
       if (Array.isArray(root?.fixedCosts)) state.money.fixedCosts = root.fixedCosts;
     }
-    function importMoneyBotJSON(event) { const f = event.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { applyImportedMoneyPayload(JSON.parse(String(r.result)), true); saveState(); renderMoney(); } catch (e) {} }; r.readAsText(f); }
-    async function syncMoneyFromRemoteJSON(silent = false) {
-      const url = cleanRemoteJsonUrl(document.getElementById('money-sync-url-input')?.value || state.money.syncUrl || '');
-      if (!url) return;
-      state.money.syncUrl = url; saveState();
-      try { const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' }); if (res.ok) { applyImportedMoneyPayload(await res.json(), true); saveState(); renderMoney(); } } catch (e) {}
+
+    function importMoneyBotJSON(event) {
+      const f = event.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { applyImportedMoneyPayload(JSON.parse(String(r.result)), true); saveState(); renderMoney(); showToast('Money Bot JSON imported.'); }
+        catch (e) { showToast('Invalid Money JSON.'); }
+      };
+      r.readAsText(f);
     }
+
+    async function syncMoneyFromRemoteJSON(silent = false) {
+      const input = document.getElementById('money-sync-url-input');
+      const url = cleanRemoteJsonUrl(input?.value || state.money.syncUrl || '');
+      state.money.syncUrl = url;
+      saveState();
+      const data = await fetchJsonWithStatus(url, 'money-sync-status', 'Money');
+      if (!data) return;
+      applyImportedMoneyPayload(data, true);
+      saveState();
+      renderMoney();
+      if (!silent) showToast('Money synced.');
+    }
+
     function renderMoney() {
       syncTxCategoryOptions();
       const txs = state.money.transactions || [], fixed = state.money.fixedCosts || [];
@@ -1690,11 +1679,41 @@
       document.getElementById('fit-history-count').textContent = `${logs.length} check-ins`;
       document.getElementById('fitness-history-grid').innerHTML = logs.map(l => `<div class="rounded-xl border border-slate-800 bg-[#070c18] p-3 text-xs space-y-1.5"><div class="flex justify-between font-bold text-white"><span>${escapeHtml(l.date)}</span><button type="button" onclick="deleteFitnessLog(${l.id})" class="text-slate-500 hover:text-rose-300">✕</button></div><div class="text-slate-300">${l.weight} kg • BMI ${l.bmi ?? '—'}</div></div>`).join('');
     }
+
     function isBookFinished(b) { const s = String(b.status || '').trim().toLowerCase(); return ['finished', 'read', 'completed', 'done'].includes(s) || Number(b.progress) >= 100; }
     function normalizeAndApplyBooksData(data) { const list = Array.isArray(data) ? data : (Array.isArray(data?.books) ? data.books : null); if (!list) return false; state.books = list.map(b => ({ title: String(b.title || 'Untitled'), author: String(b.author || 'Unknown'), status: String(b.status || 'Finished'), progress: Number(b.progress ?? (isBookFinished(b) ? 100 : 0)) })); idbPut(STORE_CATALOGS, 'books', state.books); return true; }
     function normalizeAndApplyMoviesData(data) { const list = Array.isArray(data) ? data : (Array.isArray(data?.movies) ? data.movies : null); if (!list) return false; state.movies = list.map(m => ({ title: String(m.title || 'Untitled'), type: String(m.type || 'Movie'), status: String(m.status || 'Watched'), rating: m.rating ?? '' })); idbPut(STORE_CATALOGS, 'movies', state.movies); return true; }
-    async function syncBooksFromRemoteJSON(silent = false) { const url = cleanRemoteJsonUrl(document.getElementById('books-sync-url-input')?.value || state.booksSyncUrl || ''); if (!url) return; state.booksSyncUrl = url; saveState(); try { const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' }); if (res.ok && normalizeAndApplyBooksData(await res.json())) renderBooks(); } catch (e) {} }
-    async function syncMoviesFromRemoteJSON(silent = false) { const url = cleanRemoteJsonUrl(document.getElementById('movies-sync-url-input')?.value || state.moviesSyncUrl || ''); if (!url) return; state.moviesSyncUrl = url; saveState(); try { const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' }); if (res.ok && normalizeAndApplyMoviesData(await res.json())) renderMovies(); } catch (e) {} }
+
+    async function syncBooksFromRemoteJSON(silent = false) {
+      const input = document.getElementById('books-sync-url-input');
+      const url = cleanRemoteJsonUrl(input?.value || state.booksSyncUrl || '');
+      state.booksSyncUrl = url;
+      saveState();
+      const data = await fetchJsonWithStatus(url, 'books-sync-status', 'Books');
+      if (!data) return;
+      if (!normalizeAndApplyBooksData(data)) {
+        showToast('Books JSON format unrecognized (expected array or { books: [...] }).');
+        return;
+      }
+      renderBooks();
+      if (!silent) showToast('Books synced.');
+    }
+
+    async function syncMoviesFromRemoteJSON(silent = false) {
+      const input = document.getElementById('movies-sync-url-input');
+      const url = cleanRemoteJsonUrl(input?.value || state.moviesSyncUrl || '');
+      state.moviesSyncUrl = url;
+      saveState();
+      const data = await fetchJsonWithStatus(url, 'movies-sync-status', 'Movies');
+      if (!data) return;
+      if (!normalizeAndApplyMoviesData(data)) {
+        showToast('Movies JSON format unrecognized (expected array or { movies: [...] }).');
+        return;
+      }
+      renderMovies();
+      if (!silent) showToast('Movies synced.');
+    }
+
     function setBookFilter(s) { state.bookStatusFilter = s; renderBooks(); }
     function setMovieTypeFilter(t) { state.movieTypeFilter = t; renderMovies(); }
     function renderBooks() {
@@ -1732,8 +1751,10 @@
     async function runConsolidatedSyncTick(silent = true) {
       if (document.hidden) return;
       runDailyRolloverIfNeeded();
-      checkDueTaskAndEventNotifications();
       if (state.syncUrl) await syncFromRemoteJSON(silent);
+      if (state.money?.syncUrl) await syncMoneyFromRemoteJSON(true);
+      if (state.booksSyncUrl) await syncBooksFromRemoteJSON(true);
+      if (state.moviesSyncUrl) await syncMoviesFromRemoteJSON(true);
     }
 
     function configureLiveSync() {
@@ -1751,21 +1772,17 @@
       const statusBadge = document.getElementById('sync-status-badge');
       if (!url) { if (!silent) showToast('Paste your Raw GitHub JSON URL first.'); return; }
       state.syncUrl = url; saveState();
-      try {
-        const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) { if (statusBadge) statusBadge.textContent = `HTTP ${res.status}`; return; }
-        const data = await res.json();
-        if (Array.isArray(data.tasks)) state.tasks = data.tasks;
-        if (Array.isArray(data.calendarEntries)) state.calendarEntries = data.calendarEntries;
-        if (Array.isArray(data.notes)) state.notes = data.notes;
-        if (data.money) applyImportedMoneyPayload(data.money, true);
-        if (statusBadge) statusBadge.textContent = 'Synced ' + new Date().toLocaleTimeString();
-        saveState(); renderAll();
-      } catch (e) { if (statusBadge) statusBadge.textContent = 'Fetch blocked'; }
+      const data = await fetchJsonWithStatus(url, 'sync-status-badge', 'Bot');
+      if (!data) return;
+      if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+      if (Array.isArray(data.calendarEntries)) state.calendarEntries = data.calendarEntries;
+      if (Array.isArray(data.notes)) state.notes = data.notes;
+      if (data.money) applyImportedMoneyPayload(data.money, true);
+      if (statusBadge) statusBadge.textContent = 'Synced ' + new Date().toLocaleTimeString();
+      saveState(); renderAll();
     }
 
     function renderAll() {
-      updateNotificationButtons();
       checkBirthdayAlerts();
       renderOverviewNavigator();
       renderHydrationAndCompletion();
@@ -1797,9 +1814,12 @@
       const dateInput = document.getElementById('new-task-date'); if (dateInput) dateInput.value = todayISO();
       const chalDateInput = document.getElementById('chal-start-date'); if (chalDateInput) chalDateInput.value = todayISO();
       const urlInput = document.getElementById('sync-url-input'); if (urlInput && state.syncUrl) urlInput.value = state.syncUrl;
+      const booksUrlInput = document.getElementById('books-sync-url-input'); if (booksUrlInput && state.booksSyncUrl) booksUrlInput.value = state.booksSyncUrl;
+      const moviesUrlInput = document.getElementById('movies-sync-url-input'); if (moviesUrlInput && state.moviesSyncUrl) moviesUrlInput.value = state.moviesSyncUrl;
+      const moneyUrlInput = document.getElementById('money-sync-url-input'); if (moneyUrlInput && state.money?.syncUrl) moneyUrlInput.value = state.money.syncUrl;
+      const patInput = document.getElementById('github-pat-input'); if (patInput && state.githubToken) patInput.value = state.githubToken;
       const intervalSel = document.getElementById('sync-interval-select'); if (intervalSel) intervalSel.value = String(state.syncIntervalMs ?? 15000);
       configureLiveSync();
-      checkDueTaskAndEventNotifications();
       renderAll();
     });
   </script>
