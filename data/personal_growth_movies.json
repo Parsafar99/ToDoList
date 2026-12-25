@@ -2455,6 +2455,12 @@
       "rating": 9
     },
     {
+      "title": "Cast Away",
+      "type": "Movie",
+      "status": "Watched",
+      "rating": null
+    },
+    {
       "title": "The Social Dilemma",
       "type": "Movie",
       "status": "Watchlist",
@@ -2930,12 +2936,6 @@
     },
     {
       "title": "Sleep Tight",
-      "type": "Movie",
-      "status": "Watchlist",
-      "rating": null
-    },
-    {
-      "title": "Cast Away",
       "type": "Movie",
       "status": "Watchlist",
       "rating": null
