@@ -2461,6 +2461,12 @@
       "rating": 7
     },
     {
+      "title": "The Social Reckoning",
+      "type": "Movie",
+      "status": "Watched",
+      "rating": null
+    },
+    {
       "title": "The Social Dilemma",
       "type": "Movie",
       "status": "Watchlist",
