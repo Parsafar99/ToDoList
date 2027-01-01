@@ -1,15 +1,15 @@
 {
   "source": "benjies",
-  "exported_at": "2026-12-31T22:30:00",
+  "exported_at": "2027-01-01T22:30:00",
   "scope_month": "all",
-  "summary_month": "2026-12",
+  "summary_month": "2027-01",
   "all_time": {
     "income_eur": 0.0,
     "expense_eur": 0.0,
     "left_eur": 0.0
   },
   "monthly": {
-    "month": "2026-12",
+    "month": "2027-01",
     "income_eur": 0.0,
     "fixed_eur": 0.0,
     "variable_eur": 0.0,
